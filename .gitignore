@@ -5,6 +5,7 @@ ios/
 .claude/
 .vercel/
 *.log
+PROMPT.md
 *.keystore
 *.pem
 *.b64.txt
