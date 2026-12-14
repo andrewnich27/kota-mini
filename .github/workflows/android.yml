@@ -1,0 +1,56 @@
+name: Build APK
+
+# APK memuat game dari Vercel, jadi update game TIDAK perlu APK baru.
+# Workflow ini hanya jalan kalau bagian native berubah, atau dijalankan manual.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - capacitor.config.json
+      - package.json
+      - offline.html
+      - .github/workflows/android.yml
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Cek alamat Vercel benar-benar berisi Kota Mini
+        run: |
+          URL=$(node -p "require('./capacitor.config.json').server.url")
+          curl -fsSL "$URL" | grep -q "Kota Mini" || { echo "::error::$URL belum berisi Kota Mini. Deploy ke Vercel dulu, lalu isi server.url di capacitor.config.json dengan alamatmu."; exit 1; }
+      - run: npm install
+      - run: npm run build
+      - run: npx cap add android
+      - run: npx cap sync android
+      - name: Kunci layar mendatar
+        run: sed -i '0,/<activity/s//<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+      - name: Pakai tanda tangan tetap (supaya APK baru bisa menimpa yang lama)
+        env:
+          KEYSTORE: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::Secret DEBUG_KEYSTORE_B64 belum ada. APK ditandatangani kunci sementara."
+          else
+            mkdir -p "$HOME/.android"
+            echo "$KEYSTORE" | tr -d '[:space:]' | base64 --decode > "$HOME/.android/debug.keystore"
+          fi
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kota-mini-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

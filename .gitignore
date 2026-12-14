@@ -1,0 +1,12 @@
+node_modules/
+dist/
+android/
+ios/
+.claude/
+.vercel/
+*.log
+*.keystore
+*.pem
+*.b64.txt
+
+.vercel

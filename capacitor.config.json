@@ -1,0 +1,13 @@
+{
+  "appId": "com.sal.kotamini",
+  "appName": "Kota Mini",
+  "webDir": "dist",
+  "server": {
+    "url": "https://kota-mini.vercel.app",
+    "cleartext": false,
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#101522"
+  }
+}
