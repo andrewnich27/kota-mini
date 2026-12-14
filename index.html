@@ -241,6 +241,27 @@ body.pov.touch #vehicleSheet { top: var(--hud, 62px); bottom: auto; right: 8px; 
 #netStatus { color: #9ff0c6; font-weight: 700; }
 #netStatus.hidden { display: none; }
 .tag.peer { background: rgba(34,160,107,.92); font-weight: 700; }
+/* ================= v4: toko, emot, lamaran ================= */
+#shopPanel { right: 8px; top: var(--hud, 62px); width: min(330px, calc(100vw - 16px)); max-height: calc(100vh - var(--hud, 62px) - 16px); overflow: auto; padding: 10px; z-index: 11; }
+#shopPanel .tabs { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+#shopPanel .tabs button.on { background: #4b7bec; }
+#shopMoney { margin-left: auto; color: #7dffb0; font-weight: 700; }
+.item { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 8px; background: rgba(255,255,255,.08); margin-top: 5px; }
+.item .ico { font-size: 24px; }
+.item div { flex: 1; min-width: 0; }
+.item small { display: block; color: #c4d6f2; }
+.item button { min-height: 36px; padding: 4px 9px; }
+#emoteSheet { right: 10px; bottom: 140px; z-index: 10; display: grid; grid-template-columns: repeat(3, 64px); gap: 6px; padding: 10px; }
+#emoteSheet button { min-height: 56px; font-size: 24px; padding: 2px; line-height: 1.1; }
+#emoteSheet small { display: block; font-size: 10px; }
+#askBox { position: fixed; inset: 0; z-index: 17; display: grid; place-content: center; background: rgba(5,10,20,.55); }
+#askBox .glass { position: static; padding: 18px 22px; text-align: center; }
+#askBox button { min-height: 42px; margin-top: 10px; }
+#askYes { background: #e5484d; font-weight: 700; }
+:is(#shopPanel, #emoteSheet, #askBox).hidden { display: none; }
+body.intro :is(#shopPanel, #emoteSheet), body.photo :is(#shopPanel, #emoteSheet) { display: none !important; }
+.cash.emo { font-size: 30px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+body.pov.touch #emoteSheet { top: var(--hud, 62px); bottom: auto; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -265,7 +286,7 @@ body.pov.touch #vehicleSheet { top: var(--hud, 62px); bottom: auto; right: 8px; 
   </div>
 </header>
 <section id="phone" class="hidden" aria-label="HP">
-  <header id="phoneTop"><button id="phoneBack" class="hidden" title="Kembali">‹</button><span id="phoneAvatar" class="hidden"></span><div><b id="phoneTitle">Chat</b><small id="phoneSub"></small></div><button id="phoneWhere" class="hidden" title="Lihat lokasinya">📍</button><button id="phoneClose" title="Tutup HP">✕</button></header>
+  <header id="phoneTop"><button id="phoneBack" class="hidden" title="Kembali">‹</button><span id="phoneAvatar" class="hidden"></span><div><b id="phoneTitle">Chat</b><small id="phoneSub"></small></div><button id="phoneGift" class="hidden" title="Kasih hadiah">🎁</button><button id="phoneRing" class="hidden" title="Lamar">💍</button><button id="phoneWhere" class="hidden" title="Lihat lokasinya">📍</button><button id="phoneClose" title="Tutup HP">✕</button></header>
   <div id="phoneList"></div>
   <div id="phoneMessages" class="hidden"></div>
   <form id="phoneForm" class="hidden"><input id="phoneInput" maxlength="160" autocomplete="off" placeholder="Ketik pesan"><button title="Kirim">➤</button></form>
@@ -280,7 +301,7 @@ body.pov.touch #vehicleSheet { top: var(--hud, 62px); bottom: auto; right: 8px; 
 <div id="log" class="glass"></div>
 <div id="hint">Geser: putar · Klik kanan: pindah · Scroll: zoom · Klik warga, kendaraan, atau toko</div>
 <div id="decorBar" class="glass hidden">
-  <button data-tool="tree">🌳 Pohon</button><button data-tool="lamp">💡 Lampu</button><button data-tool="bench">🪑 Bangku</button><button data-tool="erase">🗑 Hapus</button><button>✓ Selesai</button>
+  <button data-tool="tree">🌳 Pohon</button><button data-tool="lamp">💡 Lampu</button><button data-tool="bench">🪑 Bangku</button><button data-tool="house">🏠 Rumah ($400)</button><button data-tool="erase">🗑 Hapus</button><button>✓ Selesai</button>
   <span id="decorInfo"></span>
 </div>
 <div id="mission" class="glass"></div>
@@ -290,10 +311,16 @@ body.pov.touch #vehicleSheet { top: var(--hud, 62px); bottom: auto; right: 8px; 
 <button id="exitPlayer" class="hidden">🗺 Lihat Kota</button>
 <button id="btnJump" aria-label="Lompat">⤒</button>
 <canvas id="minimap" class="glass hidden" width="190" height="124"></canvas>
-<div id="playBar" class="glass"><button id="btnNotif" title="Notifikasi">🔔 <span id="notifBadge" class="badge"></span></button><button id="playPhone" class="povOnly" title="Buka HP (M)">📱 <span id="playBadge" class="badge"></span></button><button id="playMenu" class="povOnly" title="Menu (Esc)">☰</button><button id="btnLogout" title="Keluar ke layar awal">⏻<span class="lbl"> Logout</span></button></div>
+<div id="playBar" class="glass"><button id="btnShop" title="Toko & Tas (B)">🛒</button><button id="btnEmote" class="povOnly" title="Emot (G)">😀</button><button id="btnNotif" title="Notifikasi">🔔 <span id="notifBadge" class="badge"></span></button><button id="playPhone" class="povOnly" title="Buka HP (M)">📱 <span id="playBadge" class="badge"></span></button><button id="playMenu" class="povOnly" title="Menu (Esc)">☰</button><button id="btnLogout" title="Keluar ke layar awal">⏻<span class="lbl"> Logout</span></button></div>
 <div id="notifPanel" class="glass hidden"></div>
 <div id="vehicleSheet" class="glass hidden"><button data-call="0">🚗 Mobil</button><button data-call="1">🛵 Motor</button><button data-call="2">⚡ Mobil Listrik</button><button data-call="3">🛸 Hover-Glider</button><button data-call="home">🏠 Ke kamar kontrakan</button></div>
 <div id="confirmBox" class="hidden"><div class="glass"><p><b>Keluar ke layar awal?</b><br><small>Progres kota tetap tersimpan.</small></p><button id="confirmNo">Batal</button> <button id="confirmYes">⏻ Keluar</button></div></div>
+<div id="shopPanel" class="glass hidden">
+  <div class="tabs"><button data-tab="buy" class="on">🛒 Beli</button><button data-tab="bag">🎒 Tas</button><span id="shopMoney"></span><button id="shopClose" title="Tutup">✕</button></div>
+  <div id="shopBody"></div>
+</div>
+<div id="emoteSheet" class="glass hidden"></div>
+<div id="askBox" class="hidden"><div class="glass"><p id="askText"></p><button id="askNo">Tolak</button> <button id="askYes">💍 Terima</button></div></div>
 <div id="sleepFade">😴 Zzz…</div>
 <div id="driveBar" class="hidden"><div id="flyBar" class="hidden"><button data-key="rise">⬆ Naik (R)</button><button data-key="sink">⬇ Turun (F)</button></div><button id="btnSleep" class="hidden">🛏 Tidur</button><button id="btnVehicle">🚘 Kendaraan (V)</button><button id="btnRide" class="hidden">🚗 Naik (E)</button><button id="btnOrder" class="hidden">📦 Order (T)</button><button id="btnHorn">📢 Klakson (Q)</button></div>
 <div id="dpad" aria-label="Joystick gerak"><div id="stickKnob"></div></div>
@@ -317,7 +344,8 @@ setTimeout(() => { if (!window.kota) document.getElementById('error').style.disp
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const $ = (id) => document.getElementById(id);
 const APP_VERSION = '__VERSION__'; // diganti otomatis oleh build.js saat deploy
@@ -434,6 +462,9 @@ const UNIT = {
   cone: new THREE.ConeGeometry(0.5, 1, 8),
 };
 const tint = new THREE.Color();
+// prisma segitiga 1x1x1: bubungan sepanjang sumbu x, puncak di atas (untuk atap pelana)
+UNIT.prism = new THREE.CylinderGeometry(0.5, 0.5, 1, 3).rotateZ(-Math.PI / 2).rotateX(-Math.PI / 2).scale(1, 1 / 0.75, 1 / 0.866).translate(0, -0.1667, 0);
+UNIT.rbox = mergeVertices(new RoundedBoxGeometry(1, 1, 1, 2, 0.16));
 // Satu "ember" = banyak bentuk yang nanti digabung jadi satu mesh (hemat draw call).
 class Bucket {
   constructor() { this.list = []; }
@@ -803,6 +834,10 @@ const HOSPITAL_BEDS = [0, 1, 2, 3, 4].map((i) => ({ x: PLACES.hospital.x - 8 + i
   for (let i = 0; i < 7; i++) solid.box(0.1, 2.3, 0.1, 0x6b7386, p.x + 4 + i * 0.4, 1.2, p.z - 1.2);
   solid.box(2.8, 0.12, 0.12, 0x6b7386, p.x + 5.2, 2.35, p.z - 1.2);
   sign('KANTOR POLISI', p.x, 4, p.z - p.d / 2 + 0.15, 8, '#2f4f9e');
+  // atap: lampu sirene & antena seperti di lembar aset
+  solid.box(2, 0.3, 0.6, 0x1c2234, p.x - 3.5, 3.2, p.z - p.d / 2).box(0.8, 0.3, 0.55, 0xe5484d, p.x - 4, 3.48, p.z - p.d / 2).box(0.8, 0.3, 0.55, 0x3b82f6, p.x - 3, 3.48, p.z - p.d / 2);
+  solid.box(0.14, 3.6, 0.14, 0x8a93a6, p.x + 5.6, 4.6, p.z - p.d / 2);
+  for (const y of [4, 5, 6]) solid.box(0.9 - (y - 4) * 0.25, 0.08, 0.08, 0x8a93a6, p.x + 5.6, y, p.z - p.d / 2);
 }
 {
   const p = PLACES.kos;
@@ -940,19 +975,77 @@ for (const c of ETLE) {
   solid.box(0.8, 0.45, 0.55, 0xf2f4f7, c.x + 3, 5.65, c.z + 5.4).box(0.2, 0.2, 0.1, 0x1c2234, c.x + 3, 5.65, c.z + 5.05);
 }
 
+// ---------- model rumah sesuai lembar aset: rumah pemula & rumah keluarga ----------
+const GLASS = 0x9fd6ff, TRIM = 0xfffaf0, WOOD = 0x8a5a3c;
+function glassWin(b, x, y, z, w = 1.2, h = 1) {
+  b.box(w + 0.2, h + 0.2, 0.12, TRIM, x, y, z).box(w, h, 0.14, GLASS, x, y, z + 0.01).box(0.08, h, 0.16, TRIM, x, y, z + 0.02);
+}
+function starterHouse(b, x, z, wall, roof) {
+  b.box(6, 3, 5, wall, x, 1.5, z);
+  b.add('prism', 6.8, 2, 5.9, roof, x, 4, z).box(6.9, 0.18, 6, roof, x, 3.05, z);
+  b.box(1.1, 2, 0.14, WOOD, x - 1.3, 1, z + 2.56).box(0.12, 0.12, 0.06, 0xf4c542, x - 0.95, 1, z + 2.66);
+  glassWin(b, x + 1.4, 1.7, z + 2.52);
+  glassWin(b, x + 3.02, 1.7, z, 1.2, 1);
+  b.box(2.4, 0.16, 1.4, roof, x - 1.3, 2.35, z + 3.2);
+  for (const o of [-2.3, -0.3]) b.box(0.14, 2.3, 0.14, TRIM, x + o, 1.15, z + 3.75);
+  b.box(2.4, 0.2, 1.6, 0xd9cfc0, x - 1.3, 0.1, z + 3.3);
+  b.box(0.7, 1.8, 0.7, 0xb5654a, x + 1.9, 4.3, z - 1);
+  b.box(0.12, 0.9, 0.12, 0x6b5a4a, x + 2.6, 0.45, z + 3.9).box(0.5, 0.35, 0.35, 0xd9534f, x + 2.6, 1.05, z + 3.9);
+}
+function familyHome(b, x, z, wall, roof) {
+  b.box(7, 5.6, 6, wall, x, 2.8, z);
+  b.add('prism', 7.8, 2.4, 6.9, roof, x, 6.8, z).box(7.9, 0.2, 7, roof, x, 5.65, z);
+  b.box(2.6, 2.2, 0.14, 0xc9cdd4, x + 1.9, 1.1, z + 3.06);
+  for (let k = 0; k < 4; k++) b.box(2.6, 0.06, 0.16, 0xa9aeb8, x + 1.9, 0.4 + k * 0.5, z + 3.08);
+  b.box(1.1, 2, 0.14, WOOD, x - 1.6, 1, z + 3.06);
+  glassWin(b, x - 0.2, 1.6, z + 3.02);
+  for (const o of [-2, 0, 2]) glassWin(b, x + o, 4.2, z + 3.02, 1.1, 1.1);
+  b.box(3.2, 0.16, 1, TRIM, x, 3.2, z + 3.5);
+  for (let o = -1.5; o <= 1.5; o += 0.5) b.box(0.08, 0.7, 0.08, TRIM, x + o, 3.6, z + 3.95);
+  b.box(3.2, 0.08, 0.08, TRIM, x, 3.95, z + 3.95);
+  b.box(0.8, 3.4, 0.8, 0xb5654a, x - 2.6, 6.4, z - 1.2);
+  b.box(2.6, 0.12, 2.6, 0x9aa0ab, x + 1.9, 0.06, z + 4.4);
+}
+function rumahMakan(x, z) {
+  solid.box(12, 0.5, 9, 0xb07a45, x, 0.25, z);
+  for (const a of [-5.5, -2, 2, 5.5]) for (const c of [-4, 4]) solid.box(0.35, 3.2, 0.35, 0x7a4b2a, x + a, 2.1, z + c);
+  solid.box(12, 3, 0.3, 0xe8d2a8, x, 2, z - 4.2);
+  solid.add('cone', 18, 3.8, 15, 0xc8643c, x, 5.4, z, Math.PI / 4).add('cone', 5, 1.6, 4, 0xa84f2e, x, 7.6, z, Math.PI / 4);
+  canopy(solid, 10, x, 3.25, z + 4.4, 0xe07a5f);
+  for (const [a, c] of [[-3.5, 0.5], [0, 1.5], [3.5, 0.5]]) {
+    solid.add('cyl', 1.4, 0.1, 1.4, 0x9c6b3f, x + a, 1.25, z + c).add('cyl', 0.15, 0.75, 0.15, 0x7a4b2a, x + a, 0.85, z + c);
+    for (const s of [-1, 1]) solid.box(0.5, 0.45, 0.5, 0x9c6b3f, x + a + s * 1.1, 0.75, z + c);
+  }
+  for (const a of [-7, 7]) solid.add('cyl', 0.2, 2.2, 0.2, 0xf4f4f4, x + a, 1.1, z + 5.6).add('cone', 2.6, 0.7, 2.6, a < 0 ? 0xe5484d : 0xf4c542, x + a, 2.3, z + 5.6);
+  for (const a of [-6.4, 6.4]) bush(x + a, z - 3, 0.9);
+  sign('RUMAH MAKAN', x, 4.2, z + 4.7, 7, '#8a4b2a');
+}
+function diner(x, z) {
+  solid.box(11, 4, 8, 0xd9443f, x, 2, z).box(11.4, 0.7, 8.4, 0xf4c542, x, 4.25, z);
+  for (const o of [-3.3, 0, 3.3]) glassWin(solid, x + o, 1.9, z + 4.02, 2.4, 1.6);
+  canopy(solid, 10.5, x, 3.35, z + 4.1, 0xe5484d);
+  solid.box(3.4, 3.4, 0.3, 0xf4c542, x - 3.6, 6.1, z + 2);
+  sign('DINER & BAKERY', x + 1.6, 5.1, z + 4.2, 6.5, '#c0392b');
+  for (const o of [-3, 0, 3]) solid.add('cyl', 1.1, 0.1, 1.1, 0xffffff, x + o, 1.1, z + 6).add('cyl', 0.15, 0.85, 0.15, 0x777777, x + o, 0.5, z + 6);
+  acUnit(x + 3, 4.6, z - 2);
+}
+
 // ---------- kawasan perluasan: rumah dan gedung ----------
 {
   const busy = (x, z, w, d) => ROADS_X.some((r) => Math.abs(x - r) < w / 2 + 6) || ROADS_Z.some((r) => Math.abs(z - r) < d / 2 + 6)
     || Object.values(PLACES).some((p) => Math.abs(x - p.x) < (p.w + w) / 2 + 2 && Math.abs(z - p.z) < (p.d + d) / 2 + 5)
     || obstacles.some((o) => x + w / 2 + 1 > o.x0 && x - w / 2 - 1 < o.x1 && z + d / 2 + 1 > o.z0 && z - d / 2 - 1 < o.z1);
   const house = (x, z) => {
-    const wall = oneOf([0xffe3b3, 0xbfe0ff, 0xffc9c2, 0xd4f0c0, 0xe6d6ff, 0xfff2a8]);
-    solid.box(7, 3.2, 6, wall, x, 1.6, z);
-    solid.add('cone', 10.4, 2.6, 9.2, oneOf([0xd9534f, 0x3f7fd9, 0x38a169, 0x8a5fbf, 0xe08a2e]), x, 4.5, z);
-    solid.box(1.2, 2, 0.14, 0x8a5a3c, x, 1, z + 3.05);
-    for (const o of [-2.2, 2.2]) win(1.4, 1.2, x + o, 1.7, z + 3.04);
-    block(x, z, 7, 6, 4);
+    const wall = oneOf([0xf3e3c3, 0xbfe0ff, 0xffd9b8, 0xd4f0c0, 0xf6e6a8, 0xe9edf2]);
+    const roof = oneOf([0x4a6fa5, 0xb5443c, 0x3f8f5f, 0x6b5b95, 0x9a5b3c]);
+    if (rnd() < 0.55) starterHouse(solid, x, z - 0.6, wall, roof); else familyHome(solid, x, z - 0.6, wall, roof);
+    block(x, z - 0.6, 7, 6, 6);
   };
+  for (const [kind, x, z] of [['makan', -112, -14], ['diner', 112, -14], ['makan', -76, -65], ['diner', 76, -65]]) {
+    if (busy(x, z, 13, 11)) continue;
+    if (kind === 'makan') rumahMakan(x, z); else diner(x, z);
+    block(x, z, 13, 10, 5);
+  }
   for (const z of [-112, -101, -78, -65, -53, -40, -18, -9, 13, 21, 43]) for (let x = -162; x <= 162; x += 11.5) {
     if (Math.abs(x) < 100 && z > -58) continue; // pusat kota sudah ditata sendiri
     if (busy(x, z, 8, 7)) continue;
@@ -1164,48 +1257,77 @@ function log(t) { logs.unshift(`[${clock()}] ${t}`); logs.length = Math.min(logs
 
 /* ================= KARAKTER ================= */
 // karakter kotak-kotak: kepala silinder, wajah mata & senyum, badan kotak, lengan & kaki terpisah
-const legGeo = mergeGeometries(new Bucket().box(0.32, 0.68, 0.36, 0x2f3f7a, 0, -0.34, 0).box(0.34, 0.16, 0.46, 0x1c1f2b, 0, -0.72, 0.05).list);
-// wajah: tekstur kanvas di bagian depan kepala (melengkung mengikuti kepala)
-const faceTex = (() => {
+// wajah: beberapa ekspresi (senang, mangap, mengunyah, puas) digambar di kanvas
+function faceTexture(kind) {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');
-  g.fillStyle = '#1b1b22';
-  for (const x of [44, 84]) { g.beginPath(); g.ellipse(x, 54, 7, 11, 0, 0, 7); g.fill(); }
-  g.fillStyle = '#ffffff';
-  for (const x of [46, 86]) { g.beginPath(); g.arc(x, 50, 2.6, 0, 7); g.fill(); }
-  g.strokeStyle = '#1b1b22'; g.lineWidth = 6; g.lineCap = 'round';
-  g.beginPath(); g.arc(64, 70, 20, 0.25 * Math.PI, 0.75 * Math.PI); g.stroke();
+  g.fillStyle = '#1b1b22'; g.strokeStyle = '#1b1b22'; g.lineCap = 'round';
+  const eyes = () => {
+    for (const x of [42, 86]) { g.beginPath(); g.ellipse(x, 52, 8, 12, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#ffffff';
+    for (const x of [45, 89]) { g.beginPath(); g.arc(x, 47, 3, 0, 7); g.fill(); }
+    g.fillStyle = '#1b1b22';
+  };
+  const closedEyes = () => { g.lineWidth = 6; for (const x of [42, 86]) { g.beginPath(); g.arc(x, 56, 9, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke(); } };
+  if (kind === 'happy') { eyes(); g.lineWidth = 6; g.beginPath(); g.arc(64, 74, 20, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
+  if (kind === 'open') { eyes(); g.beginPath(); g.moveTo(44, 80); g.quadraticCurveTo(64, 116, 84, 80); g.closePath(); g.fill(); g.fillStyle = '#e8657a'; g.beginPath(); g.ellipse(64, 96, 10, 5, 0, 0, 7); g.fill(); }
+  if (kind === 'chew') { closedEyes(); g.lineWidth = 6; g.beginPath(); g.moveTo(50, 92); g.lineTo(58, 86); g.lineTo(66, 92); g.lineTo(74, 86); g.stroke(); g.fillStyle = 'rgba(255,120,120,.45)'; for (const x of [28, 100]) { g.beginPath(); g.arc(x, 80, 9, 0, 7); g.fill(); } }
+  if (kind === 'satisfied') { closedEyes(); g.lineWidth = 6; g.beginPath(); g.arc(64, 76, 18, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); g.fillStyle = '#e8657a'; g.beginPath(); g.ellipse(70, 96, 6, 8, 0.3, 0, 7); g.fill(); }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-})();
-const faceMat = new THREE.MeshLambertMaterial({ map: faceTex, transparent: true, alphaTest: 0.35 });
-const faceGeo = new THREE.CylinderGeometry(0.354, 0.354, 0.62, 12, 1, true, -0.95, 1.9).translate(0, 1.93, 0);
-function addFace(bucket, y, z) {
-  for (const x of [-0.13, 0.13]) bucket.box(0.08, 0.12, 0.04, 0x1b1b22, x, y + 0.05, z);
-  bucket.box(0.2, 0.045, 0.04, 0x1b1b22, 0, y - 0.13, z);
-  for (const x of [-0.12, 0.12]) bucket.box(0.06, 0.045, 0.04, 0x1b1b22, x, y - 0.1, z - 0.005);
+  return new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.35 });
 }
-function makeCharacter({ color, sex, age, job }) {
+const FACE_MAT = Object.fromEntries(['happy', 'open', 'chew', 'satisfied'].map((k) => [k, faceTexture(k)]));
+const faceMat = FACE_MAT.happy;
+const faceGeo = new THREE.PlaneGeometry(0.46, 0.42).translate(0, 1.96, 0.282);
+// makanan di tangan (burger) untuk animasi makan
+const foodGeo = mergeGeometries(new Bucket().add('cyl', 0.34, 0.1, 0.34, 0xd9a04f, 0, 0, 0).add('cyl', 0.36, 0.06, 0.36, 0x6b3b22, 0, 0.08, 0).add('cyl', 0.38, 0.03, 0.38, 0x5ea04f, 0, 0.12, 0).add('ball', 0.34, 0.16, 0.34, 0xe0a24f, 0, 0.18, 0).list);
+const PLAYER_OUTFIT = { jacket: 0x3b6fb6, shirt: 0xf08a2e, pants: 0x2a2f3d, shoes: 0x4f9a5a, hair: 0x7a4a26, pack: 0x5f8a4a, watch: true };
+const SKIN = 0xffd3a8;
+function makeCharacter({ color, sex, age, job, outfit }) {
   const root = new THREE.Group(), body = new THREE.Group();
-  const skin = 0xffd0a1, hair = age > 50 ? 0xc4c4c4 : pick([0x33201a, 0x5a3320, 0x17161c, 0xb5732e]);
+  const o = outfit || {
+    jacket: color, shirt: pick([0xf6f1e7, 0xf08a2e, 0xfde68a, 0xffffff, 0x9fd6ff, 0xf5b8c4]),
+    pants: pick([0x2a2f3d, 0x34507a, 0x4a3b2f, 0x3f4a3a]), shoes: pick([0x4f9a5a, 0xe5484d, 0xf2f2f2, 0x2a2f3d, 0x3b6fb6]),
+    hair: age > 50 ? 0xc4c4c4 : pick([0x33201a, 0x5a3320, 0x17161c, 0x7a4a26, 0xb5732e]), pack: Math.random() < 0.3 ? pick([0x5f8a4a, 0x8a5f3c, 0x4b5b77]) : 0,
+  };
   const t = new Bucket();
-  t.box(0.78, 0.82, 0.42, color, 0, 1.18, 0).add('cyl', 0.7, 0.62, 0.7, skin, 0, 1.93, 0);
-  t.add('cyl', 0.76, 0.22, 0.76, hair, 0, 2.28, 0).box(0.7, 0.42, 0.16, hair, 0, 2.02, -0.32);
-  if (sex === 'P') t.box(0.76, 0.66, 0.18, hair, 0, 1.84, -0.34).box(0.12, 0.5, 0.42, hair, -0.36, 1.92, -0.08).box(0.12, 0.5, 0.42, hair, 0.36, 1.92, -0.08);
-  if (job === 'Barista' || job === 'Koki') t.box(0.46, 0.34, 0.46, 0xffffff, 0, 2.55, 0);
-  if (job === 'Bapak RT') t.add('cyl', 0.6, 0.2, 0.6, 0x14141c, 0, 2.48, 0);
+  // badan: jaket terbuka dengan kaus di dalam
+  t.box(0.86, 0.84, 0.44, o.jacket, 0, 1.26, 0).box(0.3, 0.8, 0.03, o.shirt, 0, 1.26, 0.225).box(0.88, 0.1, 0.46, o.jacket, 0, 0.88, 0);
+  t.box(0.16, 0.2, 0.03, o.jacket, -0.2, 1.62, 0.23).box(0.16, 0.2, 0.03, o.jacket, 0.2, 1.62, 0.23);
+  // kepala kotak membulat + rambut runcing
+  t.add('rbox', 0.56, 0.54, 0.54, SKIN, 0, 1.96, 0);
+  t.box(0.62, 0.16, 0.6, o.hair, 0, 2.25, -0.01).box(0.62, 0.3, 0.14, o.hair, 0, 2.1, -0.26).box(0.6, 0.12, 0.12, o.hair, 0, 2.18, 0.25);
+  for (const [x, z, h] of [[-0.18, 0.12, 0.16], [0.05, 0.16, 0.2], [0.22, 0.05, 0.14], [-0.1, -0.15, 0.18], [0.16, -0.18, 0.15]]) t.box(0.18, h, 0.2, o.hair, x, 2.33 + h / 2 - 0.04, z);
+  for (const s of [-1, 1]) t.box(0.06, 0.22, 0.2, o.hair, s * 0.29, 2.08, -0.05);
+  if (sex === 'P') t.box(0.66, 0.62, 0.16, o.hair, 0, 1.9, -0.3).box(0.1, 0.48, 0.36, o.hair, -0.31, 1.95, -0.06).box(0.1, 0.48, 0.36, o.hair, 0.31, 1.95, -0.06);
+  if (job === 'Barista' || job === 'Koki') t.box(0.48, 0.32, 0.48, 0xffffff, 0, 2.5, 0);
+  if (job === 'Bapak RT') t.add('cyl', 0.62, 0.2, 0.62, 0x14141c, 0, 2.42, 0);
+  // tas punggung + tali
+  if (o.pack) {
+    t.box(0.6, 0.62, 0.26, o.pack, 0, 1.3, -0.35).box(0.44, 0.24, 0.1, o.pack, 0, 1.12, -0.5);
+    for (const s of [-1, 1]) t.box(0.08, 0.7, 0.04, 0x3b3b3b, s * 0.24, 1.32, 0.235);
+  }
   t.build(matVC, false, false, body);
-  body.add(new THREE.Mesh(faceGeo, faceMat));
-  const arm = mergeGeometries(new Bucket().box(0.24, 0.56, 0.28, color, 0, -0.26, 0).box(0.23, 0.22, 0.27, skin, 0, -0.65, 0).list);
+  const face = new THREE.Mesh(faceGeo, FACE_MAT.happy);
+  body.add(face);
+  // lengan: lengan jaket digulung, lengan bawah & tangan kulit
+  const armBucket = new Bucket().box(0.4, 0.46, 0.4, o.jacket, 0, -0.21, 0).box(0.42, 0.08, 0.42, o.jacket, 0, -0.44, 0).box(0.34, 0.26, 0.34, SKIN, 0, -0.6, 0).box(0.36, 0.18, 0.38, SKIN, 0, -0.81, 0.02);
+  if (o.watch) armBucket.box(0.37, 0.08, 0.37, 0x2a2f3d, 0, -0.56, 0);
+  const arm = mergeGeometries(armBucket.list);
+  const leg = mergeGeometries(new Bucket().box(0.4, 0.62, 0.42, o.pants, 0, -0.31, 0).box(0.06, 0.2, 0.18, o.pants, -0.22, -0.35, 0).box(0.42, 0.18, 0.54, o.shoes, 0, -0.71, 0.05).box(0.43, 0.06, 0.55, 0xf2f2f2, 0, -0.8, 0.05).list);
   const limb = (geo, x, y) => { const m = new THREE.Mesh(geo, matVC); m.position.set(x, y, 0); body.add(m); return m; };
-  const legs = [limb(legGeo, -0.2, 0.8), limb(legGeo, 0.2, 0.8)];
-  const arms = [limb(arm, -0.53, 1.54), limb(arm, 0.53, 1.54)];
+  const legs = [limb(leg, -0.21, 0.84), limb(leg, 0.21, 0.84)];
+  const arms = [limb(arm, -0.64, 1.64), limb(arm, 0.64, 1.64)];
+  const food = new THREE.Mesh(foodGeo, matVC);
+  food.position.set(-0.32, -0.95, 0.18);
+  food.visible = false;
+  arms[1].add(food);
   root.add(body);
-  root.scale.setScalar(age < 13 ? 0.82 : 1.12);
+  root.scale.setScalar(age < 13 ? 0.8 : 1.08);
   scene.add(root);
-  return { root, body, legs, arms, arm };
+  return { root, body, legs, arms, arm, face, food };
 }
 // bayangan bulat murah untuk benda bergerak + payung
 const blobs = new THREE.InstancedMesh(new THREE.CircleGeometry(0.65, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.4, depthWrite: false }), 96);
@@ -2125,24 +2247,53 @@ function reply(p, text) {
 }
 
 /* ================= ANIMASI ================= */
+// animasi makan (lembar animasi): pegang → angkat ke mulut → gigit → kunyah → puas
+function eatCycle(m, time) {
+  const [a0, a1] = m.arms, p = ((time * 0.28) % 1 + 1) % 1;
+  const lift = p < 0.25 ? 0 : p < 0.4 ? (p - 0.25) / 0.15 : p < 0.55 ? 1 : p < 0.7 ? 1 - (p - 0.55) / 0.15 : 0;
+  a0.rotation.x = a1.rotation.x = -1.05 - lift * 1.35;
+  a0.rotation.z = -0.3; a1.rotation.z = 0.3; // kedua tangan memegang di tengah
+  if (p > 0.4 && p < 0.55) m.body.rotation.x = 0.08;
+  if (p >= 0.55 && p < 0.85) m.body.position.y += Math.abs(Math.sin(time * 22)) * 0.025;
+  if (p >= 0.85) { a1.rotation.x = -1.9; a1.rotation.z = 0.1; a0.rotation.x = -0.9; } // jempol, kenyang
+  return { face: p < 0.25 ? 'happy' : p < 0.55 ? 'open' : p < 0.85 ? 'chew' : 'satisfied', food: p < 0.85 };
+}
 function pose(m, name, t, real, ph, moving) {
   const [l0, l1] = m.legs, [a0, a1] = m.arms;
   m.body.rotation.set(0, 0, 0);
   m.body.position.set(0, 0, 0);
-  l0.rotation.set(0, 0, 0); l1.rotation.set(0, 0, 0); a0.rotation.set(0, 0, 0); a1.rotation.set(0, 0, 0);
+  for (const limb of [l0, l1, a0, a1]) limb.rotation.set(0, 0, 0);
+  let face = 'happy', food = false;
   const sit = () => { l0.rotation.x = l1.rotation.x = -Math.PI / 2; m.body.position.y = 0.05; };
-  if (name === 'walk') { const s = moving ? Math.sin(t) * 0.7 : 0; l0.rotation.x = s; l1.rotation.x = -s; a0.rotation.x = -s; a1.rotation.x = s; }
-  else if (name === 'ride') { sit(); m.body.position.y = 0.35; a0.rotation.x = a1.rotation.x = -1.1; }
+  if (name === 'walk') { // ayunan ±30°, tangan berlawanan kaki, tubuh naik-turun sedikit
+    const s = moving ? Math.sin(t) : 0;
+    l0.rotation.x = s * 0.6; l1.rotation.x = -s * 0.6;
+    a0.rotation.x = -s * 0.52; a1.rotation.x = s * 0.52;
+    a0.rotation.z = -0.06; a1.rotation.z = 0.06;
+    if (moving) { m.body.position.y = Math.abs(Math.cos(t)) * 0.06; m.body.rotation.x = 0.05; }
+  } else if (name === 'ride') { sit(); m.body.position.y = 0.35; m.body.rotation.x = 0.12; a0.rotation.x = a1.rotation.x = -1.25; a0.rotation.z = -0.15; a1.rotation.z = 0.15; }
+  else if (name === 'glide') { l0.rotation.z = -0.12; l1.rotation.z = 0.12; l0.rotation.x = 0.18; l1.rotation.x = -0.12; a0.rotation.z = -0.75; a1.rotation.z = 0.75; m.body.rotation.x = 0.08 + Math.sin(real * 2) * 0.03; }
   else if (name === 'sit') sit();
   else if (name === 'type') { sit(); a0.rotation.x = -1.3 + Math.sin(t * 1.6) * 0.14; a1.rotation.x = -1.3 + Math.sin(t * 1.6 + 3) * 0.14; }
-  else if (name === 'eat') { sit(); a1.rotation.x = -1.4 - Math.max(0, Math.sin(t * 0.6)) * 0.9; }
+  else if (name === 'eat') { sit(); ({ face, food } = eatCycle(m, real + ph)); }
+  else if (name === 'eatStand') ({ face, food } = eatCycle(m, real + ph));
   else if (name === 'drink') a1.rotation.x = -1.8 - Math.max(0, Math.sin(t * 0.5)) * 0.7;
-  else if (name === 'eatStand')a1.rotation.x = -1.4 - Math.max(0, Math.sin(t * 0.6)) * 0.9;
-  else if (name === 'sleep') { m.body.rotation.x = -Math.PI / 2; m.body.position.set(0, 0.85 + Math.sin(real * 1.4 + ph) * 0.03, 0); }
+  else if (name === 'sleep') { m.body.rotation.x = -Math.PI / 2; m.body.position.set(0, 0.85 + Math.sin(real * 1.4 + ph) * 0.03, 0); face = 'chew'; }
   else if (name === 'work') { a0.rotation.x = -0.9 + Math.sin(t * 0.8) * 0.4; a1.rotation.x = -0.9 + Math.sin(t * 0.8 + 2) * 0.4; }
-  else if (name === 'play') { m.body.position.y = Math.abs(Math.sin(t * 0.6)) * 0.6; a0.rotation.z = -2.2; a1.rotation.z = 2.2; }
+  else if (name === 'play') { m.body.position.y = Math.abs(Math.sin(t * 0.6)) * 0.6; a0.rotation.z = -2.2; a1.rotation.z = 2.2; face = 'open'; }
   else if (name === 'bath') { a0.rotation.z = -(2 + Math.sin(t) * 0.5); a1.rotation.z = 2 + Math.sin(t) * 0.5; }
+  else if (name === 'wave') { a1.rotation.z = 2.5 + Math.sin(real * 10) * 0.35; face = 'open'; }
+  else if (name === 'dance') {
+    const b = Math.sin(real * 7);
+    m.body.position.y = Math.abs(b) * 0.18; m.body.rotation.y = Math.sin(real * 3.5) * 0.45;
+    a0.rotation.z = -1.5 - b * 0.8; a1.rotation.z = 1.5 - b * 0.8; l0.rotation.x = b * 0.35; l1.rotation.x = -b * 0.35; face = 'open';
+  } else if (name === 'laugh') { m.body.rotation.x = -0.15 + Math.sin(real * 20) * 0.05; a0.rotation.x = a1.rotation.x = -0.6; a0.rotation.z = -0.4; a1.rotation.z = 0.4; face = 'open'; }
+  else if (name === 'heart') { a0.rotation.z = -2.7; a1.rotation.z = 2.7; a0.rotation.x = a1.rotation.x = -0.25; face = 'satisfied'; }
+  else if (name === 'clap') { a0.rotation.x = a1.rotation.x = -1.35; const c = 0.35 + Math.sin(real * 16) * 0.3; a0.rotation.z = c; a1.rotation.z = -c; face = 'open'; }
+  else if (name === 'sitGround') { sit(); m.body.position.y = -0.62; a0.rotation.x = a1.rotation.x = -0.4; face = 'satisfied'; }
   else a0.rotation.x = Math.sin(real * 1.3 + ph) * 0.1;
+  if (m.face) m.face.material = FACE_MAT[face];
+  if (m.food) m.food.visible = food;
 }
 function animate(real) {
   const live = sim.speed > 0;
@@ -2204,6 +2355,7 @@ const DECOR = {
   tree:  { geos: parts((b) => bushyTree(0, 0, 0.75, 0x95c480, b)) },
   lamp:  { geos: parts((b, bulbs, halo) => streetLamp(0, 0, b, bulbs, halo)) },
   bench: { geos: parts((b) => bench(0, 0, 0xb98257, b)) },
+  house: { geos: parts((b) => starterHouse(b, 0, -0.4, 0xf3e3c3, 0x4a6fa5)) },
 };
 for (const d of Object.values(DECOR)) {
   d.meshes = d.geos.map((geo, i) => {
@@ -2245,16 +2397,35 @@ cursor.visible = false;
 scene.add(cellMarks, cursor);
 let tool = null; // null = mode dekorasi mati
 const avgMood = () => { const here = people.filter((p) => !p.vacant); return Math.round(here.reduce((n, p) => n + p.mood, 0) / here.length); };
+const HOUSE_COST = 400;
+const houseAt = (x, z) => decor.findIndex((o) => o.type === 'house' && Math.abs(o.x - x) <= CELL + 0.1 && Math.abs(o.z - z) <= CELL + 0.1);
+// rumah buatan pemain jadi benda padat (tidak bisa ditembus)
+function syncHouseBlocks() {
+  for (let i = obstacles.length - 1; i >= 0; i--) if (obstacles[i].built) obstacles.splice(i, 1);
+  for (const o of decor) if (o.type === 'house') obstacles.push({ x0: o.x - 3.1, x1: o.x + 3.1, z0: o.z - 2.9, z1: o.z + 2.4, h: 5, built: true });
+}
 function useTool(x, z) {
-  const c = cellOf(x, z), k = decorAt(c.x, c.z);
+  const c = cellOf(x, z);
   if (tool === 'erase') {
+    let k = decorAt(c.x, c.z);
+    if (k < 0) k = houseAt(c.x, c.z);
     if (k < 0) return false;
-    decor.splice(k, 1);
+    const [gone] = decor.splice(k, 1);
+    if (gone.type === 'house') { mall.money += HOUSE_COST / 2; toast('🏚 Rumah dibongkar', `+$${HOUSE_COST / 2} dikembalikan`); }
+  } else if (tool === 'house') {
+    const area = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => [c.x + a * CELL, c.z + b * CELL]));
+    if (decor.length >= MAX_DECOR || area.some(([ax, az]) => !isCell(ax, az) || decorAt(ax, az) >= 0 || houseAt(ax, az) >= 0)) { toast('🏠 Lahan tidak muat', 'Butuh rumput kosong 3×3 petak'); return false; }
+    if (mall.money < HOUSE_COST) { toast('🏠 Saldo kurang', `Bangun rumah butuh $${HOUSE_COST}`); return false; }
+    mall.money -= HOUSE_COST;
+    decor.push({ type: 'house', x: c.x, z: c.z });
+    fxBurst(c.x, 4, c.z, 50);
+    toast('🏠 Rumahmu jadi!', 'Kamu bisa tidur di sini (🛏)');
   } else {
-    if (k >= 0 || decor.length >= MAX_DECOR || !isCell(c.x, c.z)) return false;
+    if (decorAt(c.x, c.z) >= 0 || houseAt(c.x, c.z) >= 0 || decor.length >= MAX_DECOR || !isCell(c.x, c.z)) return false;
     decor.push({ type: tool, x: c.x, z: c.z });
     for (const p of people) p.mood = clamp(p.mood + 1.5);
   }
+  syncHouseBlocks();
   refreshDecor();
   checkMission(); // tetap terhitung walau waktu sedang dijeda
   renderMission();
@@ -3477,23 +3648,29 @@ function updateMinimap(dt) {
 const CROWD = 90;
 const white = new THREE.MeshLambertMaterial({ color: 0xffffff });
 const crowdGeo = {
-  torso: new THREE.BoxGeometry(0.78, 0.82, 0.42).translate(0, 1.18, 0),
-  head: new THREE.CylinderGeometry(0.35, 0.35, 0.62, 10).translate(0, 1.93, 0),
-  hair: new THREE.CylinderGeometry(0.38, 0.38, 0.22, 10).translate(0, 2.28, 0),
+  torso: new THREE.BoxGeometry(0.86, 0.84, 0.44).translate(0, 1.26, 0),
+  shirt: new THREE.BoxGeometry(0.3, 0.8, 0.03).translate(0, 1.26, 0.225),
+  head: new RoundedBoxGeometry(0.56, 0.54, 0.54, 2, 0.08).translate(0, 1.96, 0),
+  hair: mergeGeometries([[0.62, 0.16, 0.6, 0, 2.25, -0.01], [0.62, 0.3, 0.14, 0, 2.1, -0.26], [0.6, 0.12, 0.12, 0, 2.18, 0.25], [0.18, 0.18, 0.2, -0.15, 2.38, 0.1], [0.18, 0.2, 0.2, 0.1, 2.39, -0.05], [0.18, 0.16, 0.2, 0.2, 2.36, 0.12]].map(([w, h, d, x, y, z]) => new THREE.BoxGeometry(w, h, d).translate(x, y, z))),
   face: faceGeo,
-  leg: new THREE.BoxGeometry(0.32, 0.8, 0.36).translate(0, -0.4, 0),
-  arm: new THREE.BoxGeometry(0.24, 0.76, 0.28).translate(0, -0.36, 0),
+  leg: mergeGeometries(new Bucket().box(0.4, 0.62, 0.42, 0x34507a, 0, -0.31, 0).box(0.42, 0.18, 0.54, 0x2a2f3d, 0, -0.71, 0.05).box(0.43, 0.06, 0.55, 0xf2f2f2, 0, -0.8, 0.05).list),
+  arm: new THREE.BoxGeometry(0.4, 0.5, 0.4).translate(0, -0.23, 0),
+  hand: new THREE.BoxGeometry(0.34, 0.42, 0.36).translate(0, -0.69, 0.01),
 };
 const lambert = (color) => new THREE.MeshLambertMaterial({ color });
+const skinMat = lambert(SKIN);
 const crowdMesh = {
   torso: instanced(crowdGeo.torso, white, CROWD),
-  head: instanced(crowdGeo.head, lambert(0xffd0a1), CROWD),
-  hair: instanced(crowdGeo.hair, lambert(0x3a2a22), CROWD),
+  shirt: instanced(crowdGeo.shirt, white, CROWD),
+  head: instanced(crowdGeo.head, skinMat, CROWD),
+  hair: instanced(crowdGeo.hair, white, CROWD),
   face: instanced(crowdGeo.face, faceMat, CROWD),
-  legL: instanced(crowdGeo.leg, lambert(0x2f3f7a), CROWD),
-  legR: instanced(crowdGeo.leg, lambert(0x2f3f7a), CROWD),
+  legL: instanced(crowdGeo.leg, matVC, CROWD),
+  legR: instanced(crowdGeo.leg, matVC, CROWD),
   armL: instanced(crowdGeo.arm, white, CROWD),
   armR: instanced(crowdGeo.arm, white, CROWD),
+  handL: instanced(crowdGeo.hand, skinMat, CROWD),
+  handR: instanced(crowdGeo.hand, skinMat, CROWD),
 };
 const sidewalks = []; // potongan trotoar di antara dua persimpangan
 for (const [lines, cuts, axis] of [[ROADS_Z, [BASE.x0 - 4, ...ROADS_X, BASE.x1 + 4], 'x'], [ROADS_X, [BASE.z0 - 4, ...ROADS_Z, 52], 'z']])
@@ -3508,11 +3685,13 @@ const crowd = Array.from({ length: CROWD }, (_, i) => {
   const walk = busyWalks[i < 55 ? i % 30 : Math.floor(rand(30, busyWalks.length))];
   const color = new THREE.Color(pick([0xe5484d, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xa855f7, 0x06b6d4, 0xec4899, 0xf5f5f5, 0x334155]));
   for (const part of ['torso', 'armL', 'armR']) crowdMesh[part].setColorAt(i, color);
+  crowdMesh.shirt.setColorAt(i, new THREE.Color(pick([0xf6f1e7, 0xf08a2e, 0xfde68a, 0xffffff, 0x9fd6ff])));
+  crowdMesh.hair.setColorAt(i, new THREE.Color(pick([0x33201a, 0x5a3320, 0x17161c, 0x7a4a26, 0xb5732e])));
   return { walk, at: rand(walk.min, walk.max), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(1.4, 2.8), phase: rand(0, 6), name: pick(CROWD_NAMES), x: 0, y: 0, z: 0 };
 });
 let crowdCount = CROWD;
 const crowdBase = new THREE.Matrix4(), crowdPart = new THREE.Matrix4(), crowdOut = new THREE.Matrix4();
-const PARTS = [['torso', 0, 0, 0], ['head', 0, 0, 0], ['hair', 0, 0, 0], ['face', 0, 0, 0], ['legL', -0.2, 0.8, 1], ['legR', 0.2, 0.8, -1], ['armL', -0.53, 1.54, -1], ['armR', 0.53, 1.54, 1]];
+const PARTS = [['torso', 0, 0, 0], ['shirt', 0, 0, 0], ['head', 0, 0, 0], ['hair', 0, 0, 0], ['face', 0, 0, 0], ['legL', -0.21, 0.84, 1], ['legR', 0.21, 0.84, -1], ['armL', -0.64, 1.64, -1], ['armR', 0.64, 1.64, 1], ['handL', -0.64, 1.64, -1], ['handR', 0.64, 1.64, 1]];
 function updateCrowd(dt, real) {
   const night = sim.time >= hm(22) || sim.time < hm(5);
   crowdCount = night ? Math.round(CROWD * 0.3) : raining() ? Math.round(CROWD * 0.6) : CROWD;
@@ -3522,8 +3701,8 @@ function updateCrowd(dt, real) {
     if (c.at > w.max) { c.at = w.max; c.dir = -1; } else if (c.at < w.min) { c.at = w.min; c.dir = 1; }
     c.x = w.axis === 'x' ? c.at : w.fixed;
     c.z = w.axis === 'x' ? w.fixed : c.at;
-    crowdBase.makeRotationY(w.axis === 'x' ? c.dir * Math.PI / 2 : c.dir > 0 ? 0 : Math.PI).setPosition(c.x, 0.2, c.z);
-    const swing = dt > 0 ? Math.sin(real * 7 + c.phase) * 0.7 : 0;
+    const swing = dt > 0 ? Math.sin(real * 7 + c.phase) * 0.55 : 0;
+    crowdBase.makeRotationY(w.axis === 'x' ? c.dir * Math.PI / 2 : c.dir > 0 ? 0 : Math.PI).setPosition(c.x, 0.2 + (dt > 0 ? Math.abs(Math.cos(real * 7 + c.phase)) * 0.05 : 0), c.z);
     for (const [name, x, y, side] of PARTS) {
       if (side) crowdPart.makeRotationX(swing * side).setPosition(x, y, 0);
       else crowdPart.identity();
@@ -3547,7 +3726,8 @@ function project(x, y, z) {
 
 /* ================= MODE PEMAIN ================= */
 const held = new Set(); // tombol arah yang sedang ditekan: up, down, left, right
-const KEY_DIR = { r: 'rise', f: 'sink', w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right' };
+// pakai posisi tombol fisik (e.code): tetap jalan walau Caps Lock / tata letak keyboard berbeda, dan bisa ditekan bersamaan
+const KEY_DIR = { KeyR: 'rise', KeyF: 'sink', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
 const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.7, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0xffe14d }));
 function setPlayer(on) {
   if (on === player.on || (on && !started)) return;
@@ -3556,7 +3736,7 @@ function setPlayer(on) {
     setPhoto(false);
     select(null);
     if (!player.mesh) {
-      player.mesh = makeCharacter({ color: 0xff4d6d, sex: 'L', age: 25, job: '' });
+      player.mesh = makeCharacter({ color: PLAYER_OUTFIT.jacket, sex: 'L', age: 25, job: '', outfit: PLAYER_OUTFIT });
       scene.add(arrow);
     }
   }
@@ -3710,7 +3890,7 @@ function flyGlider(dt, real, turn, move) {
   g.mesh.position.set(g.x, y, g.z);
   g.mesh.rotation.set(move * 0.08, player.yaw, -turn * 0.35, 'YXZ'); // miring saat belok
   const m = player.mesh;
-  pose(m, 'stand', 0, real, 0, false);
+  pose(m, 'glide', 0, real, 0, false);
   m.root.visible = true;
   m.root.position.set(g.x, y + 0.08, g.z);
   m.root.rotation.y = player.yaw;
@@ -3757,8 +3937,10 @@ function updatePlayer(dt, real) {
       dx /= length; dz /= length;
       player.yaw += angleGap(Math.atan2(dx, dz), player.yaw) * Math.min(1, dt * 14);
       const step = 7.5 * strength * dt * (profile.energy < 20 ? 0.6 : 1); // capek = pelan
-      if (!solidAt(player.x + dx * step, player.z)) player.x += dx * step;
-      if (!solidAt(player.x, player.z + dz * step)) player.z += dz * step;
+      const stuck = solidAt(player.x, player.z); // kalau sudah terjepit, biarkan keluar ke arah mana pun
+      if (stuck || !solidAt(player.x + dx * step, player.z)) player.x += dx * step;
+      if (stuck || !solidAt(player.x, player.z + dz * step)) player.z += dz * step;
+      player.emote = null; // jalan membatalkan emot
     }
     // lompat
     player.vy -= 28 * dt;
@@ -3785,7 +3967,7 @@ function updatePlayer(dt, real) {
     pose(m, 'ride', 0, real, 0, false);
     m.root.visible = v.type === 'motor';
   } else {
-    pose(m, player.moving || player.y > 0 ? 'walk' : 'stand', real * 10, real, 0, true);
+    pose(m, player.moving || player.y > 0 ? 'walk' : currentEmote() || 'stand', real * 10, real, 0, true);
     m.root.visible = true;
     if (player.moving && !player.y && (footTimer -= dt) <= 0) { footTimer = 0.36; sfx('step', 0.2); }
   }
@@ -3819,12 +4001,12 @@ function updateRoof() {
 $('btnPlayer').onclick = (e) => { e.currentTarget.blur(); setPlayer(!player.on); };
 $('exitPlayer').onclick = () => setPlayer(false);
 addEventListener('keydown', (e) => {
-  const dir = KEY_DIR[e.key.toLowerCase()];
+  const dir = KEY_DIR[e.code];
   if (!player.on || !dir || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select, textarea')) return;
   e.preventDefault();
   held.add(dir);
 });
-addEventListener('keyup', (e) => held.delete(KEY_DIR[e.key.toLowerCase()]));
+addEventListener('keyup', (e) => held.delete(KEY_DIR[e.code]));
 addEventListener('blur', () => held.clear());
 for (const b of document.querySelectorAll('#dpad button, #flyBar button')) {
   const press = (on) => (e) => { e.preventDefault(); b.classList.toggle('on', on); held[on ? 'add' : 'delete'](b.dataset.key); };
@@ -4031,7 +4213,7 @@ const groundAt = (e) => {
 $('view').addEventListener('pointermove', (e) => {
   if (!tool || !groundAt(e)) return;
   const c = cellOf(hit.x, hit.z), taken = decorAt(c.x, c.z) >= 0;
-  const ok = tool === 'erase' ? taken : !taken && isCell(c.x, c.z);
+  const ok = tool === 'erase' ? taken || houseAt(c.x, c.z) >= 0 : !taken && houseAt(c.x, c.z) < 0 && isCell(c.x, c.z);
   cursor.position.set(c.x, 0.23, c.z);
   cursor.material.color.setHex(ok ? 0x3ee08f : 0xff6b6b);
   cursor.visible = true;
@@ -4320,7 +4502,8 @@ function addMessage(id, message) {
 function renderList() {
   const box = $('phoneList');
   const last = (id) => profile.chats[id]?.at(-1);
-  const rows = [...(net.room ? [{ id: NET_CHAT, name: `🌐 Server ${net.server}`, color: '#2563eb', icon: '🌐', status: `${net.peers.size + 1} pemain online` }] : []), { id: GROUP, name: 'Grup Warga Kota', color: '#128c7e', icon: '👥', status: `${contacts().length} anggota` },
+  const peerRows = [...net.peers.values()].map((p) => ({ id: `p:${p.id}`, name: `${p.name}${spouseIs(p.name, true) ? ' 💞' : ''}`, color: '#' + p.color.toString(16).padStart(6, '0'), icon: p.name[0], status: 'Pemain online · chat berdua' }));
+  const rows = [...peerRows, ...(net.room ? [{ id: NET_CHAT, name: `🌐 Server ${net.server}`, color: '#2563eb', icon: '🌐', status: `${net.peers.size + 1} pemain online` }] : []), { id: GROUP, name: 'Grup Warga Kota', color: '#128c7e', icon: '👥', status: `${contacts().length} anggota` },
     ...contacts().map((p) => ({ id: p.name, name: p.name, color: colorOf(p), icon: p.name[0], status: `${p.job} · ${activity(p).text}` }))];
   rows.sort((a, b) => (profile.unread[b.id] || 0) - (profile.unread[a.id] || 0));
   box.replaceChildren(...rows.map((r) => {
@@ -4334,10 +4517,11 @@ function renderList() {
   }));
 }
 function renderChatView() {
+  if (chatWith.startsWith('p:')) { renderPeerChat(); return; }
   const isNet = chatWith === NET_CHAT;
   const person = chatWith === GROUP || isNet ? null : contactOf(chatWith);
   $('phoneTitle').textContent = person ? person.name : isNet ? `🌐 Server ${net.server}` : 'Grup Warga Kota';
-  $('phoneSub').textContent = typing.has(chatWith) ? 'sedang mengetik…' : person ? `${activity(person).icon} ${activity(person).text}` : isNet ? [profile.name, ...[...net.peers.values()].map((p) => p.name)].join(', ') : contacts().map((p) => p.name).join(', ');
+  $('phoneSub').textContent = typing.has(chatWith) ? 'sedang mengetik…' : person ? `❤ ${loveOf(person.name)}/100 · ${activity(person).icon} ${activity(person).text}` : isNet ? [profile.name, ...[...net.peers.values()].map((p) => p.name)].join(', ') : contacts().map((p) => p.name).join(', ');
   const avatar = $('phoneAvatar');
   avatar.textContent = person ? person.name[0] : isNet ? '🌐' : '👥';
   avatar.style.background = person ? colorOf(person) : isNet ? '#2563eb' : '#128c7e';
@@ -4354,11 +4538,14 @@ function renderChatView() {
   box.scrollTop = box.scrollHeight;
 }
 function renderPhone() {
-  if (chatWith === NET_CHAT ? !net.room : chatWith && chatWith !== GROUP && !contactOf(chatWith)) chatWith = null;
+  if (chatWith?.startsWith('p:') ? !net.peers.has(chatWith.slice(2)) : chatWith === NET_CHAT ? !net.room : chatWith && chatWith !== GROUP && !contactOf(chatWith)) chatWith = null;
   const inChat = !!chatWith;
   $('phoneList').classList.toggle('hidden', inChat);
   for (const id of ['phoneMessages', 'phoneForm', 'phoneBack', 'phoneAvatar']) $(id).classList.toggle('hidden', !inChat);
-  $('phoneWhere').classList.toggle('hidden', !inChat || chatWith === GROUP || chatWith === NET_CHAT);
+  $('phoneWhere').classList.toggle('hidden', !inChat || chatWith === GROUP || chatWith === NET_CHAT || chatWith.startsWith('p:'));
+  const oneToOne = inChat && chatWith !== GROUP && chatWith !== NET_CHAT;
+  $('phoneGift').classList.toggle('hidden', !oneToOne);
+  $('phoneRing').classList.toggle('hidden', !oneToOne || !!profile.spouse);
   if (inChat) renderChatView();
   else {
     $('phoneTitle').textContent = `Chat · ${profile.name}`;
@@ -4408,6 +4595,7 @@ function notify(chatId, p, text) {
 function sendChat(text) {
   const id = chatWith;
   addMessage(id, { me: true, text });
+  if (id.startsWith('p:')) { net.dm?.send({ k: 'msg', t: text }, { target: id.slice(2) }); return; }
   if (id === NET_CHAT) { net.chat?.send({ t: text, n: profile.name }); return; }
   if (id === GROUP) { // satu atau dua anggota grup menjawab
     const awake = contacts().filter((p) => !asleep(p) && !p.care);
@@ -4420,7 +4608,7 @@ function sendChat(text) {
     }
   } else {
     const p = contactOf(id);
-    if (p) answerLater(id, p, chatReply(p, text));
+    if (p) { answerLater(id, p, chatReply(p, text)); addLove(p.name, 3, true); }
   }
 }
 // sesekali ada warga yang chat duluan
@@ -4635,7 +4823,7 @@ const BED_SPOTS = [
   { x: PLACES.kos.x - 7.5, z: PLACES.kos.z + 0.8 },
   { x: PLACES.hospital.x, z: PLACES.hospital.z + 1.4 },
 ];
-const nearBed = () => player.on && !player.ride && BED_SPOTS.some((b) => Math.hypot(b.x - player.x, b.z - player.z) < 4.5);
+const nearBed = () => player.on && !player.ride && (BED_SPOTS.some((b) => Math.hypot(b.x - player.x, b.z - player.z) < 4.5) || decor.some((o) => o.type === 'house' && Math.hypot(o.x - player.x, o.z - player.z) < 6.5));
 let sleeping = false, tiredWarned = false;
 function sleep() {
   if (sleeping || !nearBed()) return;
@@ -4665,6 +4853,7 @@ $('btnSleep').onclick = (e) => { e.currentTarget.blur(); sleep(); };
 let extraTimer = 0, energySave = 0;
 function updatePlayerExtras(dt) {
   updatePeers(dt);
+  updateParticles(dt);
   if (!player.on) { document.body.classList.remove('has-ride'); $('vehicleSheet').classList.add('hidden'); return; }
   document.body.classList.toggle('has-ride', !!player.ride);
   if (sim.speed && !sleeping) profile.energy = clamp(profile.energy - dt * (player.moving && !player.ride ? 0.22 : 0.06));
@@ -4704,7 +4893,7 @@ function myNetState() {
     y: Math.round((r?.type === 'glider' ? player.alt : player.y) * 10) / 10,
     a: Math.round(player.yaw * 100) / 100, m: player.moving ? 1 : 0,
     r: r ? RIDE_TYPES.indexOf(r.type === 'glider' ? 'glider' : r.ev ? 'ev' : r.type) : 0,
-    d: sim.day, t: Math.round(sim.time),
+    d: sim.day, t: Math.round(sim.time), e: EMOTES.findIndex(([k]) => k === currentEmote()),
   };
 }
 async function goOnline(from = 1) {
@@ -4747,6 +4936,8 @@ function attachRoom(room, s) {
   Object.assign(net, { room, server: s, joined: Date.now(), synced: false });
   net.state = room.makeUserState('p', myNetState());
   net.chat = room.makeAction('chat');
+  net.dm = room.makeAction('dm'); // pesan pribadi ke satu pemain
+  net.dm.onMessage((data, info) => handleDm(data, info?.userId));
   net.state.onChange((data, info) => {
     if (!info || info.self) return;
     if (info.removed) dropPeer(info.userId); else updatePeer(info.userId, data);
@@ -4770,7 +4961,7 @@ function updatePeer(id, data) {
   if (!peer) {
     if (net.peers.size >= 40) return;
     const color = [0x2563eb, 0xe5484d, 0x22a06b, 0xf59e0b, 0xa855f7, 0x0ea5e9, 0xec4899, 0x475569][(id.charCodeAt(0) || 0) % 8];
-    peer = { id, color, mesh: makeCharacter({ color, sex: 'L', age: 25, job: '' }), tag: newEl('tag peer'), rides: {}, cur: { x, z, y: 0, a: 0 } };
+    peer = { id, color, mesh: makeCharacter({ color, sex: 'L', age: 25, job: '', outfit: { ...PLAYER_OUTFIT, jacket: color } }), tag: newEl('tag peer'), rides: {}, cur: { x, z, y: 0, a: 0 } };
     net.peers.set(id, peer);
     toast('👋 Pemain masuk', `${cleanName(data.n)} bergabung ke server`);
   }
@@ -4779,6 +4970,9 @@ function updatePeer(id, data) {
   peer.moving = data.m === 1;
   peer.ride = RIDE_TYPES[within(data.r, 0, RIDE_TYPES.length - 1) ?? 0] || '';
   peer.joined = within(data.j, 0, 9e15) ?? Date.now();
+  const emote = EMOTES[within(data.e, -1, EMOTES.length - 1) ?? -1];
+  if (emote && peer.emote !== emote[0]) emojiPop(x, 3.6, z, emote[1]);
+  peer.emote = emote ? emote[0] : null;
   // samakan jam kota dengan pemain yang lebih dulu online
   if (!net.synced && peer.joined < net.joined) {
     const day = within(data.d, 0, 1e6), time = within(data.t, 0, 1439);
@@ -4836,12 +5030,12 @@ function updatePeers(dt) {
     }
     const onCar = peer.ride === 'mobil' || peer.ride === 'ev';
     m.root.visible = !onCar;
-    pose(m, peer.ride === 'motor' ? 'ride' : peer.moving ? 'walk' : 'stand', real * 10, real, 0, true);
+    pose(m, peer.ride === 'motor' ? 'ride' : peer.ride === 'glider' ? 'glide' : peer.moving ? 'walk' : peer.emote || 'stand', real * 10, real, 0, true);
     m.root.position.set(c.x, peer.ride === 'glider' ? c.y + 0.08 : 0.18 + (peer.ride ? 0 : c.y), c.z);
     m.root.rotation.y = c.a;
     const s = project(c.x, (peer.ride === 'glider' ? c.y : 0) + 3.2, c.z);
     if (player.on && s.dist > 60) s.on = false;
-    put(peer.tag, s, peer.name);
+    put(peer.tag, s, `${spouseIs(peer.name, true) ? '💞 ' : ''}${peer.name}`);
   }
 }
 setInterval(() => {
@@ -4857,6 +5051,313 @@ setInterval(() => {
   netStatus(`🌐 Server ${net.server} · ${net.peers.size + 1}/${net.max}`);
 }, 150);
 addEventListener('offline', () => { if (net.mode === 'online') toast('📡 Internet putus', 'Pemain lain berhenti bergerak sampai tersambung lagi'); });
+
+/* ================= EFEK PARTIKEL (konfeti, kembang api) ================= */
+const FX_MAX = 300;
+const fxMesh = instanced(new THREE.BoxGeometry(0.18, 0.18, 0.05), new THREE.MeshBasicMaterial({ color: 0xffffff }), FX_MAX);
+const fxList = [];
+const FX_COLORS = [0xff4d6d, 0xffd23f, 0x3ee08f, 0x4b7bec, 0xc77dff, 0xffffff, 0xff9f1c];
+function fxBurst(x, y, z, n, colors = FX_COLORS, power = 6, gravity = 9) {
+  for (let i = 0; i < n && fxList.length < FX_MAX; i++) {
+    const a = rand(0, 6.283), up = rand(-0.2, 1);
+    fxList.push({ x, y, z, vx: Math.cos(a) * rand(1, power) * 0.7, vy: up * power, vz: Math.sin(a) * rand(1, power) * 0.7, life: rand(1.2, 2.2), spin: rand(0, 6), gravity, color: new THREE.Color(pick(colors)) });
+  }
+}
+function fireworks(x, z) {
+  for (let k = 0; k < 4; k++) setTimeout(() => {
+    fxBurst(x + rand(-5, 5), rand(10, 16), z + rand(-5, 5), 55, [pick(FX_COLORS), pick(FX_COLORS)], 9, 2.5);
+    if (soundOn()) { burst(0.5, 'lowpass', 600, 0.25); tone(rand(600, 900), 0.3, 'sine', 0.03); }
+  }, k * 450);
+}
+function emojiPop(x, y, z, text) { cash.push({ x, y, z, text, t: 1.8, emo: true }); }
+function updateParticles(dt) {
+  let n = 0;
+  for (let i = fxList.length - 1; i >= 0; i--) {
+    const f = fxList[i];
+    if ((f.life -= dt) <= 0) { fxList.splice(i, 1); continue; }
+    f.vy -= f.gravity * dt;
+    f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt;
+    if (f.y < 0.2) { f.y = 0.2; f.vy = 0; f.vx *= 0.8; f.vz *= 0.8; }
+    f.spin += dt * 8;
+    dummy.position.set(f.x, f.y, f.z);
+    dummy.rotation.set(f.spin, f.spin * 0.7, 0);
+    dummy.scale.setScalar(Math.min(1, f.life * 1.5));
+    dummy.updateMatrix();
+    fxMesh.setMatrixAt(n, dummy.matrix);
+    fxMesh.setColorAt(n++, f.color);
+  }
+  dummy.rotation.set(0, 0, 0);
+  fxMesh.count = n;
+  fxMesh.instanceMatrix.needsUpdate = true;
+  if (fxMesh.instanceColor) fxMesh.instanceColor.needsUpdate = true;
+}
+
+/* ================= EMOT ================= */
+const EMOTES = [['wave', '👋', 'Dadah'], ['dance', '💃', 'Joget'], ['laugh', '😂', 'Ketawa'], ['heart', '❤️', 'Sayang'], ['clap', '👏', 'Tepuk'], ['sitGround', '🧘', 'Duduk']];
+const currentEmote = () => (player.emote && performance.now() < player.emote.until ? player.emote.kind : null);
+function playEmote(kind) {
+  if (!player.on) return;
+  if (player.ride) { toast('😀 Turun dulu', 'Emot hanya bisa saat jalan kaki'); return; }
+  const e = EMOTES.find(([k]) => k === kind);
+  player.emote = { kind, until: performance.now() + (kind === 'sitGround' ? 9000 : 3500) };
+  if (e) emojiPop(player.x, 3.6, player.z, e[1]);
+  if (kind === 'heart') for (let i = 0; i < 4; i++) setTimeout(() => emojiPop(player.x + rand(-0.8, 0.8), 3.4, player.z + rand(-0.8, 0.8), '💕'), i * 250);
+  if (soundOn()) tone(kind === 'laugh' ? 520 : 660, 0.12, 'triangle', 0.04);
+}
+$('emoteSheet').replaceChildren(...EMOTES.map(([kind, icon, label]) => {
+  const b = el('button', '', icon);
+  b.append(el('small', '', label));
+  b.onclick = () => { $('emoteSheet').classList.add('hidden'); playEmote(kind); };
+  return b;
+}));
+$('btnEmote').onclick = (e) => { e.currentTarget.blur(); $('emoteSheet').classList.toggle('hidden'); };
+
+/* ================= TOKO, TAS, HADIAH ================= */
+const ITEMS = {
+  burger: { name: 'Burger', icon: '🍔', price: 8, eat: 35 },
+  mie: { name: 'Mie Ayam', icon: '🍜', price: 10, eat: 45 },
+  kopi: { name: 'Kopi', icon: '☕', price: 5, eat: 15 },
+  coklat: { name: 'Cokelat', icon: '🍫', price: 9, eat: 10, gift: 10 },
+  bunga: { name: 'Buket Bunga', icon: '💐', price: 12, gift: 15 },
+  boneka: { name: 'Boneka', icon: '🧸', price: 25, gift: 25 },
+  kembang: { name: 'Kembang Api', icon: '🎆', price: 20, fx: true },
+  cincin: { name: 'Cincin', icon: '💍', price: 150, ring: true },
+};
+{ // muat tas, kedekatan, pasangan dari simpanan profil
+  let old = null;
+  try { old = JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch { old = null; }
+  profile.bag = {};
+  for (const [id, n] of Object.entries(old?.bag || {})) if (ITEMS[id] && Number.isFinite(n) && n > 0) profile.bag[id] = Math.min(99, Math.floor(n));
+  profile.love = {};
+  for (const [name, n] of Object.entries(old?.love || {})) if (Number.isFinite(n)) profile.love[name.slice(0, 16)] = clamp(n);
+  profile.spouse = typeof old?.spouse === 'string' ? old.spouse.slice(0, 16) : '';
+  profile.spouseOnline = !!old?.spouseOnline;
+}
+const loveOf = (name) => Math.round(profile.love[name] || 0);
+const spouseIs = (name, online) => !!profile.spouse && profile.spouse === name && profile.spouseOnline === online;
+const loveTimes = {};
+function addLove(name, amount, chatting) {
+  if (chatting && performance.now() - (loveTimes[name] || 0) < 8000) return; // spam chat tidak dihitung
+  loveTimes[name] = performance.now();
+  profile.love[name] = clamp((profile.love[name] || 0) + amount);
+  saveProfile();
+}
+const bagCount = () => Object.values(profile.bag).reduce((n, v) => n + v, 0);
+function addItem(id, n = 1) { profile.bag[id] = Math.min(99, (profile.bag[id] || 0) + n); saveProfile(); }
+function takeItem(id) {
+  if (!profile.bag[id]) return false;
+  if (--profile.bag[id] <= 0) delete profile.bag[id];
+  saveProfile();
+  return true;
+}
+let shopTab = 'buy', giveTo = null, pickGift = null;
+function itemRow(id, info, buttons) {
+  const item = ITEMS[id], row = el('div', 'item');
+  const text = el('div');
+  text.append(el('b', '', item.name), el('small', '', info));
+  row.append(el('span', 'ico', item.icon), text);
+  for (const [label, action, disabled] of buttons) {
+    const b = el('button', '', label);
+    b.disabled = !!disabled;
+    b.onclick = () => { action(); renderShop(); };
+    row.append(b);
+  }
+  return row;
+}
+// siapa saja yang bisa diberi: warga di dekatmu, atau pemain online
+function giftTargets() {
+  const list = [];
+  for (const p of contacts()) if (!player.on || Math.hypot(p.x - player.x, p.z - player.z) < 10 || chatWith === p.name) list.push({ id: p.name, name: p.name });
+  for (const peer of net.peers.values()) list.push({ id: `p:${peer.id}`, name: `${peer.name} (online)` });
+  return list.slice(0, 12);
+}
+function giveItem(id, to) {
+  if (!takeItem(id)) return;
+  const item = ITEMS[id];
+  if (to.startsWith('p:')) {
+    net.dm?.send({ k: 'gift', i: id }, { target: to.slice(2) });
+    addMessage(to, { me: true, text: `🎁 Kamu mengirim ${item.icon} ${item.name}` });
+    toast('🎁 Hadiah terkirim', `${item.icon} ${item.name}`);
+  } else {
+    const p = contactOf(to);
+    if (!p) return;
+    addLove(p.name, item.gift || 5, false);
+    say(p, `Wah makasih ${item.icon}! ❤`, false, true, 4);
+    addMessage(p.name, { me: true, text: `🎁 Kamu memberi ${item.icon} ${item.name}` });
+    answerLater(p.name, p, pick([`Makasih ${profile.name}, aku suka banget! ❤`, 'Kamu baik banget 🥰', `Wah ${item.name}! Makasih ya`]));
+    toast(`🎁 ${p.name} senang`, `❤ kedekatan ${loveOf(p.name)}/100`);
+  }
+  if (player.on) for (let i = 0; i < 3; i++) setTimeout(() => emojiPop(player.x + rand(-1, 1), 3.4, player.z + rand(-1, 1), '💖'), i * 200);
+}
+function useItem(id) {
+  const item = ITEMS[id];
+  if (item.eat) {
+    if (!takeItem(id)) return;
+    profile.energy = clamp(profile.energy + item.eat);
+    if (player.on && !player.ride) player.emote = { kind: 'eatStand', until: performance.now() + 4200 };
+    if (player.on) setTimeout(() => emojiPop(player.x, 3.6, player.z, '😋'), 3000);
+    toast(`${item.icon} Nyam!`, `Energi +${item.eat}`);
+  } else if (item.fx) {
+    if (!takeItem(id)) return;
+    const at = player.on ? player : PLACES.park;
+    fireworks(at.x, at.z);
+    toast('🎆 Dor dor dor!', 'Kembang api dinyalakan');
+  }
+}
+function renderShop() {
+  setText($('shopMoney'), `💰 $${mall.money}`);
+  $('shopPanel').querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === shopTab));
+  const body = $('shopBody');
+  if (pickGift) { // memilih penerima hadiah
+    const targets = giftTargets(), item = ITEMS[pickGift];
+    const back = el('button', '', '‹ Kembali');
+    back.onclick = () => { pickGift = null; renderShop(); };
+    body.replaceChildren(el('b', '', `Kasih ${item.icon} ${item.name} ke siapa?`), ...targets.map((t) => {
+      const b = el('div', 'item', '');
+      b.append(el('span', 'ico', '👤'), el('div', '', t.name));
+      const go = el('button', '', '🎁 Kasih');
+      go.onclick = () => { giveItem(pickGift, t.id); pickGift = null; renderShop(); };
+      b.append(go);
+      return b;
+    }), ...(targets.length ? [] : [el('small', '', 'Tidak ada orang di dekatmu. Dekati warga atau ajak teman online.')]), back);
+    return;
+  }
+  if (shopTab === 'buy') {
+    body.replaceChildren(...Object.entries(ITEMS).map(([id, item]) => itemRow(id, `$${item.price}${item.eat ? ` · energi +${item.eat}` : ''}${item.gift ? ' · hadiah' : ''}${item.ring ? ' · untuk melamar' : ''}`, [[
+      `Beli`, () => {
+        if (mall.money < item.price) { toast('🛒 Saldo kurang', `Butuh $${item.price}`); return; }
+        mall.money -= item.price;
+        addItem(id);
+        if (player.on) fxBurst(player.x, 2.6, player.z, 12, [0xffd23f, 0xffffff], 3);
+        if (soundOn()) tone(1320, 0.1, 'triangle', 0.04);
+      }, mall.money < item.price]])));
+  } else {
+    const owned = Object.entries(profile.bag);
+    body.replaceChildren(...(owned.length ? owned.map(([id, n]) => {
+      const item = ITEMS[id], sell = Math.round(item.price * 0.6);
+      const buttons = [];
+      if (item.eat) buttons.push(['Makan', () => useItem(id)]);
+      if (item.fx) buttons.push(['Nyalakan', () => useItem(id)]);
+      if (!item.fx) buttons.push(['🎁', () => { if (giveTo) { giveItem(id, giveTo); giveTo = null; } else pickGift = id; }]);
+      buttons.push([`Jual $${sell}`, () => { if (takeItem(id)) { mall.money += sell; toast('💵 Terjual', `${item.icon} ${item.name} +$${sell}`); } }]);
+      return itemRow(id, `Punya ${n}`, buttons);
+    }) : [el('small', '', 'Tas masih kosong. Beli barang di tab 🛒 Beli.')]));
+    if (giveTo) body.prepend(el('b', '', `Pilih hadiah untuk ${giveTo.startsWith('p:') ? net.peers.get(giveTo.slice(2))?.name || 'pemain' : giveTo}:`));
+  }
+}
+function openShop(tab = 'buy') {
+  shopTab = tab;
+  pickGift = null;
+  $('shopPanel').classList.remove('hidden');
+  renderShop();
+}
+$('btnShop').onclick = (e) => { e.currentTarget.blur(); if ($('shopPanel').classList.contains('hidden')) { giveTo = null; openShop('buy'); } else $('shopPanel').classList.add('hidden'); };
+$('shopClose').onclick = () => { giveTo = null; $('shopPanel').classList.add('hidden'); };
+$('shopPanel').querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { shopTab = b.dataset.tab; pickGift = null; renderShop(); }; });
+$('phoneGift').onclick = () => { giveTo = chatWith; setPhone(false); openShop('bag'); };
+
+/* ================= PACARAN & PERNIKAHAN ================= */
+function wedding(name, online) {
+  profile.spouse = name;
+  profile.spouseOnline = online;
+  saveProfile();
+  const at = player.on ? player : PLACES.park;
+  for (let k = 0; k < 3; k++) setTimeout(() => fxBurst(at.x + rand(-2, 2), 4, at.z + rand(-2, 2), 70, [0xffffff, 0xff8fab, 0xffd23f, 0xff4d6d], 7), k * 500);
+  fireworks(at.x, at.z);
+  for (let i = 0; i < 10; i++) setTimeout(() => emojiPop(at.x + rand(-2, 2), 3.6, at.z + rand(-2, 2), pick(['💒', '💞', '💍', '🎉'])), i * 220);
+  if (player.on) player.emote = { kind: 'heart', until: performance.now() + 4000 };
+  if (soundOn()) [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35, 'triangle', 0.05, i * 0.22));
+  toast('💒 Selamat menikah!', `Kamu dan ${name} resmi jadi pasangan 💞`, 8000);
+  log(`💒 ${profile.name} menikah dengan ${name}`);
+}
+function propose() {
+  if (profile.spouse) return;
+  if (!profile.bag.cincin) { toast('💍 Butuh cincin', 'Beli cincin di 🛒 Toko dulu ($150)'); return; }
+  if (chatWith.startsWith('p:')) {
+    net.dm?.send({ k: 'propose' }, { target: chatWith.slice(2) });
+    addMessage(chatWith, { me: true, text: '💍 Kamu melamar… menunggu jawaban' });
+    return;
+  }
+  const p = contactOf(chatWith);
+  if (!p) return;
+  addMessage(p.name, { me: true, text: '💍 Maukah kamu menikah denganku?' });
+  if (loveOf(p.name) >= 60) {
+    takeItem('cincin');
+    answerLater(p.name, p, 'Aku mau!! 💍😭❤', 0);
+    setTimeout(() => wedding(p.name, false), 2400);
+  } else {
+    addLove(p.name, -5, false);
+    answerLater(p.name, p, `Eh… kita kenalan lebih dekat dulu ya 😅 (❤ ${loveOf(p.name)}/100, butuh 60)`);
+  }
+}
+$('phoneRing').onclick = propose;
+let pendingProposal = null;
+function handleDm(data, id) {
+  const peer = net.peers.get(id);
+  if (!peer || !data || typeof data !== 'object') return;
+  const chat = `p:${id}`;
+  if (data.k === 'msg') {
+    const text = typeof data.t === 'string' ? data.t.replace(/[\u0000-\u001f]/g, '').slice(0, 160).trim() : '';
+    if (!text) return;
+    addMessage(chat, { text, from: peer.name });
+    if (!(phoneOpen() && chatWith === chat)) toast(`💬 ${peer.name}`, text);
+  } else if (data.k === 'gift' && ITEMS[data.i]) {
+    const item = ITEMS[data.i];
+    addItem(data.i);
+    addMessage(chat, { text: `🎁 ${peer.name} mengirim ${item.icon} ${item.name}`, from: peer.name });
+    toast(`🎁 Hadiah dari ${peer.name}`, `${item.icon} ${item.name} masuk ke tas`);
+    if (player.on) fxBurst(player.x, 3, player.z, 25);
+  } else if (data.k === 'propose') {
+    if (profile.spouse) { net.dm.send({ k: 'reject' }, { target: id }); return; }
+    pendingProposal = { id, name: peer.name };
+    $('askText').textContent = `💍 ${peer.name} melamar kamu! Mau menikah?`;
+    $('askBox').classList.remove('hidden');
+  } else if (data.k === 'accept') {
+    if (!takeItem('cincin')) return;
+    addMessage(chat, { text: `💍 ${peer.name} menerima lamaranmu!`, from: peer.name });
+    wedding(peer.name, true);
+  } else if (data.k === 'reject') {
+    addMessage(chat, { text: `💔 ${peer.name} belum mau…`, from: peer.name });
+    toast('💔 Lamaran ditolak', `${peer.name} belum siap`);
+  }
+}
+$('askYes').onclick = () => {
+  $('askBox').classList.add('hidden');
+  if (!pendingProposal) return;
+  net.dm?.send({ k: 'accept' }, { target: pendingProposal.id });
+  wedding(pendingProposal.name, true);
+  pendingProposal = null;
+};
+$('askNo').onclick = () => {
+  $('askBox').classList.add('hidden');
+  if (pendingProposal) net.dm?.send({ k: 'reject' }, { target: pendingProposal.id });
+  pendingProposal = null;
+};
+function renderPeerChat() {
+  const peer = net.peers.get(chatWith.slice(2));
+  $('phoneTitle').textContent = peer ? `${peer.name}${spouseIs(peer.name, true) ? ' 💞' : ''}` : 'Pemain';
+  $('phoneSub').textContent = `Pemain online · Server ${net.server}`;
+  const avatar = $('phoneAvatar');
+  avatar.textContent = peer ? peer.name[0] : '?';
+  avatar.style.background = peer ? '#' + peer.color.toString(16).padStart(6, '0') : '#555';
+  const box = $('phoneMessages'), list = profile.chats[chatWith] || [];
+  const key = `${chatWith}|${list.length}|${list.at(-1)?.text}`;
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.replaceChildren(...list.map((m) => {
+    const bubble = el('div', m.me ? 'msg me' : 'msg');
+    bubble.append(el('span', '', m.text), el('time', '', m.me ? `${m.time} ✓✓` : m.time));
+    return bubble;
+  }));
+  box.scrollTop = box.scrollHeight;
+}
+addEventListener('keydown', (e) => {
+  if (!started || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select, textarea')) return;
+  if (e.code === 'KeyG' && player.on) $('emoteSheet').classList.toggle('hidden');
+  if (e.code === 'KeyB') $('btnShop').click();
+  if (e.key === 'Escape') for (const id of ['shopPanel', 'emoteSheet']) $(id).classList.add('hidden');
+});
+syncHouseBlocks();
 
 /* ---------- label melayang ---------- */
 const layer = $('labels');
@@ -4893,7 +5394,7 @@ function updateLabels(dt) {
     const sel = selected?.p === p;
     const icon = activity(p).icon;
     if (player.on && s.dist > 26) s.on = false; // dari dekat, yang jauh disembunyikan
-    put(tags[i], s, sel || player.on || camera.zoom > 1.6 ? `${icon} ${p.name}` : icon);
+    put(tags[i], s, sel || player.on || camera.zoom > 1.6 ? `${icon} ${p.name === profile.spouse ? '💞 ' : ''}${p.name}` : icon);
     if (p.bubble) talkers.push({ s, text: p.bubble.text, rank: sel ? 2 : p.talking ? 1 : 0 });
   });
   updateWorkBadges(dt);
@@ -4904,7 +5405,7 @@ function updateLabels(dt) {
   for (let i = cash.length - 1; i >= 0; i--) if ((cash[i].t -= dt) <= 0) cash.splice(i, 1);
   cashEls.forEach((el, i) => {
     const c = cash[cash.length - 1 - i];
-    if (c) el.classList.toggle('warn', !!c.warn);
+    if (c) { el.classList.toggle('warn', !!c.warn); el.classList.toggle('emo', !!c.emo); }
     put(el, c && project(c.x, c.y + (1.8 - c.t) * 1.6, c.z), c?.text);
   });
 }
@@ -4989,7 +5490,7 @@ updateSignals();
 log('Selamat datang di Kota Mini!');
 showStart();
 if (sessionStorage.getItem('kotaMini.lanjut') && profile.name) { sessionStorage.removeItem('kotaMini.lanjut'); start(sessionStorage.getItem('kotaMini.mode') || 'offline'); }
-window.kota = { net, goOnline, leaveOnline, crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
+window.kota = { ITEMS, openShop, useItem, giveItem, playEmote, propose, wedding, fxBurst, fireworks, addLove, decorList: decor, net, goOnline, leaveOnline, crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
 requestAnimationFrame(frame);
 </script>
 </body>
