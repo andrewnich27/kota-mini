@@ -78,6 +78,36 @@ body.photo :is(#exitPlayer, #dpad, .work), body.intro :is(.work, #dpad, #exitPla
 #decorInfo { font-size: 12px; color: #ccd8f2; padding-left: 4px; }
 #error { position: fixed; inset: 0; display: none; place-content: center; text-align: center; background: #101522; z-index: 20; padding: 20px; }
 #info { max-height: calc(100vh - var(--hud, 62px) - 120px); }
+#playerName { width: 220px; text-align: center; font-size: 15px; padding: 8px 10px; }
+#playerName.wrong { border-color: #ff6b6b; box-shadow: 0 0 0 2px rgba(255,107,107,.4); }
+/* ---------- HP & chat ---------- */
+.badge { display: inline-block; min-width: 17px; padding: 0 5px; border-radius: 9px; background: #25d366; color: #062b16; font-size: 11px; font-weight: 700; text-align: center; }
+.badge:empty { display: none; }
+#phone { position: fixed; z-index: 11; right: 12px; bottom: 12px; width: 340px; height: min(600px, calc(100vh - var(--hud, 62px) - 20px)); display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; border: 7px solid #0b0d12; background: #0b141a; box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+#phone.hidden, #phone .hidden { display: none; }
+#phoneTop { display: flex; align-items: center; gap: 8px; padding: 9px 10px; background: #1f2c34; }
+#phoneTop div { flex: 1; min-width: 0; }
+#phoneTop b { display: block; font-size: 14px; }
+#phoneTop small { display: block; color: #9fb3bd; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#phoneTop button { background: transparent; border: 0; font-size: 17px; padding: 2px 7px; }
+#phoneList, #phoneMessages { flex: 1; min-height: 0; overflow: auto; }
+.contact { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,.06); }
+.contact:hover { background: #1f2c34; }
+.contact div { flex: 1; min-width: 0; }
+.contact b { display: block; font-size: 13px; }
+.contact small { display: block; color: #8fa3ad; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.avatar, #phoneAvatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-content: center; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+#phoneMessages { display: flex; flex-direction: column; gap: 4px; padding: 10px; }
+.msg { align-self: flex-start; max-width: 82%; padding: 6px 9px 4px; border-radius: 10px; background: #1f2c34; overflow-wrap: anywhere; }
+.msg.me { align-self: flex-end; background: #005c4b; }
+.msg strong { display: block; font-size: 11px; color: #53bdeb; }
+.msg time { display: block; text-align: right; font-size: 10px; color: #9fb3bd; }
+#phoneForm { display: flex; gap: 6px; padding: 8px; background: #1f2c34; }
+#phoneInput { flex: 1; min-width: 0; border-radius: 18px; padding: 8px 13px; font-size: 14px; }
+#phoneForm button { flex: none; width: 38px; border-radius: 50%; background: #25d366; border: 0; color: #062b16; }
+body.intro #phone, body.photo #phone { display: none; }
+body.compact #phone { right: 0; bottom: 0; width: min(360px, 100vw); height: 100%; border-radius: 0; border-width: 0 0 0 1px; }
+@media (orientation: portrait) { body.compact #phone { width: 100vw; border-width: 0; } }
 #mission { right: 8px; bottom: 8px; width: 236px; padding: 8px 10px; font-size: 12px; }
 #mission b { display: block; font-size: 11px; color: #ffd97a; text-transform: uppercase; }
 #mission i { display: block; height: 6px; margin-top: 5px; border-radius: 4px; background: rgba(0,0,0,.45); overflow: hidden; }
@@ -158,9 +188,15 @@ body.compact #info { max-height: calc(100vh - var(--hud, 62px) - 12px); width: m
   <div class="group">
     <select id="weatherSel"><option value="auto">Cuaca otomatis</option><option value="cerah">☀️ Cerah</option><option value="berawan">⛅ Berawan</option><option value="hujan">🌧️ Hujan</option><option value="badai">⛈️ Badai petir</option></select>
     <select id="quality" title="Kualitas grafik"><option value="hemat">Grafik: Hemat</option><option value="seimbang" selected>Grafik: Seimbang</option><option value="tinggi">Grafik: Tinggi</option><option value="ultra">Grafik: Ultra HD</option></select>
-    <button id="btnMall" title="Manajemen Mall">🏬<span class="lbl"> Mall</span></button><button id="btnProperty" title="Jual-beli & sewa properti">🏘<span class="lbl"> Properti</span></button><button id="btnDecor" title="Bangun & Dekorasi">🌳<span class="lbl"> Dekorasi</span></button><button id="btnReset" title="Hapus simpanan dan mulai dari awal">⟲<span class="lbl"> Reset</span></button><button id="btnRoof" title="Atap rumah">🏠<span class="lbl"> Atap</span></button><button id="btnVoice" title="Suara"><span id="voiceIcon">🔇</span><span class="lbl"> Suara</span></button><button id="btnHome" title="Lihat seluruh kota">🗺</button><button id="btnPhoto" title="Mode foto: sembunyikan UI (H)">📷</button><button id="btnPlayer" title="Jalan-jalan di dalam kota">🎮<span class="lbl"> Masuk Kota</span></button>
+    <button id="btnMall" title="Manajemen Mall">🏬<span class="lbl"> Mall</span></button><button id="btnProperty" title="Jual-beli & sewa properti">🏘<span class="lbl"> Properti</span></button><button id="btnDecor" title="Bangun & Dekorasi">🌳<span class="lbl"> Dekorasi</span></button><button id="btnReset" title="Hapus simpanan dan mulai dari awal">⟲<span class="lbl"> Reset</span></button><button id="btnRoof" title="Atap rumah">🏠<span class="lbl"> Atap</span></button><button id="btnVoice" title="Suara"><span id="voiceIcon">🔇</span><span class="lbl"> Suara</span></button><button id="btnHome" title="Lihat seluruh kota">🗺</button><button id="btnPhoto" title="Mode foto: sembunyikan UI (H)">📷</button><button id="btnPhone" title="Buka HP (M)">📱<span class="lbl"> HP</span> <span id="phoneBadge" class="badge"></span></button><button id="btnPlayer" title="Jalan-jalan di dalam kota">🎮<span class="lbl"> Masuk Kota</span></button>
   </div>
 </header>
+<section id="phone" class="hidden" aria-label="HP">
+  <header id="phoneTop"><button id="phoneBack" class="hidden" title="Kembali">‹</button><span id="phoneAvatar" class="hidden"></span><div><b id="phoneTitle">Chat</b><small id="phoneSub"></small></div><button id="phoneWhere" class="hidden" title="Lihat lokasinya">📍</button><button id="phoneClose" title="Tutup HP">✕</button></header>
+  <div id="phoneList"></div>
+  <div id="phoneMessages" class="hidden"></div>
+  <form id="phoneForm" class="hidden"><input id="phoneInput" maxlength="160" autocomplete="off" placeholder="Ketik pesan"><button title="Kirim">➤</button></form>
+</section>
 <aside id="people" class="glass"><button id="togglePeople" title="Lipat / buka daftar warga" aria-expanded="true"><span>👥 Warga</span><span>◀</span></button></aside>
 <aside id="info" class="glass hidden">
   <button id="closeInfo">✕</button>
@@ -187,6 +223,7 @@ body.compact #info { max-height: calc(100vh - var(--hud, 62px) - 12px); width: m
   <div id="startCard" class="glass">
     <h1>Kota Mini</h1>
     <p>Diorama kota yang hidup</p>
+    <input id="playerName" maxlength="16" placeholder="Nama kamu siapa?" autocomplete="off" aria-label="Nama pemain">
     <button id="btnStart">Mulai</button>
     <label>Grafik: <select id="startQuality"><option value="hemat">Hemat</option><option value="seimbang">Seimbang</option><option value="tinggi">Tinggi</option><option value="ultra">Ultra HD</option></select></label>
   </div>
@@ -3834,6 +3871,11 @@ function goFullscreen() {
 }
 function start() {
   if (started) return;
+  if (!setPlayerName($('playerName').value)) { // nama wajib diisi dulu
+    $('playerName').classList.add('wrong');
+    $('playerName').focus();
+    return;
+  }
   started = true;
   if (isMobile) goFullscreen();
   $('start').classList.add('hidden');
@@ -3865,6 +3907,210 @@ $('btnReset').onclick = (e) => {
   localStorage.removeItem(SAVE_KEY);
   location.reload();
 };
+
+/* ================= PROFIL, HP & CHAT ================= */
+// Disimpan di perangkat ini (localStorage). Terpisah dari simpanan kota, jadi tombol Reset tidak menghapusnya.
+const PROFILE_KEY = 'kotaMini.profil';
+const profile = { name: '', chats: {}, unread: {} };
+try {
+  const old = JSON.parse(localStorage.getItem(PROFILE_KEY));
+  if (typeof old?.name === 'string') profile.name = old.name.slice(0, 16);
+  for (const [id, list] of Object.entries(old?.chats || {})) if (Array.isArray(list)) profile.chats[id] = list.filter((m) => typeof m?.text === 'string').slice(-60);
+  for (const [id, n] of Object.entries(old?.unread || {})) if (Number.isFinite(n)) profile.unread[id] = n;
+} catch { /* data rusak: mulai dari kosong */ }
+function saveProfile() {
+  try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch { /* penyimpanan penuh */ }
+}
+function setPlayerName(value) {
+  const name = value.trim().replace(/\s+/g, ' ').slice(0, 16);
+  if (!name) return false;
+  profile.name = name;
+  saveProfile();
+  log(`👋 Selamat datang, ${name}!`);
+  return true;
+}
+$('playerName').value = profile.name;
+$('playerName').oninput = () => $('playerName').classList.remove('wrong');
+$('playerName').onkeydown = (e) => { if (e.key === 'Enter') start(); };
+
+const GROUP = 'grup';
+let chatWith = null; // null = daftar kontak
+const typing = new Set();
+const contacts = () => people.filter((p) => !p.vacant);
+const contactOf = (id) => contacts().find((p) => p.name === id);
+const phoneOpen = () => !$('phone').classList.contains('hidden');
+const colorOf = (p) => '#' + p.color.toString(16).padStart(6, '0');
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text; // selalu teks biasa, bukan HTML
+  return node;
+};
+function renderBadge() {
+  const total = Object.values(profile.unread).reduce((n, v) => n + v, 0);
+  $('phoneBadge').textContent = total || '';
+}
+function addMessage(id, message) {
+  const list = (profile.chats[id] ||= []);
+  list.push({ ...message, time: clock() });
+  if (list.length > 60) list.shift();
+  if (!message.me && !(phoneOpen() && chatWith === id)) profile.unread[id] = (profile.unread[id] || 0) + 1;
+  saveProfile();
+  renderBadge();
+  if (phoneOpen()) renderPhone();
+}
+function renderList() {
+  const box = $('phoneList');
+  const last = (id) => profile.chats[id]?.at(-1);
+  const rows = [{ id: GROUP, name: 'Grup Warga Kota', color: '#128c7e', icon: '👥', status: `${contacts().length} anggota` },
+    ...contacts().map((p) => ({ id: p.name, name: p.name, color: colorOf(p), icon: p.name[0], status: `${p.job} · ${activity(p).text}` }))];
+  rows.sort((a, b) => (profile.unread[b.id] || 0) - (profile.unread[a.id] || 0));
+  box.replaceChildren(...rows.map((r) => {
+    const row = el('div', 'contact'), avatar = el('span', 'avatar', r.icon), info = el('div');
+    avatar.style.background = r.color;
+    const message = last(r.id);
+    info.append(el('b', '', r.name), el('small', '', message ? `${message.me ? '✓✓ ' : ''}${message.text}` : r.status));
+    row.append(avatar, info, el('span', 'badge', profile.unread[r.id] || ''));
+    row.onclick = () => openChat(r.id);
+    return row;
+  }));
+}
+function renderChatView() {
+  const person = chatWith === GROUP ? null : contactOf(chatWith);
+  $('phoneTitle').textContent = person ? person.name : 'Grup Warga Kota';
+  $('phoneSub').textContent = typing.has(chatWith) ? 'sedang mengetik…' : person ? `${activity(person).icon} ${activity(person).text}` : contacts().map((p) => p.name).join(', ');
+  const avatar = $('phoneAvatar');
+  avatar.textContent = person ? person.name[0] : '👥';
+  avatar.style.background = person ? colorOf(person) : '#128c7e';
+  const box = $('phoneMessages'), list = profile.chats[chatWith] || [];
+  const key = `${chatWith}|${list.length}|${list.at(-1)?.text}`;
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.replaceChildren(...list.map((m) => {
+    const bubble = el('div', m.me ? 'msg me' : 'msg');
+    if (m.from && chatWith === GROUP && !m.me) bubble.append(el('strong', '', m.from));
+    bubble.append(el('span', '', m.text), el('time', '', m.me ? `${m.time} ✓✓` : m.time));
+    return bubble;
+  }));
+  box.scrollTop = box.scrollHeight;
+}
+function renderPhone() {
+  if (chatWith && chatWith !== GROUP && !contactOf(chatWith)) chatWith = null;
+  const inChat = !!chatWith;
+  $('phoneList').classList.toggle('hidden', inChat);
+  for (const id of ['phoneMessages', 'phoneForm', 'phoneBack', 'phoneAvatar']) $(id).classList.toggle('hidden', !inChat);
+  $('phoneWhere').classList.toggle('hidden', !inChat || chatWith === GROUP);
+  if (inChat) renderChatView();
+  else {
+    $('phoneTitle').textContent = `Chat · ${profile.name}`;
+    $('phoneSub').textContent = `${DAYS[sim.day % 7]}, ${clock()}`;
+    renderList();
+  }
+}
+function openChat(id) {
+  chatWith = id;
+  delete profile.unread[id];
+  saveProfile();
+  renderBadge();
+  $('phoneMessages').dataset.key = '';
+  renderPhone();
+  if (!isMobile) $('phoneInput').focus(); // di HP jangan langsung memunculkan keyboard
+}
+function setPhone(open) {
+  if (open && !started) return;
+  if (open) select(null);
+  $('phone').classList.toggle('hidden', !open);
+  if (open) {
+    if (chatWith) openChat(chatWith); else renderPhone();
+  } else $('phoneInput').blur();
+}
+// balasan warga untuk chat
+function chatReply(p, text) {
+  const q = text.toLowerCase();
+  if (/di ?mana|posisi|lokasi/.test(q)) return p.care ? 'Lagi di rumah sakit / nunggu ambulans…' : isMoving(p) ? `Lagi di jalan ke ${PLACES[p.travelTo]?.name || 'sana'}. Tekan 📍 kalau mau lihat.` : `Aku di ${PLACES[p.place].name}. Tekan 📍 kalau mau lihat.`;
+  if (/nama ?(ku|gw|gue|saya)|kenal (aku|gw|saya)/.test(q)) return `Kenal dong, kamu ${profile.name}!`;
+  const answer = reply(p, text);
+  return /^(halo|hai|hi|pagi|siang|sore|malam|assalam)/.test(q) ? `Halo ${profile.name}! ${answer.replace(/^(Halo|Hai)[^.!?]*[.!?]\s*/, '') || 'Apa kabar?'}` : answer;
+}
+function answerLater(chatId, p, text, extra = 0) {
+  typing.add(chatId);
+  if (phoneOpen()) renderPhone();
+  setTimeout(() => {
+    typing.delete(chatId);
+    if (p.vacant) return;
+    addMessage(chatId, { text, from: p.name });
+    notify(chatId, p, text);
+  }, 900 + Math.random() * 1600 + extra);
+}
+function notify(chatId, p, text) {
+  if (soundOn()) { tone(880, 0.12, 'sine', 0.05); tone(1320, 0.16, 'sine', 0.04, 0.1); }
+  if (!(phoneOpen() && chatWith === chatId)) toast(`📱 ${p.name}${chatId === GROUP ? ' (Grup)' : ''}`, text);
+}
+function sendChat(text) {
+  const id = chatWith;
+  addMessage(id, { me: true, text });
+  if (id === GROUP) { // satu atau dua anggota grup menjawab
+    const awake = contacts().filter((p) => !asleep(p) && !p.care);
+    const first = awake.length ? pick(awake) : pick(contacts());
+    answerLater(GROUP, first, chatReply(first, text));
+    const second = awake.filter((p) => p !== first);
+    if (second.length && Math.random() < 0.5) {
+      const p = pick(second);
+      answerLater(GROUP, p, pick([`Halo ${profile.name}!`, 'Setuju 👍', 'Wkwk', 'Aku nyimak aja.', raining() ? 'Hujan nih di sini.' : 'Cuaca lagi enak ya.']), 1800);
+    }
+  } else {
+    const p = contactOf(id);
+    if (p) answerLater(id, p, chatReply(p, text));
+  }
+}
+// sesekali ada warga yang chat duluan
+function incomingChat() {
+  const awake = contacts().filter((p) => !asleep(p) && !p.care);
+  if (!awake.length) return;
+  const p = pick(awake), k = p.slot.kind;
+  const lines = [`${profile.name}, lagi apa?`, `Aku lagi ${activity(p).text.toLowerCase()} nih.`];
+  if (raining()) lines.push(`Hujan nih ${profile.name}, jangan lupa payung.`);
+  if (k === 'eat') lines.push('Udah makan belum? Aku lagi makan nih 🍽️');
+  if (k === 'work') lines.push('Kerjaan numpuk 😮‍💨 semangatin dong.', 'Nanti sore mampir ke mall yuk.');
+  if (k === 'relax') lines.push('Lagi santai nih. Kota hari ini rame ya.');
+  const toGroup = Math.random() < 0.25, text = pick(lines);
+  answerLater(toGroup ? GROUP : p.name, p, text);
+}
+let nextIncoming = 45;
+setInterval(() => {
+  if (!started || document.hidden) return;
+  if (phoneOpen()) renderPhone();
+  if (sim.speed && (nextIncoming -= 1) <= 0) {
+    nextIncoming = 90 + Math.random() * 90; // detik nyata
+    incomingChat();
+  }
+}, 1000);
+$('btnPhone').onclick = (e) => { e.currentTarget.blur(); setPhone(!phoneOpen()); };
+$('phoneClose').onclick = () => setPhone(false);
+$('phoneBack').onclick = () => { chatWith = null; renderPhone(); };
+$('phoneWhere').onclick = () => {
+  const p = contactOf(chatWith);
+  if (!p) return;
+  setPhone(false);
+  setPlayer(false);
+  select({ type: 'person', p });
+  follow = true;
+  followZoom = true;
+  renderInfo();
+};
+$('phoneForm').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('phoneInput').value.trim();
+  if (!text || !chatWith) return;
+  $('phoneInput').value = '';
+  sendChat(text);
+};
+addEventListener('keydown', (e) => {
+  if (!started || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape' && phoneOpen()) { setPhone(false); return; }
+  if (e.key.toLowerCase() === 'm' && !e.target.closest?.('input, select, textarea')) setPhone(!phoneOpen());
+});
+renderBadge();
 
 /* ---------- label melayang ---------- */
 const layer = $('labels');
