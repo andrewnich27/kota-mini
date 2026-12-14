@@ -78,6 +78,9 @@ body.photo :is(#exitPlayer, #dpad, .work), body.intro :is(.work, #dpad, #exitPla
 #decorInfo { font-size: 12px; color: #ccd8f2; padding-left: 4px; }
 #error { position: fixed; inset: 0; display: none; place-content: center; text-align: center; background: #101522; z-index: 20; padding: 20px; }
 #info { max-height: calc(100vh - var(--hud, 62px) - 120px); }
+#updateBar { z-index: 13; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; white-space: nowrap; }
+#updateBar.hidden { display: none; }
+#updateNow { background: #25d366; border: 0; color: #062b16; font-weight: 700; }
 #playerName { width: 220px; text-align: center; font-size: 15px; padding: 8px 10px; }
 #playerName.wrong { border-color: #ff6b6b; box-shadow: 0 0 0 2px rgba(255,107,107,.4); }
 /* ---------- HP & chat ---------- */
@@ -228,6 +231,7 @@ body.compact #info { max-height: calc(100vh - var(--hud, 62px) - 12px); width: m
     <label>Grafik: <select id="startQuality"><option value="hemat">Hemat</option><option value="seimbang">Seimbang</option><option value="tinggi">Tinggi</option><option value="ultra">Ultra HD</option></select></label>
   </div>
 </div>
+<div id="updateBar" class="glass hidden"><span id="updateText">✨ Ada versi baru</span><button id="updateNow">Muat ulang</button></div>
 <div id="error">Gagal memuat Three.js. Cek koneksi internet, lalu muat ulang halaman.</div>
 <script>
 // Kalau modul dari CDN tidak termuat, tampilkan pesan.
@@ -4112,6 +4116,44 @@ addEventListener('keydown', (e) => {
 });
 renderBadge();
 
+/* ================= UPDATE OTOMATIS & ANTI-CRASH ================= */
+let siteVersion = null;
+function reloadApp() {
+  save();
+  saveProfile();
+  sessionStorage.setItem('kotaMini.lanjut', '1'); // setelah dimuat ulang langsung lanjut main
+  location.reload();
+}
+// Server memberi ETag yang berubah setiap ada deploy baru.
+async function checkUpdate(resumed) {
+  if (!location.protocol.startsWith('http')) return;
+  let latest = null;
+  try {
+    const response = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
+    if (response.ok) latest = response.headers.get('etag') || response.headers.get('last-modified');
+  } catch { return; } // sedang offline: coba lagi nanti
+  if (!latest) return;
+  if (!siteVersion) { siteVersion = latest; return; }
+  if (latest === siteVersion) return;
+  // baru kembali ke aplikasi & tidak sedang mengetik: langsung muat ulang. Kalau sedang main: tanya dulu.
+  if (resumed && !$('phoneInput').value) reloadApp();
+  else $('updateBar').classList.remove('hidden');
+}
+$('updateNow').onclick = reloadApp;
+checkUpdate(false);
+setInterval(() => { if (!document.hidden) checkUpdate(false); }, 3 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(true); });
+// HP kadang mematikan grafik (memori penuh): simpan lalu pulihkan, jangan dibiarkan layar hitam
+$('view').addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  save();
+  $('updateText').textContent = '⚠️ Grafik sempat berhenti';
+  $('updateBar').classList.remove('hidden');
+  if (Date.now() - Number(sessionStorage.getItem('kotaMini.pulih') || 0) < 60000) return; // jangan muat ulang berulang-ulang
+  sessionStorage.setItem('kotaMini.pulih', String(Date.now()));
+  setTimeout(reloadApp, 1500);
+});
+
 /* ---------- label melayang ---------- */
 const layer = $('labels');
 const newEl = (cls) => { const el = document.createElement('div'); el.className = cls; el.style.display = 'none'; layer.appendChild(el); return el; };
@@ -4237,6 +4279,7 @@ chooseQuality(isMobile ? 'hemat' : 'seimbang');
 updateSignals();
 log('Selamat datang di Kota Mini!');
 showStart();
+if (sessionStorage.getItem('kotaMini.lanjut') && profile.name) { sessionStorage.removeItem('kotaMini.lanjut'); start(); }
 window.kota = { upgrades, doBoost, ledger, takeOrder, getOrder: () => order, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
 requestAnimationFrame(frame);
 </script>
