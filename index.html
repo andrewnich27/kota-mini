@@ -230,6 +230,17 @@ body.pov.touch #vehicleSheet { top: var(--hud, 62px); bottom: auto; right: 8px; 
   body.pov.touch #btnJump { right: 14px; bottom: 98px; }
   body.pov.touch #driveBar, body.pov.touch #flyBar { bottom: 178px; }
 }
+/* ================= v3: tombol di pojok kanan, layar mode ================= */
+#driveBar #flyBar { position: static; display: contents; }
+#driveBar #flyBar.hidden { display: none; }
+#modeButtons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#btnOnline { font-size: 18px; font-weight: 700; padding: 9px 26px; background: #22a06b; border-color: #8ee6bd; }
+#btnStart { padding: 9px 26px; }
+#startNote { color: #d6e6ff; max-width: 320px; }
+#startNote.warn { color: #ffd27a; }
+#netStatus { color: #9ff0c6; font-weight: 700; }
+#netStatus.hidden { display: none; }
+.tag.peer { background: rgba(34,160,107,.92); font-weight: 700; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -242,7 +253,7 @@ body.pov.touch #vehicleSheet { top: var(--hud, 62px); bottom: auto; right: 8px; 
 <canvas id="view"></canvas>
 <div id="labels"></div>
 <header id="top" class="glass">
-    <div id="clock"><b id="time">06:00</b><span id="day"></span><span id="weather"></span><span id="money"></span><span id="energy" title="Energi kamu"></span><span id="pop" title="Total populasi"></span><span id="svc" title="Status polisi & ambulans"></span><small id="fps" title="Frame per detik"></small></div>
+    <div id="clock"><b id="time">06:00</b><span id="day"></span><span id="weather"></span><span id="money"></span><span id="energy" title="Energi kamu"></span><span id="netStatus" class="hidden"></span><span id="pop" title="Total populasi"></span><span id="svc" title="Status polisi & ambulans"></span><small id="fps" title="Frame per detik"></small></div>
   <div class="group" id="speeds">
     <button data-speed="0" title="Jeda">⏸</button><button data-speed="1" class="on">1x</button><button data-speed="2">2x</button><button data-speed="5">5x</button>
     <button id="btnSkip" title="Lompat 1 jam">⏭ 1 jam</button>
@@ -279,20 +290,20 @@ body.pov.touch #vehicleSheet { top: var(--hud, 62px); bottom: auto; right: 8px; 
 <button id="exitPlayer" class="hidden">🗺 Lihat Kota</button>
 <button id="btnJump" aria-label="Lompat">⤒</button>
 <canvas id="minimap" class="glass hidden" width="190" height="124"></canvas>
-<div id="flyBar" class="hidden"><button data-key="rise">⬆ Naik (R)</button><button data-key="sink">⬇ Turun (F)</button></div>
 <div id="playBar" class="glass"><button id="btnNotif" title="Notifikasi">🔔 <span id="notifBadge" class="badge"></span></button><button id="playPhone" class="povOnly" title="Buka HP (M)">📱 <span id="playBadge" class="badge"></span></button><button id="playMenu" class="povOnly" title="Menu (Esc)">☰</button><button id="btnLogout" title="Keluar ke layar awal">⏻<span class="lbl"> Logout</span></button></div>
 <div id="notifPanel" class="glass hidden"></div>
 <div id="vehicleSheet" class="glass hidden"><button data-call="0">🚗 Mobil</button><button data-call="1">🛵 Motor</button><button data-call="2">⚡ Mobil Listrik</button><button data-call="3">🛸 Hover-Glider</button><button data-call="home">🏠 Ke kamar kontrakan</button></div>
 <div id="confirmBox" class="hidden"><div class="glass"><p><b>Keluar ke layar awal?</b><br><small>Progres kota tetap tersimpan.</small></p><button id="confirmNo">Batal</button> <button id="confirmYes">⏻ Keluar</button></div></div>
 <div id="sleepFade">😴 Zzz…</div>
-<div id="driveBar" class="hidden"><button id="btnSleep" class="hidden">🛏 Tidur</button><button id="btnVehicle">🚘 Kendaraan (V)</button><button id="btnRide" class="hidden">🚗 Naik (E)</button><button id="btnOrder" class="hidden">📦 Ambil Orderan (T)</button><button id="btnHorn">📢 Klakson (Q)</button></div>
+<div id="driveBar" class="hidden"><div id="flyBar" class="hidden"><button data-key="rise">⬆ Naik (R)</button><button data-key="sink">⬇ Turun (F)</button></div><button id="btnSleep" class="hidden">🛏 Tidur</button><button id="btnVehicle">🚘 Kendaraan (V)</button><button id="btnRide" class="hidden">🚗 Naik (E)</button><button id="btnOrder" class="hidden">📦 Order (T)</button><button id="btnHorn">📢 Klakson (Q)</button></div>
 <div id="dpad" aria-label="Joystick gerak"><div id="stickKnob"></div></div>
 <div id="start" class="hidden">
   <div id="startCard" class="glass">
     <h1>Kota Mini</h1>
     <p>Diorama kota yang hidup</p>
     <input id="playerName" maxlength="16" placeholder="Nama kamu siapa?" autocomplete="off" aria-label="Nama pemain">
-    <button id="btnStart">Main</button>
+    <div id="modeButtons"><button id="btnStart">🎮 Main Offline</button><button id="btnOnline">🌐 Main Online</button></div>
+    <small id="startNote">Online: main bareng teman, maks 20 orang per server (butuh internet)</small>
     <label>Grafik: <select id="startQuality"><option value="hemat">Hemat</option><option value="seimbang">Seimbang</option><option value="tinggi">Tinggi</option><option value="ultra">Ultra HD</option></select></label>
   </div>
 </div>
@@ -309,6 +320,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const $ = (id) => document.getElementById(id);
+const APP_VERSION = '__VERSION__'; // diganti otomatis oleh build.js saat deploy
+const devBuild = APP_VERSION.startsWith('__');
+// simpan game di perangkat supaya bisa dibuka tanpa internet
+if (!devBuild && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
@@ -339,7 +354,7 @@ THREE.ShaderChunk.fog_vertex = `
   } else vFogDepth = -mvPosition.z;
 #endif`;
 const scene = new THREE.Scene();
-const FOG_CITY = 0.0026, FOG_WALK = 0.0062;
+const FOG_CITY = 0.0026, FOG_WALK = 0.0034;
 scene.fog = new THREE.FogExp2(0xcfe6f5, FOG_CITY);
 const VIEW_H = 100;
 const HOME_TARGET = new THREE.Vector3(0, 0, 9); // tengah diorama termasuk pantai & laut
@@ -979,6 +994,74 @@ scatter(170, 3.4, (x, z) => { tree(x, z, 0.65 + rnd() * 0.45); block(x, z, 0.5, 
 scatter(220, 1.7, (x, z) => bush(x, z, 0.6 + rnd() * 0.6));
 scatter(330, 0.8, (x, z) => solid.add('cone', 0.35, 0.45, 0.35, oneOf([0x8fbb72, 0x9fc77f]), x, 0.2, z));
 
+// ---------- tekstur prosedural (dibuat dari <canvas>, tanpa file gambar) ----------
+function canvasTexture(size, draw) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  draw(c.getContext('2d'), size);
+  const texture = new THREE.CanvasTexture(c);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return texture;
+}
+const grain = (g, size, count, lo, hi, dot) => {
+  for (let i = 0; i < count; i++) {
+    const v = Math.round(lo + rnd() * (hi - lo));
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.fillRect(rnd() * size, rnd() * size, dot, dot);
+  }
+};
+const TEX = {
+  asphalt: canvasTexture(256, (g, s) => { g.fillStyle = '#dcdcdc'; g.fillRect(0, 0, s, s); grain(g, s, 5000, 150, 255, 2); grain(g, s, 400, 110, 140, 3); }),
+  paving: canvasTexture(256, (g, s) => {
+    g.fillStyle = '#b4b4b4'; g.fillRect(0, 0, s, s);
+    for (let r = 0; r < 4; r++) for (let c = -1; c < 4; c++) {
+      const v = 228 + Math.round(rnd() * 24);
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      g.fillRect(c * 64 + (r % 2) * 32 + 3, r * 64 + 3, 58, 58);
+    }
+    grain(g, s, 900, 200, 255, 2);
+  }),
+  grass: canvasTexture(256, (g, s) => {
+    g.fillStyle = '#efefef'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 2200; i++) {
+      const v = Math.round(200 + rnd() * 55), x = rnd() * s, y = rnd() * s;
+      g.strokeStyle = `rgb(${v},${v},${v})`;
+      g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd() * 3 - 1.5, y - 4 - rnd() * 5); g.stroke();
+    }
+  }),
+};
+// pisahkan lantai berdasarkan warnanya, lalu beri tekstur dengan koordinat dunia (tidak melar)
+{
+  const same = (geo, hex) => {
+    tint.setHex(hex);
+    const c = geo.attributes.color;
+    return Math.abs(c.getX(0) - tint.r) < 1e-3 && Math.abs(c.getY(0) - tint.g) < 1e-3 && Math.abs(c.getZ(0) - tint.b) < 1e-3;
+  };
+  const groups = { asphalt: [], paving: [], grass: [] }, rest = [];
+  for (const geo of flat.list) {
+    if (same(geo, ASPHALT) || same(geo, 0xeed9a8)) groups.asphalt.push(geo);
+    else if (same(geo, WALK) || same(geo, CURB)) groups.paving.push(geo);
+    else if ([0x8fd068, 0xb4d796, 0xb9dc9a].some((h) => same(geo, h))) groups.grass.push(geo);
+    else rest.push(geo);
+  }
+  flat.list = rest;
+  const scale = { asphalt: 1 / 5, paving: 1 / 2.6, grass: 1 / 7 };
+  for (const [name, list] of Object.entries(groups)) {
+    if (!list.length) continue;
+    const geo = mergeGeometries(list);
+    list.forEach((g) => g.dispose());
+    const p = geo.attributes.position, uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) * scale[name]; uv[i * 2 + 1] = p.getZ(i) * scale[name]; }
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, map: TEX[name] }));
+    mesh.receiveShadow = true;
+    mesh.matrixAutoUpdate = false;
+    scene.add(mesh);
+  }
+}
 solid.build(); foliage.build(matLeaf); flat.build(matVC, false, true); windows.build(matWindow, false, false); lamps.build(matLamp, false, false);
 const glowMesh = glows.build(matGlow, false, false);
 const matRoof = matVC.clone(); // bisa tembus pandang saat kamera masuk rumah
@@ -1082,6 +1165,23 @@ function log(t) { logs.unshift(`[${clock()}] ${t}`); logs.length = Math.min(logs
 /* ================= KARAKTER ================= */
 // karakter kotak-kotak: kepala silinder, wajah mata & senyum, badan kotak, lengan & kaki terpisah
 const legGeo = mergeGeometries(new Bucket().box(0.32, 0.68, 0.36, 0x2f3f7a, 0, -0.34, 0).box(0.34, 0.16, 0.46, 0x1c1f2b, 0, -0.72, 0.05).list);
+// wajah: tekstur kanvas di bagian depan kepala (melengkung mengikuti kepala)
+const faceTex = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#1b1b22';
+  for (const x of [44, 84]) { g.beginPath(); g.ellipse(x, 54, 7, 11, 0, 0, 7); g.fill(); }
+  g.fillStyle = '#ffffff';
+  for (const x of [46, 86]) { g.beginPath(); g.arc(x, 50, 2.6, 0, 7); g.fill(); }
+  g.strokeStyle = '#1b1b22'; g.lineWidth = 6; g.lineCap = 'round';
+  g.beginPath(); g.arc(64, 70, 20, 0.25 * Math.PI, 0.75 * Math.PI); g.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+const faceMat = new THREE.MeshLambertMaterial({ map: faceTex, transparent: true, alphaTest: 0.35 });
+const faceGeo = new THREE.CylinderGeometry(0.354, 0.354, 0.62, 12, 1, true, -0.95, 1.9).translate(0, 1.93, 0);
 function addFace(bucket, y, z) {
   for (const x of [-0.13, 0.13]) bucket.box(0.08, 0.12, 0.04, 0x1b1b22, x, y + 0.05, z);
   bucket.box(0.2, 0.045, 0.04, 0x1b1b22, 0, y - 0.13, z);
@@ -1094,10 +1194,10 @@ function makeCharacter({ color, sex, age, job }) {
   t.box(0.78, 0.82, 0.42, color, 0, 1.18, 0).add('cyl', 0.7, 0.62, 0.7, skin, 0, 1.93, 0);
   t.add('cyl', 0.76, 0.22, 0.76, hair, 0, 2.28, 0).box(0.7, 0.42, 0.16, hair, 0, 2.02, -0.32);
   if (sex === 'P') t.box(0.76, 0.66, 0.18, hair, 0, 1.84, -0.34).box(0.12, 0.5, 0.42, hair, -0.36, 1.92, -0.08).box(0.12, 0.5, 0.42, hair, 0.36, 1.92, -0.08);
-  addFace(t, 1.95, 0.345);
   if (job === 'Barista' || job === 'Koki') t.box(0.46, 0.34, 0.46, 0xffffff, 0, 2.55, 0);
   if (job === 'Bapak RT') t.add('cyl', 0.6, 0.2, 0.6, 0x14141c, 0, 2.48, 0);
   t.build(matVC, false, false, body);
+  body.add(new THREE.Mesh(faceGeo, faceMat));
   const arm = mergeGeometries(new Bucket().box(0.24, 0.56, 0.28, color, 0, -0.26, 0).box(0.23, 0.22, 0.27, skin, 0, -0.65, 0).list);
   const limb = (geo, x, y) => { const m = new THREE.Mesh(geo, matVC); m.position.set(x, y, 0); body.add(m); return m; };
   const legs = [limb(legGeo, -0.2, 0.8), limb(legGeo, 0.2, 0.8)];
@@ -1108,7 +1208,7 @@ function makeCharacter({ color, sex, age, job }) {
   return { root, body, legs, arms, arm };
 }
 // bayangan bulat murah untuk benda bergerak + payung
-const blobs = new THREE.InstancedMesh(new THREE.CircleGeometry(0.65, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.25, depthWrite: false }), 96);
+const blobs = new THREE.InstancedMesh(new THREE.CircleGeometry(0.65, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.4, depthWrite: false }), 96);
 const umbrellas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.95, 0.45, 8).translate(0, 3.25, 0), new THREE.MeshLambertMaterial(), 48);
 blobs.frustumCulled = umbrellas.frustumCulled = false;
 scene.add(blobs, umbrellas);
@@ -1912,7 +2012,7 @@ function updateSky(real) {
   bg.lerp(tmp.setHex(0x93a0b5).multiplyScalar(0.15 + 0.85 * day), gray);
   const angle = clamp((h - 6) / 12, 0.06, 0.94) * Math.PI;
   // gradien langit: warna pekat di atas, lembut & hangat di cakrawala
-  low.copy(bg).lerp(tmp.setHex(0xfff1dc), 0.55 * day);
+  low.copy(bg).lerp(tmp.setHex(0xfff1dc), 0.3 * day);
   scene.fog.color.copy(low);
   const css = `linear-gradient(#${bg.getHexString()}, #${low.getHexString()} 75%)`;
   if (css !== skyCss && Math.abs(real - skyAt) > 0.4) { document.body.style.background = skyCss = css; skyAt = real; }
@@ -1920,9 +2020,9 @@ function updateSky(real) {
   // matahari miring dari samping supaya bayangan panjang
   sun.position.set(Math.cos(angle) * 80 - 28, 20 + Math.sin(angle) * 50, 38);
   if (Math.abs(angle - lastAngle) > 0.05) { lastAngle = angle; shadowDirty = true; }
-  sun.intensity = 0.35 + 1.75 * day * (1 - gray * 0.7);
+  sun.intensity = 0.45 + 2.25 * day * (1 - gray * 0.7);
   sun.color.setHex(day < 0.05 ? 0x8fa6ff : h < 7.5 || h > 16.5 ? 0xffc48f : 0xffedd0);
-  hemi.intensity = 0.95 + day * 0.65 + flash * 2.5;
+  hemi.intensity = 0.72 + day * 0.5 + flash * 2.5;
   hemi.color.setHex(day < 0.3 ? 0x9bb0ff : 0xd6ecff);
   const night = day < 0.5 || raining() && h > 16;
   if (night !== dark) {
@@ -3309,7 +3409,7 @@ function updateOrder(real) {
   button.classList.toggle('hidden', !order && !canDeliver());
   beacon.visible = !!order;
   button.disabled = !!order;
-  if (!order) { setText(button, tapLabel('📦 Ambil Orderan (T)')); return; }
+  if (!order) { setText(button, tapLabel('📦 Order (T)')); return; }
   beacon.position.set(order.x, 0, order.z);
   beacon.userData.icon.position.y = 7 + Math.sin(real * 3) * 0.5;
   const distance = Math.hypot(order.x - player.x, order.z - player.z);
@@ -3380,7 +3480,7 @@ const crowdGeo = {
   torso: new THREE.BoxGeometry(0.78, 0.82, 0.42).translate(0, 1.18, 0),
   head: new THREE.CylinderGeometry(0.35, 0.35, 0.62, 10).translate(0, 1.93, 0),
   hair: new THREE.CylinderGeometry(0.38, 0.38, 0.22, 10).translate(0, 2.28, 0),
-  face: (() => { const b = new Bucket(); addFace(b, 1.95, 0.345); return mergeGeometries(b.list); })(),
+  face: faceGeo,
   leg: new THREE.BoxGeometry(0.32, 0.8, 0.36).translate(0, -0.4, 0),
   arm: new THREE.BoxGeometry(0.24, 0.76, 0.28).translate(0, -0.36, 0),
 };
@@ -3389,7 +3489,7 @@ const crowdMesh = {
   torso: instanced(crowdGeo.torso, white, CROWD),
   head: instanced(crowdGeo.head, lambert(0xffd0a1), CROWD),
   hair: instanced(crowdGeo.hair, lambert(0x3a2a22), CROWD),
-  face: instanced(crowdGeo.face, matVC, CROWD),
+  face: instanced(crowdGeo.face, faceMat, CROWD),
   legL: instanced(crowdGeo.leg, lambert(0x2f3f7a), CROWD),
   legR: instanced(crowdGeo.leg, lambert(0x2f3f7a), CROWD),
   armL: instanced(crowdGeo.arm, white, CROWD),
@@ -3501,9 +3601,10 @@ const insideOf = (x, z) => Object.keys(PLACES).find((id) => {
 function placeCamera(blend) {
   const fx = Math.sin(player.camYaw), fz = Math.cos(player.camYaw), inside = player.inside, ride = player.ride;
   if (ride?.type === 'glider') { // kamera udara di belakang-atas glider
-    camGoal.set(player.x - fx * 10, player.alt + 4.5 + (player.pitch - 0.35) * 10, player.z - fz * 10);
+    const sx = -fz * 1.8, sz = fx * 1.8; // geser ke samping kanan
+    camGoal.set(player.x - fx * 10 + sx, player.alt + 4.5 + (player.pitch - 0.35) * 10, player.z - fz * 10 + sz);
     povCamera.position.lerp(camGoal, blend);
-    povCamera.lookAt(player.x + fx * 6, player.alt, player.z + fz * 6);
+    povCamera.lookAt(player.x + fx * 6 + sx, player.alt, player.z + fz * 6 + sz);
     return;
   }
   const tall = inside && TALL.includes(inside);
@@ -3512,9 +3613,10 @@ function placeCamera(blend) {
   const cos = Math.cos(pitch), sin = Math.sin(pitch), headY = 1.7 + player.y;
   let d = 1.2; // mundur sejauh mungkin tanpa menembus tembok
   while (d < reach && !solidAt(player.x - fx * (d + 0.35) * cos, player.z - fz * (d + 0.35) * cos, 0.25, headY + sin * (d + 0.35) - 0.4)) d += 0.35;
-  camGoal.set(player.x - fx * d * cos, headY + d * sin, player.z - fz * d * cos);
+  const side = ride || inside ? 0 : Math.min(1, d / 4) * 0.95, sx = -fz * side, sz = fx * side; // kamera di atas bahu kanan
+  camGoal.set(player.x - fx * d * cos + sx, headY + d * sin, player.z - fz * d * cos + sz);
   povCamera.position.lerp(camGoal, blend);
-  povCamera.lookAt(player.x, headY, player.z);
+  povCamera.lookAt(player.x + sx, headY, player.z + sz);
 }
 // mobil, motor, mobil listrik, dan hover-glider milik pemain
 function makeGlider(color, glow) {
@@ -4101,7 +4203,7 @@ $('tabLog').onclick = () => toggleSheet('log');
 // ---------- layar awal ----------
 let started = false;
 function showStart() {
-  $('btnStart').textContent = 'Main';
+  $('btnStart').textContent = '🎮 Main Offline';
   $('start').classList.remove('hidden');
   document.body.classList.add('intro');
   controls.enabled = false;
@@ -4115,8 +4217,13 @@ function goFullscreen() {
   // kunci landscape hanya bisa setelah fullscreen; browser yang tidak mendukung diabaikan saja
   Promise.resolve(request.call(root)).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
 }
-function start() {
+function start(mode = 'offline') {
   if (started) return;
+  if (mode === 'online' && !navigator.onLine) { // online wajib ada internet
+    $('startNote').textContent = '⚠️ Tidak ada internet. Nyalakan data/Wi-Fi atau pilih Main Offline.';
+    $('startNote').classList.add('warn');
+    return;
+  }
   if (!setPlayerName($('playerName').value)) { // nama wajib diisi dulu
     $('playerName').classList.add('wrong');
     $('playerName').focus();
@@ -4134,8 +4241,11 @@ function start() {
   camera.updateProjectionMatrix();
   uiTimer = 0;
   setPlayer(true);
+  sessionStorage.setItem('kotaMini.mode', mode);
+  if (mode === 'online') goOnline();
 }
-$('btnStart').onclick = start;
+$('btnStart').onclick = () => start('offline');
+$('btnOnline').onclick = () => start('online');
 // begitu layar awal selesai, pemain langsung jadi karakter (tanpa lihat peta dulu)
 $('btnDecor').onclick = () => { setPlayer(false); setTool(tool ? null : 'tree'); };
 $('decorBar').onclick = (e) => {
@@ -4210,7 +4320,7 @@ function addMessage(id, message) {
 function renderList() {
   const box = $('phoneList');
   const last = (id) => profile.chats[id]?.at(-1);
-  const rows = [{ id: GROUP, name: 'Grup Warga Kota', color: '#128c7e', icon: '👥', status: `${contacts().length} anggota` },
+  const rows = [...(net.room ? [{ id: NET_CHAT, name: `🌐 Server ${net.server}`, color: '#2563eb', icon: '🌐', status: `${net.peers.size + 1} pemain online` }] : []), { id: GROUP, name: 'Grup Warga Kota', color: '#128c7e', icon: '👥', status: `${contacts().length} anggota` },
     ...contacts().map((p) => ({ id: p.name, name: p.name, color: colorOf(p), icon: p.name[0], status: `${p.job} · ${activity(p).text}` }))];
   rows.sort((a, b) => (profile.unread[b.id] || 0) - (profile.unread[a.id] || 0));
   box.replaceChildren(...rows.map((r) => {
@@ -4224,30 +4334,31 @@ function renderList() {
   }));
 }
 function renderChatView() {
-  const person = chatWith === GROUP ? null : contactOf(chatWith);
-  $('phoneTitle').textContent = person ? person.name : 'Grup Warga Kota';
-  $('phoneSub').textContent = typing.has(chatWith) ? 'sedang mengetik…' : person ? `${activity(person).icon} ${activity(person).text}` : contacts().map((p) => p.name).join(', ');
+  const isNet = chatWith === NET_CHAT;
+  const person = chatWith === GROUP || isNet ? null : contactOf(chatWith);
+  $('phoneTitle').textContent = person ? person.name : isNet ? `🌐 Server ${net.server}` : 'Grup Warga Kota';
+  $('phoneSub').textContent = typing.has(chatWith) ? 'sedang mengetik…' : person ? `${activity(person).icon} ${activity(person).text}` : isNet ? [profile.name, ...[...net.peers.values()].map((p) => p.name)].join(', ') : contacts().map((p) => p.name).join(', ');
   const avatar = $('phoneAvatar');
-  avatar.textContent = person ? person.name[0] : '👥';
-  avatar.style.background = person ? colorOf(person) : '#128c7e';
+  avatar.textContent = person ? person.name[0] : isNet ? '🌐' : '👥';
+  avatar.style.background = person ? colorOf(person) : isNet ? '#2563eb' : '#128c7e';
   const box = $('phoneMessages'), list = profile.chats[chatWith] || [];
   const key = `${chatWith}|${list.length}|${list.at(-1)?.text}`;
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   box.replaceChildren(...list.map((m) => {
     const bubble = el('div', m.me ? 'msg me' : 'msg');
-    if (m.from && chatWith === GROUP && !m.me) bubble.append(el('strong', '', m.from));
+    if (m.from && (chatWith === GROUP || chatWith === NET_CHAT) && !m.me) bubble.append(el('strong', '', m.from));
     bubble.append(el('span', '', m.text), el('time', '', m.me ? `${m.time} ✓✓` : m.time));
     return bubble;
   }));
   box.scrollTop = box.scrollHeight;
 }
 function renderPhone() {
-  if (chatWith && chatWith !== GROUP && !contactOf(chatWith)) chatWith = null;
+  if (chatWith === NET_CHAT ? !net.room : chatWith && chatWith !== GROUP && !contactOf(chatWith)) chatWith = null;
   const inChat = !!chatWith;
   $('phoneList').classList.toggle('hidden', inChat);
   for (const id of ['phoneMessages', 'phoneForm', 'phoneBack', 'phoneAvatar']) $(id).classList.toggle('hidden', !inChat);
-  $('phoneWhere').classList.toggle('hidden', !inChat || chatWith === GROUP);
+  $('phoneWhere').classList.toggle('hidden', !inChat || chatWith === GROUP || chatWith === NET_CHAT);
   if (inChat) renderChatView();
   else {
     $('phoneTitle').textContent = `Chat · ${profile.name}`;
@@ -4297,6 +4408,7 @@ function notify(chatId, p, text) {
 function sendChat(text) {
   const id = chatWith;
   addMessage(id, { me: true, text });
+  if (id === NET_CHAT) { net.chat?.send({ t: text, n: profile.name }); return; }
   if (id === GROUP) { // satu atau dua anggota grup menjawab
     const awake = contacts().filter((p) => !asleep(p) && !p.care);
     const first = awake.length ? pick(awake) : pick(contacts());
@@ -4368,23 +4480,26 @@ function reloadApp() {
   sessionStorage.setItem('kotaMini.lanjut', '1'); // setelah dimuat ulang langsung lanjut main
   location.reload();
 }
-// Server memberi ETag yang berubah setiap ada deploy baru.
+// Setiap deploy menulis version.json baru. Dicek berkala & setiap kembali ke aplikasi.
+let updateTold = false;
 async function checkUpdate(resumed) {
-  if (!location.protocol.startsWith('http')) return;
+  if (devBuild || !navigator.onLine) return;
   let latest = null;
   try {
-    const response = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' });
-    if (response.ok) latest = response.headers.get('etag') || response.headers.get('last-modified');
+    const response = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (response.ok) latest = String((await response.json()).v || '');
   } catch { return; } // sedang offline: coba lagi nanti
-  if (!latest) return;
-  if (!siteVersion) { siteVersion = latest; return; }
-  if (latest === siteVersion) return;
-  // baru kembali ke aplikasi & tidak sedang mengetik: langsung muat ulang. Kalau sedang main: tanya dulu.
+  if (!latest || latest === APP_VERSION) return;
+  siteVersion = latest;
+  if (!updateTold) { updateTold = true; toast('✨ Ada pembaruan game', 'Game akan dimuat ulang sebentar lagi, simpanan tetap aman'); }
+  // jangan muat ulang terus-menerus kalau server belum selesai menyebarkan versi baru
+  if (sessionStorage.getItem('kotaMini.coba') === latest) { $('updateText').textContent = '✨ Versi baru tersedia'; $('updateBar').classList.remove('hidden'); return; }
   if (resumed && !$('phoneInput').value) reloadForUpdate();
   else startCountdown();
 }
 function reloadForUpdate() {
-  sessionStorage.setItem('kotaMini.baru', '1'); // setelah dimuat ulang, kasih tahu pemain
+  if (siteVersion) sessionStorage.setItem('kotaMini.coba', siteVersion);
+  sessionStorage.setItem('kotaMini.baru', APP_VERSION); // versi lama, untuk dibandingkan setelah dimuat ulang
   reloadApp();
 }
 // lagi main: muat ulang otomatis setelah hitung mundur, bisa ditunda
@@ -4411,12 +4526,17 @@ $('updateLater').onclick = () => {
   $('updateLater').classList.add('hidden');
 };
 if (sessionStorage.getItem('kotaMini.baru')) {
+  const before = sessionStorage.getItem('kotaMini.baru');
   sessionStorage.removeItem('kotaMini.baru');
-  setTimeout(() => toast('✅ Game sudah diperbarui', 'Simpananmu tetap aman'), 800);
+  if (before !== APP_VERSION)
+  setTimeout(() => toast('✅ Game sudah diperbarui', `Versi ${APP_VERSION} · simpananmu tetap aman`), 800);
 }
 checkUpdate(false);
 setInterval(() => { if (!document.hidden) checkUpdate(false); }, 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(true); });
+document.addEventListener('resume', () => checkUpdate(true)); // aplikasi Android dibuka lagi
+addEventListener('pageshow', () => checkUpdate(true));
+for (const type of ['focus', 'online']) addEventListener(type, () => checkUpdate(false)); // sedang main: hitung mundur dulu
 // HP kadang mematikan grafik (memori penuh): simpan lalu pulihkan, jangan dibiarkan layar hitam
 $('view').addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
@@ -4435,6 +4555,7 @@ new ResizeObserver(() => document.documentElement.style.setProperty('--bar', `${
 function logout() {
   save(); // progres kota disimpan dulu
   saveProfile();
+  leaveOnline();
   setPhone(false);
   setPlayer(false);
   setPhoto(false);
@@ -4449,7 +4570,7 @@ function logout() {
   camera.updateProjectionMatrix();
   showStart();
   $('playerName').value = profile.name;
-  $('btnStart').textContent = 'Main';
+  $('btnStart').textContent = '🎮 Main Offline';
 }
 $('btnLogout').onclick = (e) => { e.currentTarget.blur(); $('confirmBox').classList.remove('hidden'); };
 $('confirmNo').onclick = () => $('confirmBox').classList.add('hidden');
@@ -4543,6 +4664,7 @@ $('btnSleep').onclick = (e) => { e.currentTarget.blur(); sleep(); };
 
 let extraTimer = 0, energySave = 0;
 function updatePlayerExtras(dt) {
+  updatePeers(dt);
   if (!player.on) { document.body.classList.remove('has-ride'); $('vehicleSheet').classList.add('hidden'); return; }
   document.body.classList.toggle('has-ride', !!player.ride);
   if (sim.speed && !sleeping) profile.energy = clamp(profile.energy - dt * (player.moving && !player.ride ? 0.22 : 0.06));
@@ -4557,6 +4679,184 @@ function updatePlayerExtras(dt) {
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') for (const id of ['confirmBox', 'notifPanel', 'vehicleSheet']) $(id).classList.add('hidden');
 });
+
+/* ================= MAIN ONLINE: maks 20 pemain per server ================= */
+// Pemain tersambung langsung satu sama lain (WebRTC) lewat library Trystero. Yang dikirim hanya
+// nama, posisi, arah, kendaraan, dan pesan chat. Kota (warga, mobil, cuaca) tetap dihitung di
+// perangkat masing-masing; jam kota disamakan dengan pemain yang lebih dulu masuk.
+const NET_CHAT = 'online';
+const MAX_SERVERS = 40;
+const RIDE_TYPES = ['', 'mobil', 'motor', 'ev', 'glider'];
+const net = { mode: 'offline', max: 20, room: null, server: 0, state: null, chat: null, peers: new Map(), token: 0, joined: 0, synced: false, last: '' };
+let trystero = null;
+const cleanName = (v) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16) || 'Pemain';
+const within = (v, lo, hi) => (Number.isFinite(v) ? clamp(v, lo, hi) : null);
+const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+function netStatus(text) {
+  setText($('netStatus'), text);
+  $('netStatus').classList.toggle('hidden', !text);
+}
+function myNetState() {
+  const r = player.ride;
+  return {
+    n: profile.name, j: net.joined,
+    x: Math.round(player.x * 10) / 10, z: Math.round(player.z * 10) / 10,
+    y: Math.round((r?.type === 'glider' ? player.alt : player.y) * 10) / 10,
+    a: Math.round(player.yaw * 100) / 100, m: player.moving ? 1 : 0,
+    r: r ? RIDE_TYPES.indexOf(r.type === 'glider' ? 'glider' : r.ev ? 'ev' : r.type) : 0,
+    d: sim.day, t: Math.round(sim.time),
+  };
+}
+async function goOnline(from = 1) {
+  const token = ++net.token;
+  net.mode = 'online';
+  netStatus('🌐 Mencari server…');
+  try { trystero ||= await withTimeout(import('https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm'), 20000); }
+  catch { failOnline('Modul online tidak bisa dimuat'); return; }
+  for (let s = from; s <= MAX_SERVERS; s++) {
+    if (token !== net.token) return;
+    netStatus(`🌐 Cek server ${s}…`);
+    const result = await tryServer(s, token);
+    if (result !== 'next') return;
+  }
+  failOnline('Semua server sedang penuh');
+}
+function tryServer(s, token) {
+  return new Promise((resolve) => {
+    let room;
+    try { room = trystero.joinRoom({ appId: 'kota-mini.vercel.app', identity: 'none' }, `kota-server-${s}`); }
+    catch { resolve('next'); return; }
+    let done = false;
+    const finish = (result) => { if (!done) { done = true; clearTimeout(timer); resolve(result); } };
+    room.onError?.((error) => {
+      if (error?.code !== 'room-full' || done) return;
+      try { room.leave?.(); } catch { /* sudah keluar */ }
+      finish('next'); // penuh: cari server berikutnya
+    });
+    const timer = setTimeout(() => {
+      if (token !== net.token) { try { room.leave?.(); } catch { /* */ } finish('stop'); return; }
+      // hitung pemain yang sudah ada; kalau sudah penuh, cari server berikutnya
+      const others = Object.keys(room.getPeers?.() || {}).length;
+      if (others >= net.max) { try { room.leave?.(); } catch { /* */ } finish('next'); return; }
+      attachRoom(room, s);
+      finish('ok');
+    }, 7000);
+  });
+}
+function attachRoom(room, s) {
+  Object.assign(net, { room, server: s, joined: Date.now(), synced: false });
+  net.state = room.makeUserState('p', myNetState());
+  net.chat = room.makeAction('chat');
+  net.state.onChange((data, info) => {
+    if (!info || info.self) return;
+    if (info.removed) dropPeer(info.userId); else updatePeer(info.userId, data);
+  });
+  room.onUserLeave?.((info) => dropPeer(info?.userId));
+  net.chat.onMessage((data, info) => {
+    const text = typeof data?.t === 'string' ? data.t.replace(/[\u0000-\u001f]/g, '').slice(0, 160).trim() : '';
+    if (!text) return;
+    const from = net.peers.get(info?.userId)?.name || cleanName(data?.n);
+    addMessage(NET_CHAT, { text, from });
+    if (!(phoneOpen() && chatWith === NET_CHAT)) toast(`🌐 ${from}`, text);
+  });
+  toast('🌐 Kamu online', `Server ${s} · maks ${net.max} pemain. Chat bareng lewat 📱 HP`);
+  log(`🌐 Masuk Server ${s}`);
+}
+function updatePeer(id, data) {
+  if (!id || !data || typeof data !== 'object') return;
+  const x = within(data.x, -400, 400), z = within(data.z, -400, 400);
+  if (x === null || z === null) return;
+  let peer = net.peers.get(id);
+  if (!peer) {
+    if (net.peers.size >= 40) return;
+    const color = [0x2563eb, 0xe5484d, 0x22a06b, 0xf59e0b, 0xa855f7, 0x0ea5e9, 0xec4899, 0x475569][(id.charCodeAt(0) || 0) % 8];
+    peer = { id, color, mesh: makeCharacter({ color, sex: 'L', age: 25, job: '' }), tag: newEl('tag peer'), rides: {}, cur: { x, z, y: 0, a: 0 } };
+    net.peers.set(id, peer);
+    toast('👋 Pemain masuk', `${cleanName(data.n)} bergabung ke server`);
+  }
+  peer.name = cleanName(data.n);
+  peer.target = { x, z, y: within(data.y, 0, 40) ?? 0, a: within(data.a, -1e4, 1e4) ?? 0 };
+  peer.moving = data.m === 1;
+  peer.ride = RIDE_TYPES[within(data.r, 0, RIDE_TYPES.length - 1) ?? 0] || '';
+  peer.joined = within(data.j, 0, 9e15) ?? Date.now();
+  // samakan jam kota dengan pemain yang lebih dulu online
+  if (!net.synced && peer.joined < net.joined) {
+    const day = within(data.d, 0, 1e6), time = within(data.t, 0, 1439);
+    if (day !== null && time !== null) { sim.day = Math.floor(day); sim.time = time; }
+    net.synced = true;
+  }
+}
+function rideMesh(peer, type) {
+  if (peer.rides[type]) return peer.rides[type];
+  let mesh;
+  if (type === 'glider') mesh = makeGlider(0xf2f6ff, 0x39e6ff);
+  else {
+    const v = makeVehicle(type === 'ev' ? 'mobil' : type, peer.color, null, false, type === 'ev');
+    vehicles.splice(vehicles.indexOf(v), 1); // bukan bagian lalu lintas kota ini
+    mesh = v.mesh;
+  }
+  return (peer.rides[type] = mesh);
+}
+function dropPeer(id) {
+  const peer = net.peers.get(id);
+  if (!peer) return;
+  scene.remove(peer.mesh.root);
+  for (const mesh of Object.values(peer.rides)) scene.remove(mesh);
+  peer.tag.remove();
+  net.peers.delete(id);
+  toast('👋 Pemain keluar', `${peer.name} keluar dari server`);
+}
+function leaveOnline() {
+  net.token++;
+  try { net.room?.leave?.(); } catch { /* sudah keluar */ }
+  for (const id of [...net.peers.keys()]) dropPeer(id);
+  Object.assign(net, { mode: 'offline', room: null, state: null, chat: null, server: 0 });
+  if (chatWith === NET_CHAT) chatWith = null;
+  netStatus('');
+}
+function failOnline(reason) {
+  leaveOnline();
+  toast('⚠️ Gagal online', `${reason}. Kamu main offline dulu.`);
+}
+function updatePeers(dt) {
+  if (!net.room) return;
+  const real = performance.now() / 1000, k = 1 - Math.exp(-10 * dt);
+  for (const peer of net.peers.values()) {
+    if (!peer.target) continue;
+    const c = peer.cur, t = peer.target;
+    c.x += (t.x - c.x) * k; c.z += (t.z - c.z) * k; c.y += (t.y - c.y) * k;
+    c.a += angleGap(t.a, c.a) * k;
+    for (const [type, mesh] of Object.entries(peer.rides)) mesh.visible = type === peer.ride;
+    const m = peer.mesh;
+    if (peer.ride) {
+      const mesh = rideMesh(peer, peer.ride);
+      mesh.visible = true;
+      mesh.position.set(c.x, peer.ride === 'glider' ? c.y : 0, c.z);
+      mesh.rotation.set(0, c.a, 0);
+    }
+    const onCar = peer.ride === 'mobil' || peer.ride === 'ev';
+    m.root.visible = !onCar;
+    pose(m, peer.ride === 'motor' ? 'ride' : peer.moving ? 'walk' : 'stand', real * 10, real, 0, true);
+    m.root.position.set(c.x, peer.ride === 'glider' ? c.y + 0.08 : 0.18 + (peer.ride ? 0 : c.y), c.z);
+    m.root.rotation.y = c.a;
+    const s = project(c.x, (peer.ride === 'glider' ? c.y : 0) + 3.2, c.z);
+    if (player.on && s.dist > 60) s.on = false;
+    put(peer.tag, s, peer.name);
+  }
+}
+setInterval(() => {
+  if (!net.room || !net.state) return;
+  const state = myNetState(), text = JSON.stringify(state);
+  if (text !== net.last) { net.last = text; net.state.set(state); }
+  // jaga-jaga kalau server kelebihan orang: yang paling akhir masuk pindah server
+  const everyone = Object.values(net.state.getAll?.() || {}).filter((p) => p && typeof p === 'object');
+  if (everyone.length > net.max) {
+    everyone.sort((a, b) => (a.j || 0) - (b.j || 0));
+    if (everyone.findIndex((p) => p.j === net.joined) >= net.max) { toast('🌐 Server penuh', 'Pindah ke server lain…'); const next = net.server + 1; leaveOnline(); goOnline(next); return; }
+  }
+  netStatus(`🌐 Server ${net.server} · ${net.peers.size + 1}/${net.max}`);
+}, 150);
+addEventListener('offline', () => { if (net.mode === 'online') toast('📡 Internet putus', 'Pemain lain berhenti bergerak sampai tersambung lagi'); });
 
 /* ---------- label melayang ---------- */
 const layer = $('labels');
@@ -4688,8 +4988,8 @@ chooseQuality(isMobile ? 'hemat' : 'seimbang');
 updateSignals();
 log('Selamat datang di Kota Mini!');
 showStart();
-if (sessionStorage.getItem('kotaMini.lanjut') && profile.name) { sessionStorage.removeItem('kotaMini.lanjut'); start(); }
-window.kota = { crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
+if (sessionStorage.getItem('kotaMini.lanjut') && profile.name) { sessionStorage.removeItem('kotaMini.lanjut'); start(sessionStorage.getItem('kotaMini.mode') || 'offline'); }
+window.kota = { net, goOnline, leaveOnline, crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
 requestAnimationFrame(frame);
 </script>
 </body>
