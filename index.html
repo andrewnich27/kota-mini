@@ -4902,6 +4902,14 @@ async function goOnline(from = 1) {
   netStatus('🌐 Mencari server…');
   try { trystero ||= await withTimeout(import('https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm'), 20000); }
   catch { failOnline('Modul online tidak bisa dimuat'); return; }
+  // TURN = jembatan kalau dua perangkat beda jaringan (WiFi PC vs data seluler HP)
+  if (!net.ice) {
+    try {
+      const r = await withTimeout(fetch('/api/turn',{ cache: 'no-store' }), 8000);
+      const data = r.ok ? await r.json() : null;
+      net.ice = Array.isArray(data?.iceServers) ? data.iceServers : [];
+    } catch { net.ice = []; }
+  }
   for (let s = from; s <= MAX_SERVERS; s++) {
     if (token !== net.token) return;
     netStatus(`🌐 Cek server ${s}…`);
@@ -4913,11 +4921,15 @@ async function goOnline(from = 1) {
 function tryServer(s, token) {
   return new Promise((resolve) => {
     let room;
-    try { room = trystero.joinRoom({ appId: 'kota-mini.vercel.app', identity: 'none' }, `kota-server-${s}`); }
+    try { room = trystero.joinRoom({ appId: 'kota-mini.vercel.app', identity: 'none', ...(net.ice?.length ? { turnConfig: net.ice } : {}) }, `kota-server-${s}`); }
     catch { resolve('next'); return; }
     let done = false;
     const finish = (result) => { if (!done) { done = true; clearTimeout(timer); resolve(result); } };
     room.onError?.((error) => {
+      if (error?.code === 'peer-connect-failed' && !net.warnedConnect) {
+        net.warnedConnect = true;
+        toast('⚠️ Ada pemain yang tidak tersambung', error.turnConfigured ? 'Jaringan sedang bermasalah, coba sebentar lagi' : 'Coba pakai WiFi yang sama dengan temanmu');
+      }
       if (error?.code !== 'room-full' || done) return;
       try { room.leave?.(); } catch { /* sudah keluar */ }
       finish('next'); // penuh: cari server berikutnya
