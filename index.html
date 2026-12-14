@@ -66,8 +66,11 @@ button.follow:disabled { opacity: .45; }
 #dpad [data-key="up"] { grid-area: 1 / 2; } #dpad [data-key="left"] { grid-area: 2 / 1; } #dpad [data-key="right"] { grid-area: 2 / 3; } #dpad [data-key="down"] { grid-area: 3 / 2; }
 #exitPlayer.hidden { display: none; }
 body.pov :is(#people, #log, #hint, #mobileBar) { display: none !important; }
-body.pov.touch #dpad { display: grid; }
-body.pov.touch #exitPlayer { left: auto; right: 10px; transform: none; }
+body.pov.touch #dpad { display: block; }
+body.pov.touch #driveBar { bottom: 96px; }
+body.pov.touch #flyBar { bottom: 232px; }
+#stickKnob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255,255,255,.65); pointer-events: none; }
+#dpad { width: 136px; height: 136px; border-radius: 50%; background: rgba(20,28,52,.4); border: 2px solid rgba(255,255,255,.35); }
 body.pov.touch #mission { display: none !important; }
 body.photo :is(#exitPlayer, #dpad, .work), body.intro :is(.work, #dpad, #exitPlayer) { display: none !important; }
 .bubble { background: #fff; color: #18203a; padding: 4px 9px; border-radius: 12px; max-width: 220px; width: max-content; white-space: normal; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
@@ -81,6 +84,17 @@ body.photo :is(#exitPlayer, #dpad, .work), body.intro :is(.work, #dpad, #exitPla
 #updateBar { z-index: 13; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; white-space: nowrap; }
 #updateBar.hidden, #updateLater.hidden { display: none; }
 #updateNow { background: #25d366; border: 0; color: #062b16; font-weight: 700; }
+/* ---------- main ala Roblox: layar bersih, sisanya lewat tombol menu ---------- */
+#playBar { display: none; order: 9; }
+body.pov #playBar { display: flex; }
+body.pov:not(.menu-open) #top { right: auto; left: 8px; }
+body.pov:not(.menu-open) #top > .group:not(#playBar) { display: none; }
+body.pov:not(.menu-open) :is(#pop, #svc, #fps, #mission, #exitPlayer) { display: none !important; }
+body.pov #clock { margin-right: 4px; }
+.tag.me { background: rgba(207,75,105,.92); font-weight: 700; font-size: 12px; }
+#btnJump { display: none; position: fixed; z-index: 7; right: 18px; bottom: 18px; width: 68px; height: 68px; border-radius: 50%; font-size: 28px; background: rgba(20,28,52,.6); touch-action: none; }
+body.pov.touch #btnJump { display: block; }
+body.photo #btnJump, body.intro #btnJump { display: none !important; }
 #playerName { width: 220px; text-align: center; font-size: 15px; padding: 8px 10px; }
 #playerName.wrong { border-color: #ff6b6b; box-shadow: 0 0 0 2px rgba(255,107,107,.4); }
 /* ---------- HP & chat ---------- */
@@ -183,6 +197,7 @@ body.compact #info { max-height: calc(100vh - var(--hud, 62px) - 12px); width: m
 <canvas id="view"></canvas>
 <div id="labels"></div>
 <header id="top" class="glass">
+  <div id="playBar" class="group"><button id="playPhone" title="Buka HP (M)">📱 <span id="playBadge" class="badge"></span></button><button id="playMenu" title="Menu (Esc)">☰</button></div>
   <div id="clock"><b id="time">06:00</b><span id="day"></span><span id="weather"></span><span id="money"></span><span id="pop" title="Total populasi"></span><span id="svc" title="Status polisi & ambulans"></span><small id="fps" title="Frame per detik"></small></div>
   <div class="group" id="speeds">
     <button data-speed="0" title="Jeda">⏸</button><button data-speed="1" class="on">1x</button><button data-speed="2">2x</button><button data-speed="5">5x</button>
@@ -217,17 +232,18 @@ body.compact #info { max-height: calc(100vh - var(--hud, 62px) - 12px); width: m
 <div id="toast" class="glass hidden"></div>
 <div id="mobileBar"><button id="tabPeople">👥 Warga</button><button id="tabLog">📝 Log</button></div>
 <button id="showUI" title="Tampilkan UI (H)">👁 UI</button>
-<button id="exitPlayer" class="hidden">✕ Keluar Mode Pemain</button>
+<button id="exitPlayer" class="hidden">🗺 Lihat Kota</button>
+<button id="btnJump" aria-label="Lompat">⤒</button>
 <canvas id="minimap" class="glass hidden" width="190" height="124"></canvas>
 <div id="flyBar" class="hidden"><button data-key="rise">⬆ Naik (R)</button><button data-key="sink">⬇ Turun (F)</button></div>
 <div id="driveBar" class="hidden"><button id="btnRide" class="hidden">🚗 Naik (E)</button><button id="btnOrder" class="hidden">📦 Ambil Orderan (T)</button><button id="btnHorn">📢 Klakson (Q)</button></div>
-<div id="dpad"><button data-key="up" aria-label="Maju">▲</button><button data-key="left" aria-label="Belok kiri">◀</button><button data-key="right" aria-label="Belok kanan">▶</button><button data-key="down" aria-label="Mundur">▼</button></div>
+<div id="dpad" aria-label="Joystick gerak"><div id="stickKnob"></div></div>
 <div id="start" class="hidden">
   <div id="startCard" class="glass">
     <h1>Kota Mini</h1>
     <p>Diorama kota yang hidup</p>
     <input id="playerName" maxlength="16" placeholder="Nama kamu siapa?" autocomplete="off" aria-label="Nama pemain">
-    <button id="btnStart">Mulai</button>
+    <button id="btnStart">Main</button>
     <label>Grafik: <select id="startQuality"><option value="hemat">Hemat</option><option value="seimbang">Seimbang</option><option value="tinggi">Tinggi</option><option value="ultra">Ultra HD</option></select></label>
   </div>
 </div>
@@ -282,7 +298,7 @@ const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1100);
 const HOME_CAM = new THREE.Vector3(0.3, 0.6, 0.75).normalize().multiplyScalar(320);
 // mode pemain memakai kamera perspektif di belakang bahu avatar
 const povCamera = new THREE.PerspectiveCamera(58, 1, 0.2, 900);
-const player = { on: false, x: 19, z: -2.6, yaw: Math.PI, moving: false, mesh: null };
+const player = { on: false, x: 19, z: -2.6, yaw: Math.PI, moving: false, mesh: null, camYaw: Math.PI, pitch: 0.35, dist: 8, y: 0, vy: 0, stick: { x: 0, y: 0 } };
 const activeCamera = () => player.on ? povCamera : camera;
 camera.position.copy(HOME_CAM).add(HOME_TARGET);
 const controls = new OrbitControls(camera, $('view'));
@@ -3253,8 +3269,9 @@ const mapY = (z) => (z - MAP.z0) / (MAP.z1 - MAP.z0) * miniCanvas.height;
 }
 let miniTimer = 0;
 function updateMinimap(dt) {
-  miniCanvas.classList.toggle('hidden', !player.on);
-  if (!player.on || (miniTimer -= dt) > 0) return;
+  const showMap = player.on && (!!order || document.body.classList.contains('menu-open')); // hanya saat ada orderan / menu dibuka
+  miniCanvas.classList.toggle('hidden', !showMap);
+  if (!showMap || (miniTimer -= dt) > 0) return;
   miniTimer = 0.1; // cukup 10x per detik
   const g = miniCanvas.getContext('2d');
   g.drawImage(miniBase, 0, 0);
@@ -3298,6 +3315,13 @@ function setPlayer(on) {
   }
   player.on = on;
   held.clear();
+  Object.assign(player, { camYaw: player.yaw, pitch: 0.35, dist: 8, y: 0, vy: 0, stick: { x: 0, y: 0 } });
+  $('stickKnob').style.transform = '';
+  document.body.classList.remove('menu-open');
+  if (on) {
+    $('info').classList.add('hidden');
+    toast('🎮 Selamat main', isMobile ? 'Jempol kiri untuk jalan · geser layar untuk lihat sekitar' : 'WASD jalan · Spasi lompat · seret mouse lihat sekitar · E naik kendaraan');
+  }
   if (!on && player.ride) {
     const r = player.ride;
     r.driving = false;
@@ -3306,7 +3330,7 @@ function setPlayer(on) {
   }
   $('flyBar').classList.add('hidden');
   player.inside = null;
-  arrow.visible = on;
+  arrow.visible = false; // diganti papan nama di atas kepala
   $('driveBar').classList.toggle('hidden', !on);
   document.querySelectorAll('#dpad button').forEach((b) => b.classList.remove('on'));
   player.mesh.root.visible = on;
@@ -3326,22 +3350,24 @@ const insideOf = (x, z) => Object.keys(PLACES).find((id) => {
   const p = PLACES[id];
   return !['park', 'halte', 'properti', 'tech', 'spbu', 'factory'].includes(id) && Math.abs(x - p.x) < p.w / 2 && Math.abs(z - p.z) < p.d / 2;
 }) || null;
+// kamera mengorbit pemain: arah (camYaw), tinggi (pitch), jarak (dist)
 function placeCamera(blend) {
-  const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw), inside = player.inside, ride = player.ride;
+  const fx = Math.sin(player.camYaw), fz = Math.cos(player.camYaw), inside = player.inside, ride = player.ride;
   if (ride?.type === 'glider') { // kamera udara di belakang-atas glider
-    camGoal.set(player.x - fx * 10, player.alt + 4.5, player.z - fz * 10);
+    camGoal.set(player.x - fx * 10, player.alt + 4.5 + (player.pitch - 0.35) * 10, player.z - fz * 10);
     povCamera.position.lerp(camGoal, blend);
     povCamera.lookAt(player.x + fx * 6, player.alt, player.z + fz * 6);
     return;
   }
-  const height = inside ? (TALL.includes(inside) ? 3.7 : 6.4) : ride ? 4.8 : 3.7;
-  const reach = inside ? (TALL.includes(inside) ? 5.5 : 4.4) : ride ? 9.5 : 6.2;
-  const minH = inside ? height - 0.4 : 1.6;
-  let dist = 1.4; // mundur sejauh mungkin tanpa menembus tembok
-  while (dist < reach && !solidAt(player.x - fx * (dist + 0.35), player.z - fz * (dist + 0.35), 0.25, minH)) dist += 0.35;
-  camGoal.set(player.x - fx * dist + fz * 0.5, height, player.z - fz * dist - fx * 0.5);
+  const tall = inside && TALL.includes(inside);
+  const pitch = inside ? (tall ? Math.min(player.pitch, 0.27) : Math.max(player.pitch, 0.75)) : player.pitch;
+  const reach = inside ? (tall ? 5.5 : 6) : ride ? player.dist * 1.4 : player.dist;
+  const cos = Math.cos(pitch), sin = Math.sin(pitch), headY = 1.7 + player.y;
+  let d = 1.2; // mundur sejauh mungkin tanpa menembus tembok
+  while (d < reach && !solidAt(player.x - fx * (d + 0.35) * cos, player.z - fz * (d + 0.35) * cos, 0.25, headY + sin * (d + 0.35) - 0.4)) d += 0.35;
+  camGoal.set(player.x - fx * d * cos, headY + d * sin, player.z - fz * d * cos);
   povCamera.position.lerp(camGoal, blend);
-  povCamera.lookAt(player.x + fx * 3, inside ? 1.2 : 1.7, player.z + fz * 3);
+  povCamera.lookAt(player.x, headY, player.z);
 }
 // mobil, motor, mobil listrik, dan hover-glider milik pemain
 function makeGlider(color, glow) {
@@ -3390,6 +3416,8 @@ function toggleRide() {
     const found = nearRide();
     if (!found) return;
     player.ride = found;
+    player.y = player.vy = 0;
+    player.camYaw = Math.atan2(found.hx, found.hz);
     if (found.type === 'glider') player.alt = 9;
     Object.assign(player, { x: found.x, z: found.z, yaw: Math.atan2(found.hx, found.hz) });
     sfx('door');
@@ -3440,17 +3468,21 @@ function flyGlider(dt, real, turn, move) {
   arrow.position.set(g.x, y + 3.6 + Math.sin(real * 3) * 0.14, g.z);
   arrow.rotation.y = real * 2;
 }
+const angleGap = (to, from) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+let lookAtTime = 0; // kapan terakhir pemain memutar kamera sendiri
 function updatePlayer(dt, real) {
-  const turn = (held.has('left') ? 1 : 0) - (held.has('right') ? 1 : 0);
-  const move = (held.has('up') ? 1 : 0) - (held.has('down') ? 0.6 : 0);
   const v = player.ride;
+  const side = clamp((held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0) + player.stick.x, -1, 1);
+  const ahead = clamp((held.has('up') ? 1 : 0) - (held.has('down') ? 1 : 0) + player.stick.y, -1, 1);
+  const turn = -side, move = v ? clamp(Math.abs(ahead) < 0.15 ? 0 : ahead, -0.6, 1) : 0;
   player.cool = Math.max(0, (player.cool || 0) - dt);
-  player.yaw += turn * (v ? 1.9 * (move ? Math.sign(move) : 0) : 2.4) * dt; // kendaraan hanya belok saat melaju
-  player.moving = !!move;
   const flying = v?.type === 'glider';
   $('flyBar').classList.toggle('hidden', !flying);
+  if (v && !flying) player.yaw += turn * 1.9 * (move ? Math.sign(move) : 0) * dt; // kendaraan hanya belok saat melaju
+  // saat berkendara, kamera kembali sendiri ke belakang
+  if (v && player.moving && performance.now() - lookAtTime > 1200) player.camYaw += angleGap(player.yaw, player.camYaw) * Math.min(1, dt * 4);
   if (flying) {
-    player.yaw -= turn * 1.9 * (move ? Math.sign(move) : 0) * dt; // belok glider dihitung sendiri
+    player.moving = !!move;
     player.inside = null;
     flyGlider(dt, real, turn, move);
     $('btnRide').classList.remove('hidden');
@@ -3458,11 +3490,31 @@ function updatePlayer(dt, real) {
     placeCamera(1 - Math.exp(-9 * dt));
     return;
   }
-  if (move && !(v && playerCrash(v, Math.sign(move)))) {
-    const step = move * (v ? (v.type === 'mobil' ? 15 : 13) : 7) * dt, r = v ? 0.95 : 0.4;
-    const nx = player.x + Math.sin(player.yaw) * step, nz = player.z + Math.cos(player.yaw) * step;
-    if (!solidAt(nx, player.z, r)) player.x = nx; // sumbu terpisah supaya bisa menggeser di tembok
-    if (!solidAt(player.x, nz, r)) player.z = nz;
+  if (v) {
+    player.moving = !!move;
+    if (move && !playerCrash(v, Math.sign(move))) {
+      const step = move * (v.type === 'mobil' ? 15 : 13) * dt;
+      const nx = player.x + Math.sin(player.yaw) * step, nz = player.z + Math.cos(player.yaw) * step;
+      if (!solidAt(nx, player.z, 0.95)) player.x = nx; // sumbu terpisah supaya bisa menggeser di tembok
+      if (!solidAt(player.x, nz, 0.95)) player.z = nz;
+    }
+  } else { // jalan kaki: arah mengikuti kamera, badan menghadap arah jalan
+    const fx = Math.sin(player.camYaw), fz = Math.cos(player.camYaw);
+    let dx = fx * ahead - fz * side, dz = fz * ahead + fx * side;
+    const strength = Math.min(1, Math.hypot(dx, dz));
+    player.moving = strength > 0.15;
+    if (player.moving) {
+      const length = Math.hypot(dx, dz);
+      dx /= length; dz /= length;
+      player.yaw += angleGap(Math.atan2(dx, dz), player.yaw) * Math.min(1, dt * 14);
+      const step = 7.5 * strength * dt;
+      if (!solidAt(player.x + dx * step, player.z)) player.x += dx * step;
+      if (!solidAt(player.x, player.z + dz * step)) player.z += dz * step;
+    }
+    // lompat
+    player.vy -= 28 * dt;
+    player.y = Math.max(0, player.y + player.vy * dt);
+    if (!player.y) player.vy = 0;
   }
   const inside = insideOf(player.x, player.z);
   if (inside !== player.inside) {
@@ -3484,11 +3536,11 @@ function updatePlayer(dt, real) {
     pose(m, 'ride', 0, real, 0, false);
     m.root.visible = v.type === 'motor';
   } else {
-    pose(m, player.moving ? 'walk' : 'stand', real * 10, real, 0, true);
+    pose(m, player.moving || player.y > 0 ? 'walk' : 'stand', real * 10, real, 0, true);
     m.root.visible = true;
-    if (player.moving && (footTimer -= dt) <= 0) { footTimer = 0.36; sfx('step', 0.2); }
+    if (player.moving && !player.y && (footTimer -= dt) <= 0) { footTimer = 0.36; sfx('step', 0.2); }
   }
-  m.root.position.set(player.x, 0.18, player.z);
+  m.root.position.set(player.x, 0.18 + player.y, player.z);
   m.root.rotation.y = player.yaw;
   arrow.position.set(player.x, (v ? 4 : 3.7) + Math.sin(real * 3) * 0.14, player.z);
   arrow.rotation.y = real * 2;
@@ -3546,14 +3598,46 @@ addEventListener('pointerup', (e) => { if (e.pointerId === dragId) dragId = null
 addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && e.buttons === 0) endDrag(); }, true);
 addEventListener('blur', endDrag);
 $('view').addEventListener('contextmenu', (e) => e.preventDefault()); // juga di mode pemain
-let lookX = null;
-$('view').addEventListener('pointerdown', (e) => lookX = e.clientX);
+let look = null; // jari/mouse yang sedang memutar kamera
+$('view').addEventListener('pointerdown', (e) => { if (!look) look = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
 addEventListener('pointermove', (e) => {
-  if (!player.on || lookX === null || e.target !== $('view')) return;
-  player.yaw -= (e.clientX - lookX) * 0.006;
-  lookX = e.clientX;
+  if (!player.on || !look || e.pointerId !== look.id) return;
+  const dx = e.clientX - look.x, dy = e.clientY - look.y;
+  look.x = e.clientX;
+  look.y = e.clientY;
+  if (!dx && !dy) return;
+  player.camYaw -= dx * 0.006;
+  player.pitch = clamp(player.pitch + dy * 0.004, 0.05, 1.25);
+  lookAtTime = performance.now();
 });
-for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => lookX = null);
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, (e) => { if (look?.id === e.pointerId) look = null; });
+$('view').addEventListener('wheel', (e) => {
+  if (!player.on) return;
+  e.preventDefault();
+  player.dist = clamp(player.dist * (e.deltaY > 0 ? 1.12 : 0.89), 3, 18);
+}, { passive: false });
+let stickId = null;
+function moveStick(e) {
+  const r = $('dpad').getBoundingClientRect();
+  let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+  const length = Math.hypot(x, y);
+  if (length > 1) { x /= length; y /= length; }
+  player.stick = length < 0.18 ? { x: 0, y: 0 } : { x, y: -y };
+  $('stickKnob').style.transform = `translate(${x * 40}px, ${y * 40}px)`;
+}
+function dropStick(e) {
+  if (e.pointerId !== stickId) return;
+  stickId = null;
+  player.stick = { x: 0, y: 0 };
+  $('stickKnob').style.transform = '';
+}
+$('dpad').addEventListener('pointerdown', (e) => { e.preventDefault(); stickId = e.pointerId; $('dpad').setPointerCapture(e.pointerId); moveStick(e); });
+$('dpad').addEventListener('pointermove', (e) => { if (e.pointerId === stickId) moveStick(e); });
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) $('dpad').addEventListener(type, dropStick);
+function jump() { if (player.on && !player.ride && !player.y) player.vy = 9; }
+$('btnJump').addEventListener('pointerdown', (e) => { e.preventDefault(); jump(); });
+$('playMenu').onclick = (e) => { e.currentTarget.blur(); document.body.classList.toggle('menu-open'); };
+$('playPhone').onclick = (e) => { e.currentTarget.blur(); setPhone(!phoneOpen()); };
 function focus(x, y, z, zoom) {
   const d = v3.set(x, y, z).sub(controls.target);
   camera.position.add(d);
@@ -3831,10 +3915,16 @@ $('showUI').onclick = () => setPhoto(false);
 const SPEED_KEYS = { 1: 1, 2: 2, 3: 5 };
 addEventListener('keydown', (e) => {
   if (!started || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-  if (e.key === 'Escape') { setPlayer(false); setPhoto(false); setTool(null); select(null); return; }
+  if (e.key === 'Escape') {
+    if (phoneOpen()) return; // ditangani oleh HP
+    setPhoto(false); setTool(null); select(null);
+    if (player.on) document.body.classList.toggle('menu-open');
+    return;
+  }
   if (e.target.closest?.('input, select, textarea')) return; // sedang mengetik
   if (e.code === 'Space') {
     e.preventDefault();
+    if (player.on) { e.target.blur?.(); jump(); return; } // saat main: lompat
     if (e.target.closest?.('button')) e.target.blur(); // jangan ikut menekan tombol yang sedang fokus
     setSpeed(sim.speed ? 0 : resumeSpeed);
   } else if (SPEED_KEYS[e.key]) setSpeed(SPEED_KEYS[e.key]);
@@ -3859,7 +3949,7 @@ $('tabLog').onclick = () => toggleSheet('log');
 // ---------- layar awal ----------
 let started = false;
 function showStart() {
-  $('btnStart').textContent = saved ? 'Lanjutkan' : 'Mulai';
+  $('btnStart').textContent = 'Main';
   $('start').classList.remove('hidden');
   document.body.classList.add('intro');
   controls.enabled = false;
@@ -3891,8 +3981,10 @@ function start() {
   camera.zoom = 1;
   camera.updateProjectionMatrix();
   uiTimer = 0;
+  setPlayer(true);
 }
 $('btnStart').onclick = start;
+// begitu layar awal selesai, pemain langsung jadi karakter (tanpa lihat peta dulu)
 $('btnDecor').onclick = () => { setPlayer(false); setTool(tool ? null : 'tree'); };
 $('decorBar').onclick = (e) => {
   const b = e.target.closest('button');
@@ -3952,7 +4044,7 @@ const el = (tag, cls, text) => {
 };
 function renderBadge() {
   const total = Object.values(profile.unread).reduce((n, v) => n + v, 0);
-  $('phoneBadge').textContent = total || '';
+  $('phoneBadge').textContent = $('playBadge').textContent = total || '';
 }
 function addMessage(id, message) {
   const list = (profile.chats[id] ||= []);
@@ -4203,6 +4295,7 @@ function updateWorkBadges(dt) {
     el.style.transform = `translate(${Math.round(s.x)}px,${Math.round(s.y - 20)}px) translate(-50%,-100%)`;
   });
 }
+let meTag = null;
 const tags = people.map(() => newEl('tag')),bubbles = Array.from({ length: 6 }, () => newEl('bubble')), cashEls = Array.from({ length: 10 }, () => newEl('cash'));
 function put(el, s, text, dy = 0) {
   el.style.display = s && s.on ? '' : 'none';
@@ -4222,6 +4315,8 @@ function updateLabels(dt) {
     if (p.bubble) talkers.push({ s, text: p.bubble.text, rank: sel ? 2 : p.talking ? 1 : 0 });
   });
   updateWorkBadges(dt);
+  meTag ||= newEl('tag me');
+  put(meTag, player.on && project(player.x, (player.ride?.type === 'glider' ? player.alt + 3 : 3 + player.y), player.z), profile.name || 'Kamu');
   talkers.sort((a, b) => b.rank - a.rank);
   bubbles.forEach((el, i) => put(el, talkers[i]?.s, talkers[i]?.text, -18));
   for (let i = cash.length - 1; i >= 0; i--) if ((cash[i].t -= dt) <= 0) cash.splice(i, 1);
