@@ -11,3 +11,4 @@ PROMPT.md
 *.b64.txt
 
 .vercel
+pc/*.old

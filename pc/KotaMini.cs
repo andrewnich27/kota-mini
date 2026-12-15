@@ -15,12 +15,12 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Kota Mini")]
 [assembly: AssemblyProduct("Kota Mini")]
 [assembly: AssemblyDescription("Kota Mini - kota 3D hidup, main sendiri atau bareng teman")]
-[assembly: AssemblyVersion("0.3.0.0")]
-[assembly: AssemblyFileVersion("0.3.0.0")]
+[assembly: AssemblyVersion("0.4.0.0")]
+[assembly: AssemblyFileVersion("0.4.0.0")]
 
 static class Program
 {
-    public const string Versi = "0.3";
+    public const string Versi = "0.4";
     public const string Home = "https://kota-mini.vercel.app/main.html";
     public static readonly string Data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KotaMini");
 

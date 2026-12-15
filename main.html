@@ -2805,6 +2805,7 @@ function fleshOf(o, q, eyes = !q) {
 }
 const inkOn = () => settingInk > 0 && !lite;
 let settingInk = 1; // garis tepi: 0 mati, 1 tipis, 2 tebal (diatur di Setelan)
+const HEAD_K = 0.82;
 function makeCharacter({ color, sex, age, job, role, look, spec, lod, parent = scene }) {
   role ||= ROLE_OF[job];
   const o = spec || (look ? lookSpec(look) : npcSpec({ color, sex, age, role })), fem = o.sex === 'P', mine = !!look;
@@ -2818,6 +2819,7 @@ function makeCharacter({ color, sex, age, job, role, look, spec, lod, parent = s
   const skinned = (material) => { const m = new THREE.SkinnedMesh(geo, material); m.bind(skeleton, bind); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.85, 0), 1.5); m.raycast = () => {}; root.add(m); return m; };
   const skin = skinned(matToon), ink = skinned(matInk);
   ink.visible = false;
+  head.scale.setScalar(HEAD_K); // kepala sedikit lebih kecil, proporsi seperti lembar desain
   const faces = faceSet(fem, o.eye, o.eyeShape, css(shade(o.hair, 0.5)), mine), face = new THREE.Mesh(faceGeo, faces.happy);
   face.renderOrder = 1; face.raycast = () => {};
   head.add(face);
