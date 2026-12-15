@@ -501,6 +501,17 @@ class Bucket {
 /* ================= KOTA ================= */
 const ROADS_X = [-130, -46, 0, 46, 130], ROADS_Z = [-90, -28, 2, 32];
 const solid = new Bucket(), foliage = new Bucket(), flat = new Bucket(), windows = new Bucket(), lamps = new Bucket(), glows = new Bucket(), roofsB = new Bucket();
+// benda kecil yang menghalangi badan pemain (tiang, bangku, meja, pagar). Dibuat otomatis dari bentuk 3D-nya;
+// terpisah dari `obstacles` supaya kamera dan tata letak kota tidak ikut berubah
+const clutter = [];
+function addClutter(bucket, tag) {
+  for (const g of bucket.list) {
+    g.computeBoundingBox();
+    const { min, max } = g.boundingBox, w = max.x - min.x, d = max.z - min.z;
+    if (max.y < 0.5 || min.y > 1.5 || (w < 0.3 && d < 0.3 && max.y - min.y < 0.3)) continue; // lantai, atap, bunga kecil
+    clutter.push({ x0: min.x, x1: max.x, z0: min.z, z1: max.z, tag });
+  }
+}
 
 // ---------- alas diorama ----------
 const BASE = { x0: -170, x1: 170, z0: -120, z1: 48 }; // area kota (trotoar, pohon, jalan kaki)
@@ -559,6 +570,7 @@ for (const { x, z } of [{ x: 0, z: 2 }, { x: 0, z: 32 }, { x: -46, z: 2 }, { x: 
       .add('ball', 0.5, 0.5, 0.5, 0xffffff, x + ox, 4.7 - i * 0.6, z + oz + 0.34);
   }
 }
+addClutter(poleB);
 poleB.build();
 const BULB_COLORS = [0xff3b30, 0xffcc00, 0x34e05a];
 const bulbMats = {};
@@ -1159,6 +1171,7 @@ const TEX = {
     scene.add(mesh);
   }
 }
+addClutter(solid);
 solid.build(); foliage.build(matLeaf); flat.build(matVC, false, true); windows.build(matWindow, false, false); lamps.build(matLamp, false, false);
 const glowMesh = glows.build(matGlow, false, false);
 const matRoof = matVC.clone(); // bisa tembus pandang saat kamera masuk rumah
@@ -1239,6 +1252,8 @@ function buildMall() {
     b.add('ball', 1, 0.8, 0.8, 0x7fb77e, p.x + x, 0.95, p.z + 4.6);
   }
   sign('HAPPY TOWN MALL', p.x, top + 1.3, z0 + 1.45, 13, '#cf6381', mallGroup);
+  for (let i = clutter.length - 1; i >= 0; i--) if (clutter[i].tag === 'mall') clutter.splice(i, 1);
+  addClutter(b, 'mall');
   b.build(matVC, true, true, mallGroup);
   w.build(matWindow, false, false, mallGroup);
   scene.add(mallGroup);
@@ -1604,7 +1619,7 @@ const vehicles = [];
 function blocked(v) {
   if (player.on && !(player.ride?.type === 'glider' && player.alt > 3)) { // kendaraan berhenti kalau pemain ada tepat di depannya
     const dx = player.x - v.x, dz = player.z - v.z, f = dx * v.hx + dz * v.hz;
-    if (f > 0 && f < 3.4 && Math.abs(dx * v.hz - dz * v.hx) < 1.2) return true;
+    if (f > 0 && f < (v.type === 'bus' || v.type === 'truck' ? 5 : 3.4) && Math.abs(dx * v.hz - dz * v.hx) < 1.3) return true;
   }
   return vehicles.some((o) => {
     if (o === v || !o.driving || o.hx * v.hx + o.hz * v.hz < 0.9) return false;
@@ -2456,6 +2471,11 @@ const houseAt = (x, z) => decor.findIndex((o) => o.type === 'house' && Math.abs(
 function syncHouseBlocks() {
   for (let i = obstacles.length - 1; i >= 0; i--) if (obstacles[i].built) obstacles.splice(i, 1);
   for (const o of decor) if (o.type === 'house') obstacles.push({ x0: o.x - 3.1, x1: o.x + 3.1, z0: o.z - 2.9, z1: o.z + 2.4, h: 5, built: true });
+  for (let i = clutter.length - 1; i >= 0; i--) if (clutter[i].tag === 'decor') clutter.splice(i, 1);
+  for (const o of decor) {
+    const [w, d] = { tree: [0.2, 0.2], lamp: [0.25, 0.25], bench: [1.1, 0.4] }[o.type] || [];
+    if (w) clutter.push({ x0: o.x - w, x1: o.x + w, z0: o.z - d, z1: o.z + d, tag: 'decor' });
+  }
 }
 function useTool(x, z) {
   const c = cellOf(x, z);
@@ -3834,6 +3854,54 @@ const solidAt = (x, z, r = 0.4, minH = 0) => !onLand(x, z)
 const SWIM_Y = -1.1;
 const inSea = (x, z) => z > 56.9 && z < 110 && x > BASE.x0 + 2 && x < BASE.x1 - 2 && !(Math.abs(x - 41) < 1.7 && z < 65.2);
 const blockedAt = (x, z, r, minH) => !inSea(x, z) && solidAt(x, z, r, minH); // untuk pemain jalan kaki & kamera
+// ---------- badan padat: kendaraan, orang, perabot ----------
+// semua fungsi "dalam" mengembalikan seberapa jauh titik masuk ke benda (> 0 = menembus)
+const BODY = { mobil: [0.88, 1.6], motor: [0.35, 0.95], bus: [1.15, 3.25], truck: [1.12, 2.95], glider: [0.8, 1.3] }; // setengah lebar, setengah panjang
+const inBox = (o, x, z, pad) => Math.min(x - o.x0, o.x1 - x, z - o.z0, o.z1 - z) + pad;
+function inVehicle(v, x, z, pad) {
+  const [hw, hl] = BODY[v.type] || BODY.mobil, dx = x - v.x, dz = z - v.z;
+  return Math.min(hw - Math.abs(dx * v.hz - dz * v.hx), hl - Math.abs(dx * v.hx + dz * v.hz)) + pad;
+}
+const inPerson = (o, x, z) => 0.62 - Math.hypot(o.x - x, o.z - z);
+const FOOT = 0.34; // jari-jari badan pemain
+function* solidVehicles() {
+  for (const v of vehicles) if (!v.hidden && v !== player.ride) yield v;
+  if (player.ride !== myGlider) yield myGlider;
+  for (const p of net.peers.values()) if (p.ride && p.cur.y < 2) yield { type: p.ride === 'ev' ? 'mobil' : p.ride, x: p.cur.x, z: p.cur.z, hx: Math.sin(p.cur.a), hz: Math.cos(p.cur.a) };
+}
+function* solidPeople() {
+  for (const p of people) if (p.y < 1 && p.mesh.root.visible) yield p;
+  for (const p of visitors) if (p.active && p.y < 1 && p.mesh.root.visible) yield p;
+  for (const p of net.peers.values()) if (!p.ride && p.target && Math.abs(p.cur.y) < 1) yield p.cur;
+}
+// boleh pindah dari (x0, z0) ke (x, z)? Yang terlanjur di dalam benda selalu boleh menjauh, jadi tidak bisa terjebak
+const passes = (depth, x0, z0, x, z) => { const n = depth(x, z); return n <= 0 || n <= depth(x0, z0); };
+function canWalk(x0, z0, x, z) {
+  if (player.swim) return true;
+  for (const o of clutter) if (!passes((a, b) => inBox(o, a, b, FOOT), x0, z0, x, z)) return false;
+  for (const v of solidVehicles()) if (!passes((a, b) => inVehicle(v, a, b, FOOT), x0, z0, x, z)) return false;
+  for (const p of solidPeople()) if (!passes((a, b) => inPerson(p, a, b), x0, z0, x, z)) return false;
+  return true;
+}
+const standFree = (x, z) => !solidAt(x, z) && !clutter.some((o) => inBox(o, x, z, FOOT) > 0)
+  && ![...solidVehicles()].some((v) => inVehicle(v, x, z, FOOT) > 0);
+// kendaraan yang melaju ke arah pemain mendorongnya ke sisi terdekat
+function pushOut(dt) {
+  for (const v of solidVehicles()) {
+    const n = inVehicle(v, player.x, player.z, FOOT);
+    if (n <= 0) continue;
+    const [hw, hl] = BODY[v.type] || BODY.mobil, dx = player.x - v.x, dz = player.z - v.z;
+    const side = dx * v.hz - dz * v.hx, front = dx * v.hx + dz * v.hz, step = Math.min(n, 9 * dt);
+    const acrossFirst = hw - Math.abs(side) < hl - Math.abs(front);
+    for (const across of [acrossFirst, !acrossFirst]) {
+      const s = ((across ? side : front) < 0 ? -1 : 1) * step;
+      const x = player.x + (across ? v.hz : v.hx) * s, z = player.z + (across ? -v.hx : v.hz) * s;
+      if (blockedAt(x, z) || clutter.some((o) => !passes((a, b) => inBox(o, a, b, FOOT), player.x, player.z, x, z))) continue;
+      player.x = x; player.z = z;
+      break;
+    }
+  }
+}
 const camGoal = new THREE.Vector3();
 const TALL = ['mall', 'office']; // ada lantai atas, kamera harus tetap di bawahnya
 const insideOf = (x, z) => Object.keys(PLACES).find((id) => {
@@ -3873,9 +3941,9 @@ function makeGlider(color, glow) {
   scene.add(g);
   return g;
 }
-const rides = [['mobil', 0xe0524f, 25], ['motor', 0x3d7ff0, 11], ['mobil', 0xf5f8ff, 33, true]].map(([type, color, x, ev]) => {
+const rides = [['mobil', 0xe0524f, 22.5], ['motor', 0x3d7ff0, 11], ['mobil', 0xf5f8ff, 33, true]].map(([type, color, x, ev]) => {
   const v = makeVehicle(type, color, null, false, ev);
-  Object.assign(v, { x, z: -2.7, hx: 1, hz: 0, playerOwned: true });
+  Object.assign(v, { x, z: x === 22.5 ? -2.05 : -2.7, hx: 1, hz: 0, playerOwned: true }); // mobil merah agak ke jalan supaya tidak menabrak bangku
   return v;
 });
 const myGlider = { type: 'glider', x: 6.5, y: 0.7, z: -2.7, hx: 0, hz: -1, mesh: makeGlider(0xf2f6ff, 0x39e6ff) };
@@ -3891,7 +3959,7 @@ function toggleRide() {
       if (solidAt(player.x, player.z, 0.5)) { toast('🛸 Belum bisa mendarat', 'Cari tempat kosong dulu'); return; }
       player.ride = null;
       player.alt = 0;
-      Object.assign(v, { x: player.x + v.hz * 1.2, y: 0.7, z: player.z - v.hx * 1.2 });
+      Object.assign(v, { x: player.x + v.hz * 1.3, y: 0.7, z: player.z - v.hx * 1.3 });
       v.mesh.position.set(v.x, v.y, v.z);
       v.mesh.rotation.z = 0;
       sfx('door');
@@ -3899,9 +3967,9 @@ function toggleRide() {
     }
     v.driving = false;
     player.ride = null;
-    for (const s of [1, -1]) {
-      const x = v.x + v.hz * 1.8 * s, z = v.z - v.hx * 1.8 * s;
-      if (!solidAt(x, z)) { player.x = x; player.z = z; break; }
+    for (const [side, front] of [[1.6, 0], [-1.6, 0], [1.6, -1.2], [-1.6, -1.2], [0, -2.3], [0, 2.3]]) { // samping dulu, lalu belakang & depan
+      const x = v.x + v.hz * side + v.hx * front, z = v.z - v.hx * side + v.hz * front;
+      if (standFree(x, z)) { player.x = x; player.z = z; break; }
     }
     sfx('door');
   } else {
@@ -3918,7 +3986,7 @@ function toggleRide() {
 function playerCrash(v, move) { // tabrakan saat pemain menyetir
   const fx = v.x + v.hx * 1.9 * move, fz = v.z + v.hz * 1.9 * move;
   const near = (o, r) => Math.hypot(o.x - fx, o.z - fz) < r;
-  const other = vehicles.find((o) => o !== v && !o.hidden && near(o, 1.6));
+  const other = vehicles.find((o) => o !== v && !o.hidden && !passes((a, b) => inVehicle(o, a, b, 0.75), v.x, v.z, fx, fz));
   const resident = people.find((p) => !p.vacant && !p.care && p.y < 1 && (!p.car?.driving) && near(p, 1.1));
   const guest = !resident && visitors.find((o) => o.active && o.mesh.root.visible && o.y < 1 && near(o, 1.1));
   if (!other && !resident && !guest) return false;
@@ -3987,8 +4055,9 @@ function updatePlayer(dt, real) {
     if (move && !playerCrash(v, Math.sign(move))) {
       const step = move * (v.type === 'mobil' ? 15 : 13) * dt;
       const nx = player.x + Math.sin(player.yaw) * step, nz = player.z + Math.cos(player.yaw) * step;
-      if (!solidAt(nx, player.z, 0.95)) player.x = nx; // sumbu terpisah supaya bisa menggeser di tembok
-      if (!solidAt(player.x, nz, 0.95)) player.z = nz;
+      const free = (x, z) => !solidAt(x, z, 0.95) && clutter.every((o) => passes((a, b) => inBox(o, a, b, 0.8), player.x, player.z, x, z));
+      if (free(nx, player.z)) player.x = nx; // sumbu terpisah supaya bisa menggeser di tembok
+      if (free(player.x, nz)) player.z = nz;
     }
   } else { // jalan kaki: arah mengikuti kamera, badan menghadap arah jalan
     const fx = Math.sin(player.camYaw), fz = Math.cos(player.camYaw);
@@ -4002,8 +4071,9 @@ function updatePlayer(dt, real) {
       player.yaw += angleGap(Math.atan2(dx, dz), player.yaw) * Math.min(1, dt * 14);
       const step = (player.swim ? 4.2 : 7.5) * strength * dt * (profile.energy < 20 ? 0.6 : 1); // capek = pelan, berenang lebih pelan
       const stuck = blockedAt(player.x, player.z); // kalau sudah terjepit, biarkan keluar ke arah mana pun
-      if (stuck || !blockedAt(player.x + dx * step, player.z)) player.x += dx * step;
-      if (stuck || !blockedAt(player.x, player.z + dz * step)) player.z += dz * step;
+      const nx = player.x + dx * step, nz = player.z + dz * step;
+      if ((stuck || !blockedAt(nx, player.z)) && canWalk(player.x, player.z, nx, player.z)) player.x = nx;
+      if ((stuck || !blockedAt(player.x, nz)) && canWalk(player.x, player.z, player.x, nz)) player.z = nz;
       player.emote = null; // jalan membatalkan emot
     }
     const swim = inSea(player.x, player.z);
@@ -4024,10 +4094,11 @@ function updatePlayer(dt, real) {
       // keserempet kendaraan, atau terpeleset di jalan licin saat hujan
       player.hitCool = Math.max(0, (player.hitCool || 0) - dt);
       if (!fallen && !player.y && !player.hitCool) {
-        const car = vehicles.find((c) => c.driving && !c.waiting && !c.hidden && Math.hypot(c.x - player.x, c.z - player.z) < (c.type === 'mobil' ? 1.5 : 1.05));
+        const car = vehicles.find((c) => c.driving && !c.waiting && !c.hidden && inVehicle(c, player.x, player.z, FOOT + 0.12) > 0);
         if (car) { player.hitCool = 5; fallDown('Keserempet kendaraan!'); }
         else if (player.moving && raining() && !player.inside && Math.random() < dt / 150) { player.hitCool = 5; fallDown('Terpeleset jalan licin!'); }
       }
+      pushOut(dt);
     }
   }
   $('oxyBar').classList.toggle('hidden', !player.swim);
