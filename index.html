@@ -254,7 +254,7 @@ body.pov.touch #vehicleSheet { top: var(--hud, 62px); bottom: auto; right: 8px; 
 .item div { flex: 1; min-width: 0; }
 .item small { display: block; color: #c4d6f2; }
 .item button { min-height: 36px; padding: 4px 9px; }
-#emoteSheet { right: 10px; bottom: 140px; z-index: 10; display: grid; grid-template-columns: repeat(3, 64px); gap: 6px; padding: 10px; }
+#emoteSheet { right: 10px; bottom: 140px; z-index: 10; display: grid; grid-template-columns: repeat(5, 60px); gap: 6px; padding: 10px; overflow: auto; max-height: calc(100vh - var(--hud, 62px) - 150px); }
 #emoteSheet button { min-height: 56px; font-size: 24px; padding: 2px; line-height: 1.1; }
 #emoteSheet small { display: block; font-size: 10px; }
 #askBox { position: fixed; inset: 0; z-index: 17; display: grid; place-content: center; background: rgba(5,10,20,.55); }
@@ -264,7 +264,43 @@ body.pov.touch #vehicleSheet { top: var(--hud, 62px); bottom: auto; right: 8px; 
 :is(#shopPanel, #emoteSheet, #askBox).hidden { display: none; }
 body.intro :is(#shopPanel, #emoteSheet), body.photo :is(#shopPanel, #emoteSheet) { display: none !important; }
 .cash.emo { font-size: 30px; text-shadow: 0 2px 6px rgba(0,0,0,.5); }
-body.pov.touch #emoteSheet { top: var(--hud, 62px); bottom: auto; }
+body.pov.touch #emoteSheet { top: var(--hud, 62px); bottom: auto; max-height: calc(100vh - var(--hud, 62px) - 12px); }
+/* kartu pemain & hotbar 1-5 */
+#playerCard, #hotbar { display: none; }
+body.pov #playerCard { display: flex; left: 10px; bottom: 10px; gap: 10px; align-items: center; padding: 8px 12px 8px 8px; pointer-events: none; }
+#avatar { width: 62px; height: 62px; border-radius: 12px; background: linear-gradient(#9fd6ff, #dff3ff); }
+#playerCard .who { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+#playerCard .who b { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cardLv { color: #ffd23f; font-weight: 700; }
+#playerCard .meter { display: flex; align-items: center; gap: 6px; font-size: 11px; line-height: 1.35; }
+#playerCard .meter i { flex: 1; min-width: 96px; height: 8px; border-radius: 5px; background: rgba(255,255,255,.2); overflow: hidden; }
+#playerCard .meter em { display: block; height: 100%; border-radius: 5px; transition: width .2s; }
+#cardMoney { color: #7dffb0; font-weight: 700; font-size: 13px; }
+body.pov:not(.menu-open) :is(#money, #energy) { display: none; }
+body.pov #hotbar { display: flex; left: 50%; bottom: 10px; transform: translateX(-50%); gap: 5px; padding: 6px; }
+#hotbar button { position: relative; width: 48px; height: 48px; padding: 0; font-size: 23px; border-radius: 10px; touch-action: none; }
+#hotbar small { position: absolute; left: 5px; top: 1px; font-size: 10px; opacity: .75; }
+#hotbar u { position: absolute; right: 4px; bottom: 1px; font: 700 11px system-ui, sans-serif; text-decoration: none; }
+#hotbar button.empty { opacity: .5; }
+#oxyBar { bottom: 84px; }
+#btnRun { display: none; position: fixed; z-index: 7; width: 58px; height: 58px; border-radius: 50%; font-size: 24px; padding: 0; background: rgba(20,28,52,.6); touch-action: none; right: 216px; bottom: 20px; }
+#btnRun.on { background: #4b7bec; }
+body.pov.touch #btnRun { display: block; }
+body.pov.has-ride #btnRun, body:is(.photo, .intro) :is(#playerCard, #hotbar, #btnRun), #decorBar:not(.hidden) ~ #hotbar { display: none !important; }
+body.pov.touch #playerCard { bottom: auto; top: var(--hud, 62px); left: 8px; padding: 4px 8px 4px 4px; gap: 7px; }
+body.pov.touch #avatar { width: 42px; height: 42px; }
+body.pov.touch #playerCard .meter i { min-width: 70px; height: 6px; }
+body.pov.touch #playerCard .meter { font-size: 9px; }
+body.pov.touch #hotbar button { width: 40px; height: 42px; font-size: 20px; }
+body.pov.touch #hotbar { gap: 3px; padding: 4px; }
+body.pov.touch #hotbar small { display: none; }
+body.pov.touch #btnPunch { display: none; } /* sudah ada di hotbar */
+@media (max-width: 700px) {
+  body.pov.touch #hotbar { left: 8px; transform: none; bottom: 154px; }
+  body.pov.touch #btnRun { right: 90px; bottom: 103px; }
+  body.pov:not(.menu-open) #top { top: 52px; }
+  body.pov.touch:not(.menu-open) #playerCard { top: 94px; }
+}
 </style>
 <script type="importmap">
 { "imports": {
@@ -304,20 +340,23 @@ body.pov.touch #emoteSheet { top: var(--hud, 62px); bottom: auto; }
 <div id="log" class="glass"></div>
 <div id="hint">Geser: putar · Klik kanan: pindah · Scroll: zoom · Klik warga, kendaraan, atau toko</div>
 <div id="decorBar" class="glass hidden">
-  <button data-tool="tree">🌳 Pohon</button><button data-tool="lamp">💡 Lampu</button><button data-tool="bench">🪑 Bangku</button><button data-tool="house">🏠 Rumah ($400)</button><button data-tool="erase">🗑 Hapus</button><button>✓ Selesai</button>
+  <button data-tool="tree">🌳 Pohon</button><button data-tool="lamp">💡 Lampu</button><button data-tool="bench">🪑 Bangku</button><button data-tool="flower">🌷 Bunga</button><button data-tool="fountain">⛲ Air Mancur</button><button data-tool="tent">⛺ Tenda</button><button data-tool="bin">🗑️ Tong</button><button data-tool="cone">🚧 Kerucut</button><button data-tool="house">🏠 Rumah ($400)</button><button data-tool="erase">❌ Hapus</button><button>✓ Selesai</button>
   <span id="decorInfo"></span>
 </div>
+<div id="hotbar" class="glass"></div>
 <div id="mission" class="glass"></div>
 <div id="toast" class="glass hidden"></div>
 <div id="mobileBar"><button id="tabPeople">👥 Warga</button><button id="tabLog">📝 Log</button></div>
 <button id="showUI" title="Tampilkan UI (H)">👁 UI</button>
 <button id="exitPlayer" class="hidden">🗺 Lihat Kota</button>
 <button id="btnJump" aria-label="Lompat">⤒</button>
+<button id="btnRun" aria-label="Lari">🏃</button>
 <div id="oxyBar" class="hidden"><span>🫧 Oksigen</span><i><b id="oxyFill"></b></i></div>
+<div id="playerCard" class="glass"><canvas id="avatar" width="124" height="124"></canvas><div><div class="who"><b id="cardName"></b><span id="cardLv"></span></div><div class="meter" title="Pengalaman">⭐<i><em id="barXp" style="background:#ffd23f"></em></i></div><div class="meter" title="Energi">⚡<i><em id="barEn" style="background:#3ee08f"></em></i></div><div class="meter" title="Stamina lari">🏃<i><em id="barSt" style="background:#4cb8ff"></em></i></div><div id="cardMoney"></div></div></div>
 <canvas id="minimap" class="glass hidden" width="190" height="124"></canvas>
 <div id="playBar" class="glass"><button id="btnShop" title="Toko & Tas (B)">🛒</button><button id="btnEmote" class="povOnly" title="Emot (G)">😀</button><button id="btnNotif" title="Notifikasi">🔔 <span id="notifBadge" class="badge"></span></button><button id="playPhone" class="povOnly" title="Buka HP (M)">📱 <span id="playBadge" class="badge"></span></button><button id="playMenu" class="povOnly" title="Menu (Esc)">☰</button><button id="btnLogout" title="Keluar ke layar awal">⏻<span class="lbl"> Logout</span></button></div>
 <div id="notifPanel" class="glass hidden"></div>
-<div id="vehicleSheet" class="glass hidden"><button data-call="0">🚗 Mobil</button><button data-call="1">🛵 Motor</button><button data-call="2">⚡ Mobil Listrik</button><button data-call="3">🛸 Hover-Glider</button><button data-call="home">🏠 Ke kamar kontrakan</button></div>
+<div id="vehicleSheet" class="glass hidden"><button data-call="0">🚗 Mobil</button><button data-call="1">🛵 Motor</button><button data-call="2">⚡ Mobil Listrik</button><button data-call="3">🛸 Hover-Glider</button><button data-call="4">🚲 Sepeda</button><button data-call="home">🏠 Ke kamar kontrakan</button></div>
 <div id="confirmBox" class="hidden"><div class="glass"><p><b>Keluar ke layar awal?</b><br><small>Progres kota tetap tersimpan.</small></p><button id="confirmNo">Batal</button> <button id="confirmYes">⏻ Keluar</button></div></div>
 <div id="shopPanel" class="glass hidden">
   <div class="tabs"><button data-tab="buy" class="on">🛒 Beli</button><button data-tab="bag">🎒 Tas</button><span id="shopMoney"></span><button id="shopClose" title="Tutup">✕</button></div>
@@ -1052,6 +1091,26 @@ function diner(x, z) {
   acUnit(x + 3, 4.6, z - 2);
 }
 
+function masjid(x, z) {
+  solid.box(12, 0.4, 9, 0xd9dde3, x, 0.2, z).box(9, 4, 7, 0xf7f9f6, x, 2.2, z - 0.6).box(9.4, 0.35, 7.4, 0x2f9e6e, x, 4.35, z - 0.6);
+  solid.put(new THREE.SphereGeometry(2.5, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.1, 1).translate(x, 4.5, z - 0.6), 0x2fae7a).add('cyl', 0.1, 1.1, 0.1, 0xf2c14e, x, 7.7, z - 0.6).add('ball', 0.4, 0.4, 0.4, 0xf2c14e, x, 8.3, z - 0.6);
+  for (const s of [-1, 1]) {
+    solid.add('cyl', 1.1, 7.6, 1.1, 0xf7f9f6, x + s * 5.2, 3.9, z + 2.6).add('cyl', 1.5, 0.25, 1.5, 0x2f9e6e, x + s * 5.2, 6.4, z + 2.6);
+    solid.put(new THREE.ConeGeometry(0.75, 1.5, 12).translate(x + s * 5.2, 8.4, z + 2.6), 0x2fae7a);
+    win(1.1, 1.9, x + s * 3, 2.3, z + 2.95);
+  }
+  solid.box(2.2, 3, 0.2, 0x2f9e6e, x, 1.8, z + 2.95).box(1.7, 2.6, 0.22, 0x7a4b2a, x, 1.6, z + 3).box(3.4, 0.14, 1.4, 0xb9d8c6, x, 0.46, z + 3.7);
+  sign('MASJID AL-IKHLAS', x, 3.85, z + 3.05, 5.4, '#1f7a52');
+}
+function pemadam(x, z) {
+  solid.box(12, 4.4, 8, 0xc8372f, x, 2.2, z).box(12.4, 0.5, 8.4, 0xf4f1ea, x, 4.6, z).box(2.6, 8, 2.6, 0xc8372f, x + 4.4, 4, z - 2).box(3, 0.4, 3, 0xf4f1ea, x + 4.4, 8.1, z - 2);
+  for (const o of [-3.6, 0]) { solid.box(3, 3, 0.16, 0xdfe4ec, x + o, 1.6, z + 4.02); for (let y = 0.6; y < 3; y += 0.5) solid.box(2.9, 0.05, 0.04, 0xaab2c0, x + o, y, z + 4.11); }
+  win(1.6, 1.6, x + 3.9, 2, z + 4.05);
+  solid.add('cyl', 0.36, 0.8, 0.36, 0xe5322d, x + 5.7, 0.4, z + 4.6).add('ball', 0.4, 0.3, 0.4, 0xe5322d, x + 5.7, 0.84, z + 4.6); // hidran
+  for (const a of [-6.4, 6.4]) bush(x + a, z - 3, 0.9);
+  sign('PEMADAM KEBAKARAN', x - 1.8, 3.8, z + 4.3, 6.6, '#8f1f1a');
+}
+
 // ---------- kawasan perluasan: rumah dan gedung ----------
 {
   const busy = (x, z, w, d) => ROADS_X.some((r) => Math.abs(x - r) < w / 2 + 6) || ROADS_Z.some((r) => Math.abs(z - r) < d / 2 + 6)
@@ -1063,9 +1122,9 @@ function diner(x, z) {
     if (rnd() < 0.55) starterHouse(solid, x, z - 0.6, wall, roof); else familyHome(solid, x, z - 0.6, wall, roof);
     block(x, z - 0.6, 7, 6, 6);
   };
-  for (const [kind, x, z] of [['makan', -112, -14], ['diner', 112, -14], ['makan', -76, -65], ['diner', 76, -65]]) {
+  for (const [kind, x, z] of [['makan', -112, -14], ['diner', 112, -14], ['pemadam', -76, -65], ['masjid', 76, -65]]) {
     if (busy(x, z, 13, 11)) continue;
-    if (kind === 'makan') rumahMakan(x, z); else diner(x, z);
+    ({ makan: rumahMakan, diner, pemadam, masjid })[kind](x, z);
     block(x, z, 13, 10, 5);
   }
   for (const z of [-112, -101, -78, -65, -53, -40, -18, -9, 13, 21, 43]) for (let x = -162; x <= 162; x += 11.5) {
@@ -1286,44 +1345,61 @@ function log(t) { logs.unshift(`[${clock()}] ${t}`); logs.length = Math.min(logs
 function faceTexture(kind) {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
-  const g = c.getContext('2d'), L = 34, R = 94, INK = '#33211c';
+  const g = c.getContext('2d'), L = 33, R = 95, INK = '#17131a', both = [[L, 1], [R, -1]];
   g.scale(2, 2);
-  g.fillStyle = g.strokeStyle = INK; g.lineCap = g.lineJoin = 'round';
-  const brows = (tilt = 0) => { g.lineWidth = 5; g.strokeStyle = '#5a3524'; for (const [x, s] of [[L, 1], [R, -1]]) { g.beginPath(); g.moveTo(x - 10, 30 - tilt * s); g.quadraticCurveTo(x, 25, x + 10, 30 + tilt * s); g.stroke(); } g.strokeStyle = INK; };
-  const blush = () => { g.fillStyle = 'rgba(255,120,96,.38)'; for (const x of [17, 111]) { g.beginPath(); g.ellipse(x, 76, 12, 8, 0, 0, 7); g.fill(); } g.fillStyle = INK; };
-  const eyes = () => {
-    for (const x of [L, R]) { g.fillStyle = INK; g.beginPath(); g.ellipse(x, 54, 8.5, 13, 0, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + 3, 48, 3.4, 0, 7); g.fill(); }
-    g.fillStyle = INK;
+  g.lineCap = g.lineJoin = 'round';
+  const line = (w, color, draw) => { g.lineWidth = w; g.strokeStyle = color; g.beginPath(); draw(); g.stroke(); };
+  const oval = (x, y, rx, ry, color) => { g.fillStyle = color; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+  const brows = (tilt = 0, y = 27) => both.forEach(([x, s]) => line(5, '#231b22', () => { g.moveTo(x - 13, y - tilt * s); g.lineTo(x + 13, y + tilt * s); }));
+  const blush = (a = 0.28) => { for (const x of [17, 111]) oval(x, 78, 13, 8, `rgba(255,96,96,${a})`); };
+  // mata besar: garis bulu mata tebal, iris gelap, dua kilau
+  const eyes = (open = 1, iris = 1) => both.forEach(([x, s]) => {
+    oval(x, 56, 15, 17 * open, '#ffffff');
+    oval(x + s, 57, 11 * iris, 15 * open * iris, INK);
+    oval(x + s, 62, 7 * iris, 7 * open * iris, '#5b4038');
+    oval(x + 4, 50, 3.8, 4.6 * open, '#ffffff'); oval(x - 4, 63, 2, 2, 'rgba(255,255,255,.8)');
+    line(6, INK, () => { g.moveTo(x - 17, 46 + (1 - open) * 10); g.quadraticCurveTo(x, 34 + (1 - open) * 16, x + 17, 46 + (1 - open) * 10); });
+  });
+  const closedEyes = (up = true) => both.forEach(([x]) => line(6, INK, () => { if (up) g.arc(x, 64, 14, 1.15 * Math.PI, 1.85 * Math.PI); else g.arc(x, 50, 14, 0.15 * Math.PI, 0.85 * Math.PI); }));
+  const curve = (w, dy, y = 92) => line(4.5, INK, () => { g.moveTo(64 - w, y); g.quadraticCurveTo(64, y + dy, 64 + w, y); });
+  const bigMouth = (w = 21, d = 27) => {
+    g.fillStyle = '#5d1a1f'; g.beginPath(); g.moveTo(64 - w, 85); g.quadraticCurveTo(64, 89, 64 + w, 85); g.quadraticCurveTo(64 + w - 3, 85 + d, 64, 85 + d); g.quadraticCurveTo(67 - w, 85 + d, 64 - w, 85); g.fill();
+    g.save(); g.clip(); g.fillStyle = '#ffffff'; g.fillRect(64 - w, 84, w * 2, 8); oval(64, 85 + d, w * 0.6, 9, '#f0757c'); g.restore();
   };
-  const closedEyes = () => { g.lineWidth = 5.5; for (const x of [L, R]) { g.beginPath(); g.arc(x, 60, 11, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke(); } };
-  const smile = (w = 15, y = 80) => { g.lineWidth = 4.5; g.beginPath(); g.arc(64, y, w, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); };
-  const bigMouth = () => { g.fillStyle = '#7c2a25'; g.beginPath(); g.moveTo(44, 82); g.quadraticCurveTo(64, 88, 84, 82); g.quadraticCurveTo(80, 112, 64, 112); g.quadraticCurveTo(48, 112, 44, 82); g.fill(); g.fillStyle = '#ffffff'; g.fillRect(52, 85, 24, 5); g.fillStyle = '#ee7b78'; g.beginPath(); g.ellipse(64, 106, 10, 5, 0, 0, 7); g.fill(); };
-  if (kind !== 'hurt' && kind !== 'angry') { blush(); brows(); }
-  if (kind === 'happy') { eyes(); smile(); }
-  if (kind === 'open') { eyes(); bigMouth(); }
-  if (kind === 'joy') { closedEyes(); bigMouth(); }
-  if (kind === 'chew') { closedEyes(); g.lineWidth = 4.5; g.beginPath(); g.moveTo(50, 90); g.quadraticCurveTo(57, 97, 64, 91); g.quadraticCurveTo(71, 97, 78, 90); g.stroke(); }
-  if (kind === 'hurt') { // mata silang, mulut mengaduh
-    g.lineWidth = 6;
-    for (const x of [L, R]) { g.beginPath(); g.moveTo(x - 9, 45); g.lineTo(x + 9, 63); g.moveTo(x + 9, 45); g.lineTo(x - 9, 63); g.stroke(); }
-    g.beginPath(); g.ellipse(64, 94, 11, 9, 0, 0, 7); g.fill();
-  }
-  if (kind === 'angry') { // alis turun, gigi rapat
-    eyes(); brows(-7);
-    g.fillStyle = '#ffffff'; g.fillRect(48, 86, 32, 11); g.lineWidth = 4; g.strokeRect(48, 86, 32, 11);
-  }
-  if (kind === 'satisfied') { closedEyes(); smile(14, 82); }
+  const tears = () => { for (const x of [L - 8, R + 8]) { g.fillStyle = 'rgba(92,178,255,.85)'; g.fillRect(x - 4, 68, 8, 34); oval(x, 102, 6, 7, 'rgba(92,178,255,.9)'); } };
+  ({
+    happy() { blush(); brows(); eyes(); curve(11, 9); },
+    open() { blush(); brows(-1); eyes(); bigMouth(); },
+    joy() { blush(0.4); brows(-2, 30); closedEyes(); bigMouth(24, 30); },
+    chew() { blush(); brows(0, 30); closedEyes(); line(4.5, INK, () => { g.moveTo(50, 92); g.quadraticCurveTo(57, 99, 64, 93); g.quadraticCurveTo(71, 99, 78, 92); }); },
+    satisfied() { blush(); brows(0, 30); closedEyes(); curve(13, 12); },
+    flat() { brows(0, 32); eyes(0.7); curve(10, 0); },
+    sad() { brows(-6, 28); eyes(0.85); curve(10, -9, 98); },
+    cry() { blush(0.35); brows(-7, 30); closedEyes(false); tears(); bigMouth(15, 20); },
+    shock() { brows(-3, 18); eyes(1.1, 0.55); oval(64, 100, 10, 14, '#5d1a1f'); oval(64, 108, 6, 5, '#f0757c'); },
+    shy() { blush(0.75); brows(-4); eyes(0.8); line(4.5, INK, () => { g.moveTo(54, 94); g.quadraticCurveTo(59, 89, 64, 94); g.quadraticCurveTo(69, 99, 74, 94); }); },
+    cool() { g.fillStyle = '#0e1016'; for (const x of [L, R]) { g.beginPath(); g.roundRect(x - 25, 42, 50, 30, 8); g.fill(); } g.fillRect(52, 46, 24, 6); line(4, 'rgba(255,255,255,.5)', () => { g.moveTo(20, 64); g.lineTo(33, 48); g.moveTo(82, 64); g.lineTo(95, 48); }); line(4.5, INK, () => { g.moveTo(54, 93); g.quadraticCurveTo(66, 100, 77, 89); }); },
+    hurt() { for (const [x, s] of both) line(6, INK, () => { g.moveTo(x - 10 * s, 45); g.lineTo(x + 9 * s, 55); g.lineTo(x - 10 * s, 65); }); oval(64, 97, 12, 10, '#5d1a1f'); },
+    angry() {
+      blush(0.4); eyes(0.8); brows(8, 35);
+      g.fillStyle = '#ffffff'; g.fillRect(47, 88, 34, 12); line(4, INK, () => { g.rect(47, 88, 34, 12); g.moveTo(58, 88); g.lineTo(58, 100); g.moveTo(70, 88); g.lineTo(70, 100); });
+      line(4, '#e0302f', () => { g.moveTo(108, 8); g.lineTo(108, 18); g.lineTo(98, 18); g.moveTo(114, 8); g.lineTo(114, 18); g.lineTo(124, 18); });
+    },
+  })[kind]();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.2 });
 }
-const FACE_MAT = Object.fromEntries(['happy', 'open', 'chew', 'satisfied', 'hurt', 'angry', 'joy'].map((k) => [k, faceTexture(k)]));
+const FACE_MAT = Object.fromEntries(['happy', 'open', 'chew', 'satisfied', 'hurt', 'angry', 'joy', 'flat', 'sad', 'cry', 'shock', 'shy', 'cool'].map((k) => [k, faceTexture(k)]));
 // HP di tangan kanan untuk animasi telpon & chat
 const phoneGeo = mergeGeometries(new Bucket().add('rbox', 0.24, 0.42, 0.06, 0x3a4152, 0, 0, 0).box(0.19, 0.35, 0.01, 0x9fe4ff, 0, 0, -0.032).box(0.06, 0.06, 0.02, 0x14171f, 0.06, 0.14, 0.032).list);
 const screenGlowGeo = new THREE.ConeGeometry(0.3, 0.6, 12, 1, true).rotateX(Math.PI / 2).translate(0, 0, -0.32); // cahaya layar ke arah wajah
 const matScreenGlow = new THREE.MeshBasicMaterial({ color: 0x8fe3ff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 const faceMat = FACE_MAT.happy;
-const faceGeo = new THREE.PlaneGeometry(0.74, 0.68).translate(0, 1.9, 0.416);
+const SKIN = 0xffdabb;
+const matItem = matVC.clone(); // payung terlihat dari bawah
+matItem.side = THREE.DoubleSide;
+const faceGeo = new THREE.PlaneGeometry(0.62, 0.58).translate(0, 1.76, 0.336);
 // burger di tangan: utuh dan yang sudah digigit
 const burger = (bitten) => {
   const b = new Bucket(), bite = bitten ? 1.5 : 0;
@@ -1338,83 +1414,136 @@ const foodGeo = burger(false), foodBitGeo = burger(true);
 const cartonGeo = mergeGeometries(new Bucket().box(0.82, 0.62, 0.66, 0xc9975c, 0, 0, 0).box(0.2, 0.02, 0.67, 0xe6c793, 0, 0.31, 0).box(0.2, 0.14, 0.02, 0xe6c793, 0, 0.25, 0.33).box(0.2, 0.14, 0.02, 0xe6c793, 0, 0.25, -0.33)
   .box(0.03, 0.14, 0.01, 0x7a5430, -0.3, -0.17, 0.335).box(0.03, 0.14, 0.01, 0x7a5430, -0.22, -0.17, 0.335).box(0.13, 0.02, 0.01, 0x7a5430, -0.26, -0.26, 0.335)
   .box(0.17, 0.11, 0.01, 0xf3e3c6, 0.27, -0.19, 0.335).box(0.02, 0.08, 0.02, 0x3a2a1c, 0.22, -0.19, 0.335).box(0.03, 0.08, 0.02, 0x3a2a1c, 0.27, -0.19, 0.335).box(0.02, 0.08, 0.02, 0x3a2a1c, 0.32, -0.19, 0.335).list);
-const PLAYER_OUTFIT = { jacket: 0xf2b02e, trim: 0xd98a24, shirt: 0xf6f3ee, pants: 0x3f6b98, cuff: 0x8fb4d6, shoes: 0xc8503f, hair: 0x6e4128, cap: true, bag: true };
-const SKIN = 0xffd3a8;
+// ---------- barang di tangan (dipakai bergantian lewat satu mesh) ----------
+const made = (fill) => { const b = new Bucket(); fill(b); return mergeGeometries(b.list); };
+const ITEM_GEO = {
+  barbell: made((b) => { b.add('wheel', 2.3, 0.07, 0.07, 0xb9bec8, 0, 0, 0); for (const s of [-1, 1]) b.add('wheel', 0.12, 0.66, 0.66, 0x22242b, s * 0.92, 0, 0).add('wheel', 0.1, 0.46, 0.46, 0xd8352f, s * 1.05, 0, 0); }),
+  book: made((b) => { for (const s of [-1, 1]) b.put(new THREE.BoxGeometry(0.34, 0.04, 0.46).rotateZ(s * 0.2).translate(s * 0.165, 0.03, 0), 0x2f6fd0).put(new THREE.BoxGeometry(0.31, 0.03, 0.42).rotateZ(s * 0.2).translate(s * 0.165, 0.065, 0), 0xfbf7ea); }),
+  laptop: made((b) => { b.box(0.72, 0.05, 0.48, 0xb6bcc8, 0, 0, 0).box(0.6, 0.01, 0.26, 0x30343f, 0, 0.03, -0.04).put(new THREE.BoxGeometry(0.72, 0.5, 0.04).rotateX(0.3).translate(0, 0.26, 0.3), 0xb6bcc8).put(new THREE.BoxGeometry(0.64, 0.42, 0.01).rotateX(0.3).translate(0, 0.26, 0.274), 0x8fdcff); }),
+  camera: made((b) => { b.add('rbox', 0.5, 0.34, 0.2, 0x1c1e25, 0, 0, 0).box(0.18, 0.1, 0.14, 0x2b2e38, 0, 0.2, 0).put(new THREE.CylinderGeometry(0.13, 0.15, 0.26, 12).rotateX(Math.PI / 2).translate(0, -0.01, 0.2), 0x2b2e38).put(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 12).rotateX(Math.PI / 2).translate(0, -0.01, 0.335), 0x7fb9ff).box(0.07, 0.05, 0.02, 0xd8352f, 0.18, 0.1, 0.1); }),
+  umbrella: made((b) => { b.add('cyl', 0.05, 1.75, 0.05, 0x8a8f9c, 0, 0.75, 0); for (let i = 0; i < 8; i++) b.put(new THREE.ConeGeometry(1.15, 0.5, 2, 1, true, i * Math.PI / 4, Math.PI / 4).translate(-0.22, 1.72, -0.1), i % 2 ? 0x2b303c : 0x3a4152); }),
+  bowl: made((b) => b.put(new THREE.CylinderGeometry(0.27, 0.15, 0.2, 14).translate(0, 0, 0), 0xf3f5fa).put(new THREE.CylinderGeometry(0.275, 0.275, 0.03, 14).translate(0, 0.09, 0), 0x3b82f6).put(new THREE.CylinderGeometry(0.23, 0.23, 0.02, 14).translate(0, 0.1, 0), 0xe8a13a).box(0.13, 0.03, 0.09, 0x5ea04f, 0.08, 0.12, 0.05).add('ball', 0.12, 0.08, 0.12, 0xfff3d6, -0.08, 0.12, 0.04)),
+  noodle: made((b) => { for (const x of [-0.05, 0, 0.05]) b.box(0.025, 0.3, 0.025, 0xf6c65b, x, -0.12, 0); for (const x of [-0.03, 0.03]) b.put(new THREE.BoxGeometry(0.025, 0.025, 0.55).rotateY(0.5).translate(x - 0.12, 0.03, -0.02), 0x8a5633); }),
+  cup: made((b) => b.put(new THREE.CylinderGeometry(0.13, 0.1, 0.34, 12), 0x8fd0f5).put(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 12).translate(0, 0.18, 0), 0xf6f8fc).put(new THREE.CylinderGeometry(0.02, 0.02, 0.22, 6).rotateX(-0.25).translate(0.02, 0.28, -0.03), 0xe5484d).box(0.14, 0.12, 0.02, 0xffffff, 0, -0.01, 0.115)),
+  choco: made((b) => { b.box(0.24, 0.34, 0.07, 0x5a3320, 0, 0.06, 0).box(0.26, 0.2, 0.09, 0xd8352f, 0, -0.1, 0); for (const x of [-0.06, 0.06]) for (const y of [0.1, 0.18]) b.box(0.09, 0.06, 0.02, 0x7a4a2c, x, y, 0.04); }),
+};
+// jari untuk pose peace, jempol, dan menunjuk (menempel di tangan)
+const SIGN_GEO = {
+  peace: made((b) => { for (const s of [-1, 1]) b.put(new THREE.BoxGeometry(0.08, 0.26, 0.09).rotateZ(s * 0.28).translate(s * 0.08, -0.14, 0), SKIN); }),
+  thumb: made((b) => b.box(0.12, 0.12, 0.26, SKIN, 0, 0.14, 0.24)),
+  point: made((b) => b.box(0.09, 0.26, 0.09, SKIN, 0, -0.14, 0)),
+};
+const PLAYER_OUTFIT = { jacket: 0x2b2e39, trim: 0x1b1d25, shirt: 0xe9ecf2, pants: 0x30343f, shoes: 0xf4f6fa, hair: 0x14131a, closed: true };
 const darker = (hex, k = 0.78) => new THREE.Color(hex).multiplyScalar(k).getHex();
-// topi dibalik: delapan panel selang-seling, pengait & jambul di depan, lidah topi di belakang
-function addCap(b, hair) {
-  for (let i = 0; i < 8; i++) b.put(new THREE.SphereGeometry(0.5, 2, 4, i * Math.PI / 4, Math.PI / 4, 0, Math.PI / 2).scale(1.1, 0.96, 1.02).translate(0, 2.14, -0.01), i % 2 ? 0xf1ebdf : 0xa7a097);
-  b.add('ball', 0.1, 0.07, 0.1, 0x8a847b, 0, 2.63, -0.01).add('rbox', 0.6, 0.08, 0.42, 0x8a847b, 0, 2.17, -0.66).add('rbox', 0.98, 0.14, 0.9, hair, 0, 2.12, -0.02);
-  b.box(0.24, 0.17, 0.1, hair, 0.02, 2.29, 0.46).box(0.13, 0.12, 0.1, hair, 0.09, 2.4, 0.42).box(0.56, 0.08, 0.06, 0x8a847b, 0, 2.18, 0.49);
+// rambut acak-acakan: helai runcing menyebar dari ubun-ubun, poni jatuh menutupi dahi
+function addHair(b, color, full) {
+  const light = new THREE.Color(color).lerp(new THREE.Color(0x8fa0c8), 0.13).getHex();
+  const lock = (r, len, ax, az, x, y, z, c = color) => b.put(new THREE.ConeGeometry(r, len, 4).rotateY(0.78).scale(1, 1, 0.7).rotateX(ax).rotateZ(az).translate(x, y, z), c);
+  const base = full ? 'rbox' : 'box'; // kerumunan & warga pakai kotak biasa supaya ringan
+  b.add(base, 0.84, 0.46, 0.8, color, 0, 2.14, -0.04).add(base, 0.78, 0.44, 0.3, color, 0, 1.88, -0.27);
+  for (const s of [-1, 1]) b.box(0.1, 0.4, 0.42, color, s * 0.38, 1.94, -0.1);
+  const fringe = full ? [[-0.34, 0.34, 0.1], [-0.2, 0.4, -0.12], [-0.06, 0.34, 0.14], [0.09, 0.42, -0.08], [0.23, 0.34, 0.12], [0.35, 0.36, -0.1]] : [[-0.28, 0.3, 0.1], [-0.06, 0.34, -0.1], [0.14, 0.3, 0.12], [0.32, 0.32, -0.08]];
+  fringe.forEach(([x, len, tilt], i) => lock(0.13, len, Math.PI + 0.12, tilt, x, 2.04, 0.35, i % 2 ? light : color));
+  const around = full ? 11 : 5;
+  for (let i = 0; i < around; i++) { // helai samping & belakang
+    const a = 0.62 + i / (around - 1) * (Math.PI * 2 - 1.24), sx = Math.sin(a), cz = Math.cos(a);
+    b.put(new THREE.ConeGeometry(0.14, 0.4, 4).rotateX(Math.PI - 0.5).translate(0, 0, 0.1).rotateY(a).translate(sx * 0.36, 1.92 + (i % 2) * 0.16, cz * 0.34 - 0.04), i % 3 ? color : light);
+  }
+  const top = full ? [[-0.24, 0.12, 0.5, 0.5], [0.02, 0.16, 0.6, -0.1], [0.26, 0.08, 0.4, -0.6], [-0.14, -0.2, -0.5, 0.4], [0.14, -0.24, -0.6, -0.3], [0, -0.04, 0.1, 0.25], [0.3, -0.16, -0.2, -0.9], [-0.32, -0.1, -0.1, 0.9]] : [[-0.18, 0.1, 0.4, 0.4], [0.18, 0.06, 0.3, -0.5], [0, -0.16, -0.4, 0.1]];
+  top.forEach(([x, z, ax, az], i) => lock(0.16, 0.34, ax, az, x - Math.sin(az) * 0.06, 2.4, z, i % 3 === 1 ? light : color));
 }
+// topi, helm, kerudung untuk seragam warga
+const HATS = {
+  koki: (b) => b.box(0.74, 0.16, 0.7, 0xffffff, 0, 2.28, -0.02).add('rbox', 0.88, 0.34, 0.84, 0xffffff, 0, 2.5, -0.02),
+  peci: (b) => b.add('cyl', 0.8, 0.24, 0.78, 0x14141c, 0, 2.38, -0.02),
+  polisi: (b) => b.add('rbox', 0.92, 0.2, 0.88, 0x1d2f5e, 0, 2.42, -0.02).box(0.8, 0.12, 0.76, 0x14203f, 0, 2.28, -0.02).box(0.6, 0.04, 0.24, 0x0f131c, 0, 2.24, 0.44).box(0.13, 0.13, 0.03, 0xffd23f, 0, 2.38, 0.43),
+  proyek: (b) => b.add('ball', 1.02, 0.72, 0.98, 0xffc21a, 0, 2.2, -0.02).box(0.66, 0.05, 0.3, 0xffc21a, 0, 2.2, 0.46).box(0.14, 0.1, 0.8, 0xffdd66, 0, 2.54, -0.02),
+  kurir: (b, o) => b.add('rbox', 0.88, 0.32, 0.84, o.jacket, 0, 2.3, -0.02).box(0.6, 0.05, 0.34, darker(o.jacket), 0, 2.2, 0.5),
+  tani: (b) => b.add('cyl', 1.4, 0.05, 1.4, 0xe6c477, 0, 2.24, -0.02).add('cyl', 0.8, 0.28, 0.8, 0xd9b25f, 0, 2.38, -0.02).add('cyl', 0.82, 0.07, 0.82, 0x8a5633, 0, 2.29, -0.02),
+  hijab: (b, o) => { const c = o.scarf; b.add('rbox', 0.84, 0.36, 0.8, c, 0, 2.12, -0.04).add('rbox', 0.8, 0.8, 0.34, c, 0, 1.78, -0.27).add('rbox', 0.82, 0.2, 0.6, c, 0, 1.46, 0.02).box(0.3, 0.3, 0.04, c, 0, 1.3, 0.25); for (const s of [-1, 1]) b.box(0.12, 0.62, 0.58, c, s * 0.36, 1.8, 0.02); },
+};
+const ROLE_OF = { 'Pelajar': 'sekolah', 'Manager': 'kantor', 'Akuntan': 'kantor', 'Koki': 'koki', 'Barista': 'koki', 'Bapak RT': 'peci', 'Ibu RT': 'hijab' };
+const UNIFORM = {
+  sekolah: { jacket: 0xf4f6fa, trim: 0xdfe4ee, pants: 0x27406e, shoes: 0x22242b, tie: 0xc0392b, closed: true },
+  kantor: { jacket: 0x252a36, shirt: 0xffffff, pants: 0x20242e, shoes: 0x17181d, tie: 0x2f6fd0 },
+  koki: { jacket: 0xf6f7fa, trim: 0xe2e6ee, pants: 0x2a2f3d, closed: true },
+  polisi: { jacket: 0x2a56a8, trim: 0x1d2f5e, pants: 0x1d2a44, shoes: 0x17181d, badge: true, closed: true },
+  proyek: { jacket: 0xf28c28, trim: 0xd97516, pants: 0x34507a, vest: true, closed: true },
+  kurir: { jacket: 0xd93a3a, trim: 0xa82a2a, pants: 0x2a2f3d, closed: true },
+  tani: { jacket: 0x4f9a5a, pants: 0x6b4d33, shoes: 0x5a3f28 },
+  hijab: {}, peci: {},
+};
+// gaya R15: badan balok lebar, lengan & kaki kotak, rambut tebal.
 // rig = persendian lengkap (siku, lutut, leher) untuk pemain; warga memakai versi ringkas supaya tetap ringan
-function makeCharacter({ color, sex, age, job, outfit }) {
+function makeCharacter({ color, sex, age, job, outfit, role }) {
   const rig = !!outfit, R = rig ? 'rbox' : 'box';
   const root = new THREE.Group(), body = new THREE.Group();
+  role ||= ROLE_OF[job];
   const o = outfit || {
-    jacket: color, shirt: pick([0xf6f1e7, 0xf08a2e, 0xfde68a, 0xffffff, 0x9fd6ff, 0xf5b8c4]),
-    pants: pick([0x3f6b98, 0x34507a, 0x4a3b2f, 0x3f4a3a]), shoes: pick([0x4f9a5a, 0xc8503f, 0xf2f2f2, 0x2a2f3d, 0x3b6fb6]),
-    hair: age > 50 ? 0xc4c4c4 : pick([0x33201a, 0x5a3320, 0x17161c, 0x6e4128, 0xb5732e]),
-    cap: sex === 'L' && !['Koki', 'Barista', 'Bapak RT'].includes(job) && Math.random() < 0.35, bag: Math.random() < 0.35,
+    jacket: color, shirt: pick([0xf6f1e7, 0xfde68a, 0xffffff, 0x9fd6ff, 0xf5b8c4]), closed: Math.random() < 0.5,
+    pants: pick([0x262932, 0x34507a, 0x4a3b2f, 0x3f4a3a]), shoes: pick([0xf4f6fa, 0xf4f6fa, 0xc8503f, 0x2a2f3d]),
+    hair: age > 50 ? 0xc4c4c4 : pick([0x14131a, 0x17161c, 0x33201a, 0x5a3320]), scarf: pick([0x6fae8f, 0xb9a7d8, 0xe7b7a5, 0x8fb4d6]), ...UNIFORM[role],
   };
-  const trim = o.trim ?? darker(o.jacket), cuff = o.cuff ?? new THREE.Color(o.pants).lerp(new THREE.Color(0xffffff), 0.4).getHex();
+  const trim = o.trim ?? darker(o.jacket), pocket = darker(o.pants, 0.82);
   const limb = (bucket, parent, x, y) => { const m = new THREE.Mesh(mergeGeometries(bucket.list), matVC); m.position.set(x, y, 0); parent.add(m); return m; };
-  // badan: hoodie terbuka dengan kaus, tudung di punggung, tali serut
+  // badan: hoodie dengan ritsleting, tudung di punggung, tali serut putih
   const t = new Bucket(), q = new Bucket();
-  t.add('rbox', 0.74, 0.74, 0.48, o.jacket, 0, 1.14, 0).box(0.24, 0.64, 0.03, o.shirt, 0, 1.16, 0.235).add(R, 0.76, 0.11, 0.5, trim, 0, 0.83, 0);
-  t.add('rbox', 0.7, 0.24, 0.34, o.jacket, 0, 1.47, -0.17).box(0.1, 0.2, 0.1, o.jacket, -0.2, 1.44, 0.22).box(0.1, 0.2, 0.1, o.jacket, 0.2, 1.44, 0.22);
-  for (const s of [-1, 1]) t.box(0.035, 0.24, 0.03, 0xffffff, s * 0.17, 1.26, 0.255).box(0.04, 0.17, 0.02, trim, s * 0.28, 0.98, 0.245);
-  if (o.bag) { // tas selempang
-    for (const z of [0.262, -0.262]) t.put(new THREE.BoxGeometry(0.07, 0.98, 0.03).rotateZ(z > 0 ? 0.72 : 0.72).translate(0, 1.15, z), 0x7a4a2c);
-    t.add(R, 0.28, 0.26, 0.15, 0x8a5633, 0.33, 0.8, 0.28).box(0.29, 0.12, 0.17, 0x6e4224, 0.33, 0.88, 0.28);
+  t.add(R, 0.9, 0.74, 0.46, o.jacket, 0, 1.15, 0).box(0.91, 0.08, 0.47, trim, 0, 0.83, 0);
+  if (o.closed) t.box(0.025, 0.62, 0.02, 0x9aa0ad, 0, 1.12, 0.235).box(0.2, 0.08, 0.03, o.shirt ?? 0xffffff, 0, 1.49, 0.22);
+  else t.box(0.28, 0.66, 0.03, o.shirt, 0, 1.17, 0.225);
+  if (o.tie) t.box(0.09, 0.42, 0.03, o.tie, 0, 1.24, 0.25).box(0.12, 0.08, 0.04, darker(o.tie), 0, 1.46, 0.25);
+  else if (!o.badge && !o.vest && role !== 'koki') {
+    t.add(R, 0.74, 0.22, 0.28, o.jacket, 0, 1.47, -0.2);
+    for (const s of [-1, 1]) t.box(0.12, 0.14, 0.12, o.jacket, s * 0.18, 1.47, 0.2).box(0.03, 0.27, 0.03, 0xf4f6fa, s * 0.12, 1.3, 0.245).box(0.2, 0.03, 0.02, trim, s * 0.28, 0.99, 0.235);
   }
-  // kepala besar membulat, telinga, poni bergerigi
-  q.add('rbox', 0.92, 0.74, 0.82, SKIN, 0, 1.89, 0);
-  for (const s of [-1, 1]) q.add(R, 0.1, 0.2, 0.16, SKIN, s * 0.49, 1.87, 0).box(0.09, 0.36, 0.5, o.hair, s * 0.45, 2.06, -0.1).box(0.07, 0.14, 0.12, o.hair, s * 0.45, 1.92, 0.2);
-  q.box(0.86, 0.46, 0.14, o.hair, 0, 1.96, -0.39);
-  [0.12, 0.2, 0.14, 0.19, 0.12].forEach((len, i) => q.box(0.2, len, 0.09, o.hair, (i - 2) * 0.18, 2.24 - len / 2, 0.4));
-  if (o.cap) addCap(q, o.hair);
-  else {
-    q.add('rbox', 0.98, 0.3, 0.92, o.hair, 0, 2.3, -0.02);
-    for (const [x, z, len] of [[-0.28, 0.16, 0.14], [0.06, 0.2, 0.18], [0.3, 0.02, 0.13], [-0.12, -0.2, 0.17], [0.2, -0.24, 0.14]]) q.box(0.24, len, 0.26, o.hair, x, 2.42 + len / 2, z);
+  if (rig) t.box(0.1, 0.03, 0.02, 0xe9ecf2, 0.28, 1.33, 0.235).box(0.03, 0.1, 0.02, 0xe9ecf2, 0.28, 1.33, 0.235); // logo kecil di dada
+  if (o.badge) t.box(0.1, 0.12, 0.03, 0xffd23f, 0.26, 1.34, 0.235).box(0.92, 0.07, 0.48, 0x17181d, 0, 0.9, 0);
+  if (o.vest) for (const y of [1.0, 1.2]) t.box(0.92, 0.06, 0.48, 0xe6ff6b, 0, y, 0);
+  // kepala kotak
+  q.add('rbox', 0.68, 0.62, 0.66, SKIN, 0, 1.8, 0);
+  if (role !== 'hijab') {
+    if (HATS[role]) q.add('rbox', 0.78, 0.34, 0.74, o.hair, 0, 2.1, -0.05).box(0.74, 0.4, 0.16, o.hair, 0, 1.92, -0.3).box(0.6, 0.1, 0.06, o.hair, 0, 2.06, 0.33);
+    else addHair(q, o.hair, rig);
+    if (sex === 'P') { q.add(R, 0.78, 0.8, 0.2, o.hair, 0, 1.62, -0.32); for (const s of [-1, 1]) q.box(0.1, 0.66, 0.26, o.hair, s * 0.38, 1.7, -0.02); }
   }
-  if (sex === 'P') q.box(0.9, 0.78, 0.17, o.hair, 0, 1.74, -0.42).box(0.11, 0.62, 0.4, o.hair, -0.49, 1.84, -0.12).box(0.11, 0.62, 0.4, o.hair, 0.49, 1.84, -0.12);
-  if (job === 'Barista' || job === 'Koki') q.box(0.66, 0.34, 0.66, 0xffffff, 0, 2.6, 0);
-  if (job === 'Bapak RT') q.add('cyl', 0.88, 0.26, 0.88, 0x14141c, 0, 2.5, 0);
+  HATS[role]?.(q, o);
   const face = new THREE.Mesh(faceGeo, FACE_MAT.happy);
   let head = null;
   if (rig) {
     head = new THREE.Group(); // poros di leher
-    head.position.y = 1.52;
-    const skull = limb(q, head, 0, -1.52);
-    face.position.y = -1.52;
+    head.position.y = 1.5;
+    const skull = limb(q, head, 0, -1.5);
+    face.position.y = -1.5;
     head.add(skull, face);
     body.add(head);
   } else { t.list.push(...q.list); body.add(face); }
   t.build(matVC, false, false, body);
   // lengan: bahu → siku → tangan; kaki: pinggul → lutut → sepatu
-  const upper = () => new Bucket().add(R, 0.27, 0.44, 0.29, o.jacket, 0, -0.17, 0);
-  const fore = () => new Bucket().add(R, 0.26, 0.28, 0.28, o.jacket, 0, -0.1, 0).box(0.28, 0.07, 0.3, trim, 0, -0.22, 0).add(R, 0.22, 0.19, 0.23, SKIN, 0, -0.33, 0);
-  const thigh = () => new Bucket().add(R, 0.32, 0.5, 0.35, o.pants, 0, -0.2, 0);
-  const shin = () => new Bucket().add(R, 0.3, 0.3, 0.33, o.pants, 0, -0.08, 0).box(0.34, 0.1, 0.37, cuff, 0, -0.2, 0).add(R, 0.32, 0.18, 0.5, o.shoes, 0, -0.33, 0.07)
-    .box(0.33, 0.06, 0.53, 0xf6f3ee, 0, -0.41, 0.07).box(0.16, 0.03, 0.2, 0xf6f3ee, 0, -0.245, 0.14).add(R, 0.3, 0.1, 0.12, 0xf6f3ee, 0, -0.36, 0.29);
+  const upper = () => new Bucket().add(R, 0.35, 0.46, 0.38, o.jacket, 0, -0.14, 0);
+  const fore = () => new Bucket().add(R, 0.34, 0.26, 0.37, o.jacket, 0, -0.04, 0).box(0.35, 0.05, 0.38, trim, 0, -0.16, 0).add(R, 0.31, 0.28, 0.33, SKIN, 0, -0.3, 0);
+  const thigh = () => new Bucket().add(R, 0.42, 0.52, 0.43, o.pants, 0, -0.2, 0);
+  const shin = () => new Bucket().add(R, 0.41, 0.36, 0.42, o.pants, 0, -0.08, 0).box(0.43, 0.06, 0.44, pocket, 0, -0.22, 0).add(R, 0.4, 0.2, 0.58, o.shoes, 0, -0.33, 0.06)
+    .box(0.42, 0.07, 0.61, darker(o.shoes, 0.86), 0, -0.405, 0.06).box(0.18, 0.02, 0.2, darker(o.shoes, 0.7), 0, -0.225, 0.2);
+  const cargo = (b, s, y) => b.box(0.04, 0.2, 0.26, pocket, s * 0.215, y, 0.02).box(0.05, 0.05, 0.28, darker(o.pants, 0.66), s * 0.215, y + 0.1, 0.02);
   const whole = (a, b, drop) => { b.list.forEach((g) => g.translate(0, drop, 0)); a.list.push(...b.list); return a; };
-  const legs = [-0.18, 0.18].map((x) => limb(rig ? thigh() : whole(thigh(), shin(), -0.4), body, x, 0.84));
-  const arms = [-0.5, 0.5].map((x) => limb(rig ? upper() : whole(upper(), fore(), -0.36), body, x, 1.41));
+  const legs = [-1, 1].map((s) => limb(cargo(rig ? thigh() : whole(thigh(), shin(), -0.4), s, -0.3), body, s * 0.225, 0.84));
+  const arms = [-0.63, 0.63].map((x) => limb(rig ? upper() : whole(upper(), fore(), -0.36), body, x, 1.4));
   const knees = rig && legs.map((l) => limb(shin(), l, 0, -0.4));
   const elbows = rig && arms.map((a) => limb(fore(), a, 0, -0.36));
   const thing = (geo, parent, x, y, z, material = matVC) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.visible = false; parent.add(m); return m; };
   const food = thing(foodGeo, body, 0, 1.1, 0.5);
   const hand = rig ? elbows[1] : arms[1];
-  const phone = thing(phoneGeo, hand, 0, rig ? -0.42 : -0.78, 0.04);
+  const phone = thing(phoneGeo, hand, 0, rig ? -0.46 : -0.82, 0.06);
   phone.rotation.x = Math.PI; // layar menghadap wajah
   const glow = rig ? thing(screenGlowGeo, phone, 0, 0, 0, matScreenGlow) : null;
   if (glow) glow.visible = true;
   const box = rig ? thing(cartonGeo, root, 0, 1.1, 0.66) : null;
+  const item = rig ? thing(ITEM_GEO.book, body, 0, 1.1, 0.6, matItem) : null;
+  const fingers = rig ? thing(SIGN_GEO.peace, hand, 0, -0.42, 0) : null;
   root.add(body);
   root.scale.setScalar(age < 13 ? 0.8 : 1.08);
   scene.add(root);
-  return { root, body, legs, arms, knees, elbows, head, face, food, phone, box, foot: 0, gait: 1 };
+  return { root, body, legs, arms, knees, elbows, head, face, food, phone, box, item, fingers, foot: 0, gait: 1, pedal: 0 };
 }
 // bayangan bulat murah untuk benda bergerak + payung
 const blobs = new THREE.InstancedMesh(new THREE.CircleGeometry(0.65, 12).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.4, depthWrite: false }), 96);
@@ -1686,9 +1815,10 @@ const matBeam = new THREE.MeshBasicMaterial({ color: 0xfff1b0, transparent: true
 const beamGeo = new THREE.PlaneGeometry(2.4, 4.5).rotateX(-Math.PI / 2);
 // pengendara sederhana yang menyatu dengan motor (ojol & lalu lintas)
 function addRider(b, jacket, helmet) {
-  b.add('rbox', 0.66, 0.68, 0.44, jacket, 0, 1.42, -0.2).add('rbox', 0.74, 0.68, 0.68, SKIN, 0, 2.06, -0.14).add('ball', 0.96, 0.8, 0.92, helmet, 0, 2.22, -0.2).box(0.1, 0.12, 0.02, 0x33211c, -0.14, 2.02, 0.205).box(0.1, 0.12, 0.02, 0x33211c, 0.14, 2.02, 0.205);
+  b.box(0.8, 0.7, 0.44, jacket, 0, 1.42, -0.2).add('rbox', 0.64, 0.58, 0.62, SKIN, 0, 2.02, -0.14).add('ball', 0.94, 0.8, 0.94, helmet, 0, 2.14, -0.18).box(0.1, 0.14, 0.02, 0x17131a, -0.14, 1.98, 0.175).box(0.1, 0.14, 0.02, 0x17131a, 0.14, 1.98, 0.175);
   for (const s of [-1, 1]) b.put(new THREE.BoxGeometry(0.22, 0.22, 0.66).rotateX(0.55).translate(s * 0.42, 1.44, 0.12), jacket).put(new THREE.BoxGeometry(0.24, 0.2, 0.5).translate(s * 0.2, 1.06, 0.02), 0x34507a).put(new THREE.BoxGeometry(0.22, 0.56, 0.22).translate(s * 0.2, 0.76, 0.2), 0x34507a).box(0.22, 0.12, 0.34, 0xc8503f, s * 0.2, 0.5, 0.24);
 }
+const isBike = (type) => type === 'motor' || type === 'sepeda';
 function makeVehicle(type, color, owner, rider, ev = false) {
   const g = new THREE.Group(), b = new Bucket(), head = new Bucket();
   if (type === 'truck') {
@@ -1708,6 +1838,23 @@ function makeVehicle(type, color, owner, rider, ev = false) {
     b.box(1.7, 0.75, 3.1, color, 0, 0.8, 0).box(1.55, 0.7, 1.7, color, 0, 1.5, -0.2).box(1.6, 0.45, 1.3, 0xbfe6ff, 0, 1.52, -0.2);
     for (const x of [-0.85, 0.85]) for (const z of [-1, 1]) b.box(0.32, 0.65, 0.65, 0x17181d, x, 0.4, z);
     for (const x of [-0.55, 0.55]) head.box(0.35, 0.2, 0.08, 0xffffff, x, 0.85, 1.57);
+  } else if (type === 'sepeda') {
+    const tube = (q, y0, z0, y1, z1, c = color, r = 0.065) => q.put(new THREE.BoxGeometry(r, Math.hypot(y1 - y0, z1 - z0), r).rotateX(Math.atan2(z1 - z0, y1 - y0)).translate(0, (y0 + y1) / 2, (z0 + z1) / 2), c);
+    const steer = new THREE.Group(), f = new Bucket(), lamp = new Bucket(), crank = new THREE.Group(), k = new Bucket();
+    tube(b, 0.36, 0, 0.9, -0.22); tube(b, 0.84, -0.2, 0.9, 0.36); tube(b, 0.36, 0, 0.84, 0.38); tube(b, 0.35, -0.55, 0.84, -0.2); tube(b, 0.35, -0.55, 0.36, 0);
+    b.add('rbox', 0.22, 0.09, 0.34, 0x22242b, 0, 0.95, -0.25).box(0.16, 0.04, 0.5, 0x8b919c, 0, 0.74, -0.62).box(0.1, 0.1, 0.04, 0xd8352f, 0, 0.66, -0.86);
+    steer.position.z = 0.38;
+    tube(f, 1.16, -0.06, 0.35, 0.18, 0xb9bec8); f.box(0.86, 0.05, 0.05, 0xb9bec8, 0, 1.16, -0.08).box(0.42, 0.24, 0.28, 0xc9975c, 0, 0.98, 0.24).box(0.36, 0.02, 0.22, 0x8a5633, 0, 1.1, 0.24);
+    for (const s of [-1, 1]) f.box(0.16, 0.08, 0.08, 0x22242b, s * 0.38, 1.16, -0.08);
+    lamp.add('ball', 0.13, 0.13, 0.08, 0xffffff, 0, 0.8, 0.22);
+    f.build(matVC, false, false, steer); lamp.build(matHead, false, false, steer);
+    k.add('wheel', 0.04, 0.22, 0.22, 0x8b919c, 0, 0, 0);
+    for (const s of [-1, 1]) k.box(0.04, 0.16, 0.05, 0x8b919c, s * 0.1, -s * 0.08, 0).box(0.18, 0.05, 0.12, 0x22242b, s * 0.2, -s * 0.16, 0);
+    crank.position.y = 0.36; k.build(matVC, false, false, crank);
+    const wheel = made((w) => { w.put(new THREE.TorusGeometry(0.31, 0.045, 6, 18).rotateY(Math.PI / 2), 0x1d1e24).put(new THREE.TorusGeometry(0.27, 0.018, 4, 18).rotateY(Math.PI / 2), 0xd5d9e0); for (let i = 0; i < 4; i++) w.put(new THREE.BoxGeometry(0.015, 0.54, 0.015).rotateX(i * Math.PI / 4), 0xd5d9e0); });
+    const wheels = [[g, -0.55], [steer, 0.18]].map(([to, z]) => { const m = new THREE.Mesh(wheel, matVC); m.position.set(0, 0.35, z); to.add(m); return m; });
+    g.add(steer, crank);
+    Object.assign(g.userData, { steer, crank, wheels });
   } else {
     // skuter: dek kaki rendah, jok hitam, buritan membulat; setang & roda depan jadi grup sendiri supaya bisa belok
     b.add('rbox', 0.52, 0.52, 0.86, color, 0, 0.66, -0.46).add('rbox', 0.36, 0.13, 0.78, 0x2b2522, 0, 0.97, -0.4).box(0.4, 0.09, 0.6, color, 0, 0.4, 0.14);
@@ -1819,6 +1966,7 @@ function missionProgress() {
 function finishMission() {
   const m = MISSIONS[mission.i];
   mall.money += m.reward;
+  addXp(40);
   mission.wait = 60; // misi berikutnya muncul 1 jam kota lagi
   popCash(PLACES.mall.x, mall.floors * FLOOR_H + 3, PLACES.mall.z, m.reward);
   const float = document.createElement('div');
@@ -1964,7 +2112,7 @@ const GUEST_NAMES = ['Andre', 'Bella', 'Ciko', 'Dinda', 'Eko', 'Fira', 'Gilang',
 const VIA_LABEL = { bus: 'Bus', kapal: 'Pelabuhan', kendaraan: 'Kendaraan pribadi' };
 const visitors = Array.from({ length: 16 }, (_, i) => {
   const sex = i % 2 ? 'P' : 'L';
-  const mesh = makeCharacter({ color: [0xff7b7b, 0x6fd3c7, 0xf7b267, 0xa48cf0, 0x7cc6ff, 0xf28fc2, 0x9ccc65, 0xffcc5c][i % 8], sex, age: 25, job: '' });
+  const mesh = makeCharacter({ color: [0xff7b7b, 0x6fd3c7, 0xf7b267, 0xa48cf0, 0x7cc6ff, 0xf28fc2, 0x9ccc65, 0xffcc5c][i % 8], sex, age: 25, job: '', role: sex === 'P' ? [null, 'hijab', 'kantor', null][(i >> 1) % 4] : ['kantor', 'polisi', 'kurir', 'tani', null, 'proyek'][(i >> 1) % 6] });
   mesh.root.visible = false;
   return { mesh, sex, name: '', turis: false, origin: 'bus', active: false, pts: [], x: 0, y: 0, z: 0, yaw: 0, stay: 0, wait: 0, shop: 0, state: '', phase: i, ride: null, goal: null };
 });
@@ -2355,20 +2503,21 @@ function reply(p, text) {
 // m.prog (0..1) dipakai kalau aksinya sekali jalan; warga berputar terus mengikuti waktu
 const BITE = 0.4;
 const seg = (k, a, b) => { const x = clamp((k - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }; // kurva halus dari a ke b
-function eatCycle(m, time, bend) {
+function eatCycle(m, time, bend, hug, choco) {
   const [a0, a1] = m.arms, p = m.prog ?? ((time * 0.24) % 1 + 1) % 1;
   const up = seg(p, 0.18, 0.36) - seg(p, 0.48, 0.6), rest = seg(p, 0.78, 0.86);
-  for (const a of [a0, a1]) a.rotation.x = -0.35 - up * 1.0;
-  bend(-1.25 - up * 0.65, -1.25 - up * 0.65);
-  a0.rotation.z = 0.42; a1.rotation.z = -0.42; // dua tangan memegang di tengah
-  m.food.position.set(0, 1.2 + up * 0.36, 0.56 + up * 0.06);
+  for (const a of [a0, a1]) a.rotation.x = -0.35 - up * 0.75;
+  bend(-1.25 - up * 0.6, -1.25 - up * 0.6);
+  hug(0.45, 0.62); // dua tangan memegang di tengah
+  m.food.position.set(0, 1.12 + up * 0.36, 0.56 + up * 0.02);
   m.nod = up * 0.12;
   if (p > 0.6 && p < 0.78) m.nod = Math.sin(time * 16) * 0.06; // mengunyah
-  if (rest) { // kenyang: burger ke samping, jempol naik
-    a1.rotation.x += -0.35 * rest; a1.rotation.z = -0.42 + 0.75 * rest;
-    m.food.position.set(0.66 * rest, 1.2 + 0.2 * rest, 0.56);
+  if (rest) { // kenyang: makanan ke samping, tangan naik
+    a1.rotation.x += -0.35 * rest; a1.rotation.z = -0.45 + 0.7 * rest;
+    if (m.elbows) m.elbows[1].rotation.z = -0.62 + 0.62 * rest;
+    m.food.position.set(0.72 * rest, 1.12 + 0.34 * rest, 0.56);
   }
-  m.food.geometry = p > BITE + 0.03 ? foodBitGeo : foodGeo;
+  m.food.geometry = choco ? ITEM_GEO.choco : p > BITE + 0.03 ? foodBitGeo : foodGeo;
   return { face: p < 0.2 ? 'happy' : p < BITE ? 'open' : p < 0.5 ? 'joy' : p < 0.78 ? 'chew' : 'satisfied', food: true };
 }
 function pose(m, name, t, real, ph, moving) {
@@ -2385,12 +2534,17 @@ function pose(m, name, t, real, ph, moving) {
   const since = real - (m.changed ?? -9);
   // lengan warga tidak punya siku, jadi tekukannya dialihkan ke bahu
   const bend = (x, y) => { if (rig) { m.elbows[0].rotation.x = x; m.elbows[1].rotation.x = y; } else { a0.rotation.x += x * 0.6; a1.rotation.x += y * 0.6; } };
+  // kedua tangan merapat ke tengah: bahu ke dalam + siku ke dalam
+  const hug = (shoulder, elbow = shoulder) => { a0.rotation.z = shoulder; a1.rotation.z = -shoulder; if (rig) { m.elbows[0].rotation.z = elbow; m.elbows[1].rotation.z = -elbow; } };
+  const tilt = (r) => { m.body.rotation.x = r; m.body.position.z -= 0.84 * Math.sin(r); m.body.position.y += 0.84 * (1 - Math.cos(r)); l0.rotation.x -= r; l1.rotation.x -= r; }; // badan condong dari pinggul
+  const prop = (kind, x, y, z, rx = 0) => { item = kind; m.item.position.set(x, y, z); m.item.rotation.set(rx, 0, 0); };
   const knee = (x, y) => { if (rig) { m.knees[0].rotation.x = x; m.knees[1].rotation.x = y; } };
-  let face = 'happy', food = false, phone = false, box = false;
+  let face = 'happy', food = false, phone = false, box = false, item = null, fingers = null;
   const sit = () => { l0.rotation.x = l1.rotation.x = -Math.PI / 2; knee(1.5, 1.5); m.body.position.y = 0.05; };
   const bench = () => { sit(); m.body.position.y = -0.2; if (!rig) l0.rotation.x = l1.rotation.x = -1.1; };
-  const stride = (size) => { // kontak → lewat → kontak: lutut menekuk saat kaki terayun, pinggul naik di posisi lewat
-    const s = Math.sin(t), c = Math.cos(t);
+  const ground = () => { sit(); m.body.position.y = -0.62; knee(0, 0); };
+  const stride = (size, t2 = t) => { // kontak → lewat → kontak: lutut menekuk saat kaki terayun, pinggul naik di posisi lewat
+    const s = Math.sin(t2), c = Math.cos(t2);
     l0.rotation.x = s * 0.62 * size; l1.rotation.x = -s * 0.62 * size;
     knee(0.12 + Math.max(0, -c) * 1.0 * size, 0.12 + Math.max(0, c) * 1.0 * size);
     m.body.position.y = Math.abs(c) * 0.07 * size - 0.02; m.body.rotation.y = s * 0.09 * size;
@@ -2405,6 +2559,10 @@ function pose(m, name, t, real, ph, moving) {
       m.body.rotation.x = 0.05 * size;
     }
     a0.rotation.z = -0.1; a1.rotation.z = 0.1;
+  } else if (name === 'run') { // lari: badan condong, siku menekuk, langkah panjang
+    const s = stride(1.5, t * 1.45);
+    a0.rotation.x = -s * 1.05 + 0.1; a1.rotation.x = s * 1.05 + 0.1; bend(-1.55, -1.55); a0.rotation.z = -0.08; a1.rotation.z = 0.08;
+    m.body.rotation.x = 0.24; m.nod = -0.16;
   } else if (name === 'jump') { a0.rotation.z = -0.9; a1.rotation.z = 0.9; bend(-0.5, -0.5); l0.rotation.x = -0.7; l1.rotation.x = 0.15; knee(1.1, 0.7); face = 'open'; }
   else if (name === 'carry') { hold(); m.body.rotation.x = -0.05; m.body.position.y = Math.sin(real * 2) * 0.012; }
   else if (name === 'carryWalk') { stride(0.75); hold(); m.body.rotation.x = -0.06; m.body.rotation.y *= 0.3; }
@@ -2418,19 +2576,44 @@ function pose(m, name, t, real, ph, moving) {
   } else if (name === 'ride') { // tangan di setang, kaki di dek; saat berhenti kaki kiri turun menapak
     const foot = m.foot || 0, go = m.push || 0;
     m.body.position.set(0, 0.08 - foot * 0.2, -0.24 + foot * 0.14); m.body.rotation.x = 0.1 + go * 0.16;
-    a0.rotation.x = a1.rotation.x = rig ? -1.0 : -1.1; if (rig) bend(-0.3, -0.3);
+    a0.rotation.x = a1.rotation.x = rig ? -1.0 : -1.1; if (rig) { bend(-0.3, -0.3); hug(0.2, 0.12); }
     l0.rotation.x = rig ? -1.12 : -0.75; l1.rotation.x = l0.rotation.x * (1 - foot) - 0.12 * foot;
     knee(1.35, 1.35 * (1 - foot)); l1.rotation.z = 0.34 * foot; l0.rotation.z = -0.06;
     if (m.mount) { l1.rotation.z += Math.sin(m.mount * Math.PI) * 0.9; a0.rotation.x *= 1 - m.mount * 0.5; } // kaki melangkahi jok
     m.nod = -m.body.rotation.x * 0.7;
   }
+  else if (name === 'pedal') { // mengayuh: telapak kaki mengikuti putaran pedal
+    tilt(0.3);
+    l0.rotation.x = l1.rotation.x = 0;
+    m.body.position.z -= 0.2; m.body.position.y += 0.05;
+    [l0, l1].forEach((l, i) => {
+      const a = m.pedal + i * Math.PI, dz = 0.22 + Math.sin(a) * 0.16, dy = 0.76 + Math.cos(a) * 0.14, A = 0.4, B = 0.45;
+      const d = Math.min(0.84, Math.hypot(dz, dy)), up = Math.acos((A * A + d * d - B * B) / (2 * A * d));
+      l.rotation.x = -(Math.atan2(dz, dy) + up) - 0.3;
+      if (rig) m.knees[i].rotation.x = Math.PI - Math.acos((A * A + B * B - d * d) / (2 * A * B));
+    });
+    a0.rotation.x = a1.rotation.x = -1.25; bend(-0.2, -0.2); hug(0.22, 0.1); m.nod = -0.2;
+  }
   else if (name === 'glide') { l0.rotation.z = -0.12; l1.rotation.z = 0.12; l0.rotation.x = 0.18; l1.rotation.x = -0.12; a0.rotation.z = -0.75; a1.rotation.z = 0.75; m.body.rotation.x = 0.08 + Math.sin(real * 2) * 0.03; }
   else if (name === 'sit') sit();
   else if (name === 'sitBench') { bench(); a0.rotation.x = a1.rotation.x = -0.35; bend(-0.7, -0.7); a0.rotation.z = 0.15; a1.rotation.z = -0.15; }
-  else if (name === 'eatBench') { bench(); ({ face, food } = eatCycle(m, real + ph, bend)); }
+  else if (name === 'eatBench') { bench(); ({ face, food } = eatCycle(m, real + ph, bend, hug)); }
   else if (name === 'type') { sit(); a0.rotation.x = -1.3 + Math.sin(t * 1.6) * 0.14; a1.rotation.x = -1.3 + Math.sin(t * 1.6 + 3) * 0.14; }
-  else if (name === 'eat') { sit(); ({ face, food } = eatCycle(m, real + ph, bend)); }
-  else if (name === 'eatStand') ({ face, food } = eatCycle(m, real + ph, bend));
+  else if (name === 'eat') { sit(); ({ face, food } = eatCycle(m, real + ph, bend, hug)); }
+  else if (name === 'eatStand') ({ face, food } = eatCycle(m, real + ph, bend, hug));
+  else if (name === 'eatChoco') ({ face, food } = eatCycle(m, real + ph, bend, hug, true));
+  else if (name === 'eatNoodle') { // mangkuk di tangan kiri, sumpit di tangan kanan: tiga suapan
+    const p = m.prog ?? 0, b = (p * 3.2) % 1, up = p > 0.94 ? 0 : seg(b, 0.1, 0.4) - seg(b, 0.65, 0.9);
+    a0.rotation.x = -0.62; a1.rotation.x = -0.55 - up * 0.45; bend(-1.1, -1.15 - up * 0.65); hug(0.35, 0.65);
+    m.food.geometry = ITEM_GEO.bowl; m.food.position.set(-0.12, 1.28, 0.62); food = true;
+    prop('noodle', 0.1, 1.42 + up * 0.27, 0.64 - up * 0.08);
+    m.nod = 0.1 + up * 0.08; face = p > 0.94 ? 'satisfied' : up > 0.7 ? 'open' : b > 0.6 ? 'chew' : 'happy';
+  } else if (name === 'drinkCup') { // gelas naik ke mulut, kepala mendongak sedikit
+    const p = m.prog ?? 0, up = seg(p, 0.12, 0.32) - seg(p, 0.72, 0.88);
+    a1.rotation.x = -0.55 - up * 0.5; bend(-0.1, -1.2 - up * 0.75); a1.rotation.z = -0.2 - up * 0.2; if (rig) m.elbows[1].rotation.z = -0.3 - up * 0.45;
+    m.food.geometry = ITEM_GEO.cup; m.food.position.set(0.42 - up * 0.36, 1.2 + up * 0.3, 0.6); food = true;
+    m.nod = -0.1 * up; face = up > 0.8 ? 'chew' : p > 0.85 ? 'satisfied' : 'happy';
+  }
   else if (name === 'drink') a1.rotation.x = -1.8 - Math.max(0, Math.sin(t * 0.5)) * 0.7;
   else if (name === 'sleep') { m.body.rotation.x = -Math.PI / 2; m.body.position.set(0, 0.85 + Math.sin(real * 1.4 + ph) * 0.03, 0); face = 'chew'; }
   else if (name === 'work') { a0.rotation.x = -0.9 + Math.sin(t * 0.8) * 0.4; a1.rotation.x = -0.9 + Math.sin(t * 0.8 + 2) * 0.4; }
@@ -2443,23 +2626,55 @@ function pose(m, name, t, real, ph, moving) {
     a0.rotation.z = -1.5 - b * 0.8; a1.rotation.z = 1.5 - b * 0.8; l0.rotation.x = b * 0.35; l1.rotation.x = -b * 0.35; face = 'open';
   } else if (name === 'laugh') { m.body.rotation.x = -0.15 + Math.sin(real * 20) * 0.05; a0.rotation.x = a1.rotation.x = -0.6; a0.rotation.z = -0.4; a1.rotation.z = 0.4; face = 'joy'; }
   else if (name === 'heart') { a0.rotation.z = -2.7; a1.rotation.z = 2.7; a0.rotation.x = a1.rotation.x = -0.25; face = 'satisfied'; }
-  else if (name === 'clap') { a0.rotation.x = a1.rotation.x = -1.35; const c = 0.35 + Math.sin(real * 16) * 0.3; a0.rotation.z = c; a1.rotation.z = -c; face = 'joy'; }
-  else if (name === 'sitGround') { sit(); m.body.position.y = -0.62; knee(0, 0); a0.rotation.x = a1.rotation.x = -0.4; face = 'satisfied'; }
+  else if (name === 'clap') { a0.rotation.x = a1.rotation.x = -1.35; const c = 0.35 + Math.sin(real * 16) * 0.3; hug(c, c + 0.15); face = 'joy'; }
+  else if (name === 'cry') { // mengusap mata sambil terisak
+    const sob = Math.sin(real * 14) * 0.04; a0.rotation.x = a1.rotation.x = -1.05 + sob; bend(-1.95, -1.95); hug(0.12, 0.5); m.nod = 0.28 + sob; m.body.position.y = Math.abs(sob) * 0.5; face = 'cry';
+  } else if (name === 'angry') { // mengepal dan menghentakkan kaki
+    const s = Math.sin(real * 9); a0.rotation.z = -0.38; a1.rotation.z = 0.38; bend(-0.7, -0.7); l1.rotation.x = -Math.max(0, s) * 0.6; knee(0, Math.max(0, s) * 1.0); m.nod = 0.12; m.body.rotation.z = Math.sin(real * 30) * 0.012; face = 'angry';
+  } else if (name === 'shock') { // dua tangan di pipi
+    a0.rotation.x = a1.rotation.x = -0.95; bend(-2.0, -2.0); hug(0.05, 0.28); m.body.rotation.x = -0.08; m.body.position.y = Math.max(0, 1 - since * 5) * 0.2; l0.rotation.z = -0.08; l1.rotation.z = 0.08; face = 'shock';
+  } else if (name === 'shy') { // garuk belakang kepala, badan bergoyang
+    a1.rotation.x = -2.5; a1.rotation.z = 0.35; bend(-0.1, -2.0); if (rig) m.elbows[1].rotation.z = -0.5 + Math.sin(real * 11) * 0.12; a0.rotation.x = 0.25; m.body.rotation.y = Math.sin(real * 2.4) * 0.16; m.nod = 0.16; face = 'shy';
+  } else if (name === 'cool') { // tangan bersilang
+    a0.rotation.x = -0.6; a1.rotation.x = -0.72; bend(-1.35, -1.35); hug(0.2, 1.05); m.body.rotation.x = -0.06; m.body.rotation.y = 0.2; l1.rotation.z = 0.14; m.nod = -0.06 + Math.max(0, Math.sin(real * 4)) * 0.08; face = 'cool';
+  } else if (name === 'peace') { a1.rotation.x = -0.75; a1.rotation.z = 0.25; bend(-0.1, -2.0); a0.rotation.x = 0.1; a0.rotation.z = -0.15; m.body.rotation.z = -0.06; m.body.rotation.y = Math.sin(real * 3) * 0.08; l0.rotation.z = -0.1; fingers = 'peace'; face = 'joy'; }
+  else if (name === 'thumb') { a1.rotation.x = -1.2 - Math.max(0, Math.sin(real * 6)) * 0.12; bend(-0.1, -0.35); fingers = 'thumb'; face = 'joy'; }
+  else if (name === 'point') { a1.rotation.x = -1.5; a1.rotation.z = -0.1; bend(-0.1, -0.04 - Math.max(0, Math.sin(real * 5)) * 0.2); a0.rotation.x = 0.15; m.body.rotation.y = -0.12; fingers = 'point'; face = 'open'; }
+  else if (name === 'kick') { // ancang-ancang → tendang → kembali
+    const k = m.prog ?? 0, back = seg(k, 0, 0.25) - seg(k, 0.25, 0.45), out = seg(k, 0.25, 0.48) - seg(k, 0.62, 1);
+    tilt(-0.3 * out); l1.rotation.x += 0.7 * back - 1.45 * out; l0.rotation.x += 0; knee(0.15, 1.3 * back);
+    a0.rotation.x = -0.9 * out; a1.rotation.x = 0.7 * out; a0.rotation.z = -0.5; a1.rotation.z = 0.5; bend(-0.6, -0.6); face = 'angry';
+  } else if (name === 'relax') { ground(); m.body.rotation.x = -0.22; l0.rotation.x = -1.25; l1.rotation.x = -2.0; knee(0, 1.55); a0.rotation.x = a1.rotation.x = 0.75; a0.rotation.z = -0.15; a1.rotation.z = 0.15; m.nod = 0.1; face = 'satisfied'; }
+  else if (name === 'lieDown') { // rebahan, tangan jadi bantal
+    m.body.rotation.x = -Math.PI / 2; m.body.position.set(0, 0.36 + Math.sin(real * 1.6) * 0.012, 1.1);
+    a0.rotation.x = a1.rotation.x = -2.75; bend(-1.9, -1.9); hug(-0.35, 0.5); l1.rotation.x = -0.85; knee(0, 1.45); l0.rotation.z = -0.06; face = 'satisfied';
+  } else if (name === 'behindHead') { a0.rotation.x = a1.rotation.x = -2.65; bend(-2.05, -2.05); hug(-0.4, 0.5); m.body.rotation.x = -0.06; m.body.rotation.y = Math.sin(real * 1.6) * 0.1; face = 'satisfied'; }
+  else if (name === 'bow') { const k = m.prog ?? 0.5; tilt((seg(k, 0.05, 0.3) - seg(k, 0.7, 0.95)) * 0.85); a0.rotation.x = a1.rotation.x = -m.body.rotation.x * 0.9; m.nod = 0.15; face = 'satisfied'; }
+  else if (name === 'barbell') { // angkat dari dada ke atas kepala
+    const k = (real * 0.42) % 1, up = seg(k, 0.05, 0.4) - seg(k, 0.6, 0.95);
+    a0.rotation.x = a1.rotation.x = -0.75 - up * 2.2; bend(-2.1 + up * 1.95, -2.1 + up * 1.95);
+    prop('barbell', 0, 1.62 + up * 0.5, 0.5 - up * 0.34); knee(0.25 * (1 - up), 0.25 * (1 - up)); l0.rotation.x = l1.rotation.x = -0.12 * (1 - up); l0.rotation.z = -0.12; l1.rotation.z = 0.12;
+    face = up > 0.6 ? 'angry' : 'hurt';
+  } else if (name === 'read') { a0.rotation.x = a1.rotation.x = -0.5; bend(-1.2, -1.2 - (Math.sin(real * 0.9) > 0.94 ? 0.3 : 0)); hug(0.25, 0.4); prop('book', 0, 1.26, 0.66, -0.75); m.nod = 0.26; face = Math.sin(real * 0.5) > 0.6 ? 'open' : 'happy'; }
+  else if (name === 'laptop') { ground(); l0.rotation.z = -0.14; l1.rotation.z = 0.14; a0.rotation.x = -0.6 + Math.sin(real * 13) * 0.05; a1.rotation.x = -0.6 + Math.sin(real * 13 + 2) * 0.05; bend(-0.75, -0.75); hug(0.2, 0.4); prop('laptop', 0, 1.1, 0.74); m.nod = 0.2; face = 'flat'; }
+  else if (name === 'photo') { const snap = Math.sin(real * 2.2) > 0.9 ? 0.06 : 0; a0.rotation.x = a1.rotation.x = -0.95; bend(-1.45 - snap, -1.45 - snap); hug(0.2, 0.5); prop('camera', 0, 1.74, 0.66); m.body.rotation.x = 0.05; face = 'joy'; }
+  else if (name === 'umbrella') { a1.rotation.x = -0.55; bend(-0.1, -1.35); a1.rotation.z = -0.15; prop('umbrella', 0.54, 1.32, 0.56, 0.08); a0.rotation.x = Math.sin(real * 1.3) * 0.08; face = 'satisfied'; }
+  else if (name === 'sitGround') { ground(); a0.rotation.x = a1.rotation.x = -0.4; face = 'satisfied'; }
   else if (name === 'knock') { // tangan kanan mengetuk pintu: tok tok
     const tap = Math.max(0, Math.sin(real * 15));
     a1.rotation.x = -1.35 + tap * 0.2; bend(-0.1, -0.55 + tap * 0.45); a1.rotation.z = -0.12; m.body.rotation.x = 0.05; face = 'open';
   } else if (name === 'call') { // HP ditempel ke telinga, mulut bergerak
-    if (rig) { a1.rotation.x = -1.0; a1.rotation.z = 0.35; m.elbows[1].rotation.set(-2.2, 0, -0.35); } else { a1.rotation.x = -2.5; a1.rotation.z = -0.2; } a0.rotation.x = Math.sin(real * 1.3 + ph) * 0.1;
+    if (rig) { a1.rotation.x = -0.75; a1.rotation.z = 0.1; m.elbows[1].rotation.set(-2.15, 0, -0.32); } else { a1.rotation.x = -2.5; a1.rotation.z = -0.2; } a0.rotation.x = Math.sin(real * 1.3 + ph) * 0.1;
     phone = true; face = Math.sin(real * 9) > 0.2 ? 'open' : 'happy';
   } else if (['phone', 'phoneReact', 'phoneAway'].includes(name)) { // ambil dari saku → lihat → ketuk layar → reaksi → simpan
     const k = name === 'phone' ? clamp(since / 0.55, 0, 1) : name === 'phoneAway' ? 1 - (m.prog ?? 1) : 1, up = seg(k, 0.3, 1);
-    a1.rotation.x = 0.3 - up * 0.95; a1.rotation.z = 0.2 - up * 0.45; bend(-0.15, -0.9 - up * 0.55);
+    a1.rotation.x = 0.3 - up * 0.95; a1.rotation.z = 0.2 - up * 0.45; bend(-0.15, -0.9 - up * 0.55); if (rig) m.elbows[1].rotation.z = -0.45 * up;
     phone = k > 0.25; m.nod = 0.24 * up;
     if (name === 'phoneReact') { // senang: senyum, mengangguk, kepalan tangan naik
       a0.rotation.x = -0.5; a0.rotation.z = 0.1; bend(-1.9 + Math.sin(real * 9) * 0.12, -1.45);
       m.nod = 0.05 + Math.sin(real * 9) * 0.07; face = 'joy';
-    } else if (k === 1) { const tap = Math.max(0, Math.sin(real * 9)) * Math.max(0, Math.sin(real * 1.7)); a0.rotation.x = -0.72; a0.rotation.z = 0.5; bend(-1.5 - tap * 0.16, -1.45); }
-  } else if (name === 'punch') {  } else if (name === 'punch') { // kuda-kuda → tinju tangan kanan → tarik lagi
+    } else if (k === 1) { const tap = Math.max(0, Math.sin(real * 9)) * Math.max(0, Math.sin(real * 1.7)); a0.rotation.x = -0.72; a0.rotation.z = 0.45; bend(-1.5 - tap * 0.16, -1.45); if (rig) m.elbows[0].rotation.z = 0.7; }
+  } else if (name === 'punch') { // kuda-kuda → tinju tangan kanan → tarik lagi
     const k = m.prog ?? 0, out = k > 0.25 && k < 0.65 ? Math.sin((k - 0.25) / 0.4 * Math.PI) : 0;
     a0.rotation.x = -1.3; a0.rotation.z = 0.4;
     a1.rotation.x = -1.25 - out * 0.32; a1.rotation.z = -0.4 + out * 0.42;
@@ -2492,6 +2707,10 @@ function pose(m, name, t, real, ph, moving) {
       m.body.position.y = m.fromY + (m.body.position.y - m.fromY) * mix;
     }
     m.box.visible = box;
+    m.item.visible = !!item;
+    if (item) m.item.geometry = ITEM_GEO[item];
+    m.fingers.visible = !!fingers;
+    if (fingers) m.fingers.geometry = SIGN_GEO[fingers];
     if (box) { const g = name === 'lift' || name === 'place' ? m.grip : 1; m.box.position.set(0, 0.16 + g * 0.96 + (g === 1 ? m.body.position.y : 0), 0.86 - g * 0.2); }
   }
   if (m.phone) m.phone.visible = phone;
@@ -2506,6 +2725,13 @@ function leanBike(o, mesh, yaw, dt) {
   o.steer = (o.steer || 0) + ((o.turning ?? clamp(rate * 0.25, -0.5, 0.5)) - (o.steer || 0)) * Math.min(1, dt * 9);
   mesh.rotation.set(0, yaw, o.lean, 'YXZ');
   if (mesh.userData.steer) mesh.userData.steer.rotation.y = o.steer;
+  if (mesh.userData.crank) { // sepeda: roda & pedal berputar sesuai jarak yang ditempuh
+    const w = mesh.userData, at = mesh.position, gone = w.last ? Math.min(1, Math.hypot(at.x - w.last.x, at.z - w.last.z)) : 0;
+    w.last = { x: at.x, z: at.z };
+    o.pedal = (o.pedal || 0) + gone * 1.15;
+    w.crank.rotation.x = o.pedal;
+    for (const r of w.wheels) r.rotation.x += gone / 0.35;
+  }
 }
 let lastAnimate = 0;
 function animate(real) {
@@ -2521,6 +2747,7 @@ function animate(real) {
     p.pose = name;
     m.foot = onBike && p.waiting ? 1 : 0;
     pose(m, name, real * 8 + p.phase, real, p.phase, live);
+    if (m.face.material === FACE_MAT.happy && (p.mood < 30 || p.energy < 15)) m.face.material = p.mood < 30 ? FACE_MAT.sad : FACE_MAT.flat;
     m.root.position.set(p.x, p.y + 0.15, p.z);
     m.root.rotation.set(0, p.yaw, onBike ? p.car.lean || 0 : 0, 'YXZ');
     if (m.root.visible && name !== 'sleep') blob(p.x, p.y, p.z);
@@ -2546,7 +2773,7 @@ function animate(real) {
   for (const v of vehicles) {
     if (v.hidden) continue;
     v.mesh.position.set(v.x, 0, v.z);
-    if (v.type === 'motor') leanBike(v, v.mesh, Math.atan2(v.hx, v.hz), dt); else v.mesh.rotation.y = Math.atan2(v.hx, v.hz);
+    if (isBike(v.type)) leanBike(v, v.mesh, Math.atan2(v.hx, v.hz), dt); else v.mesh.rotation.y = Math.atan2(v.hx, v.hz);
     v.beam.visible = dark && v.driving;
     dummy.position.set(v.x, 0.05, v.z); // tepat di atas aspal
     dummy.scale.setScalar(v.type === 'mobil' ? 2.4 : 1.2);
@@ -2570,6 +2797,17 @@ const DECOR = {
   tree:  { geos: parts((b) => bushyTree(0, 0, 0.75, 0x95c480, b)) },
   lamp:  { geos: parts((b, bulbs, halo) => streetLamp(0, 0, b, bulbs, halo)) },
   bench: { geos: parts((b) => bench(0, 0, 0xb98257, b)) },
+  flower: { geos: parts((b) => {
+    b.add('cyl', 2, 0.16, 2, 0x8a5b3c, 0, 0.1, 0).add('cyl', 1.8, 0.06, 1.8, 0x5f9b52, 0, 0.2, 0);
+    for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.24 * Math.sqrt(i), x = Math.cos(a) * r, z = Math.sin(a) * r, y = 0.45 + (i % 3) * 0.08; b.box(0.04, y - 0.1, 0.04, 0x4f9a5a, x, y / 2 + 0.05, z).add('ball', 0.24, 0.16, 0.24, [0xff6b8b, 0xffd23f, 0xffffff, 0xc77dff][i % 4], x, y, z).add('ball', 0.1, 0.1, 0.1, 0xffb020, x, y + 0.07, z); }
+  }) },
+  bin: { geos: parts((b) => b.put(new THREE.CylinderGeometry(0.34, 0.27, 0.85, 12).translate(0, 0.55, 0), 0x2f8f5b).put(new THREE.CylinderGeometry(0.37, 0.37, 0.1, 12).translate(0, 1, 0), 0x226b44).add('ball', 0.66, 0.3, 0.66, 0x2f8f5b, 0, 1.05, 0).box(0.34, 0.1, 0.04, 0x14161c, 0, 0.9, 0.34).box(0.2, 0.2, 0.02, 0xffffff, 0, 0.6, 0.325)) },
+  cone: { geos: parts((b) => b.box(0.7, 0.07, 0.7, 0x2b2e38, 0, 0.1, 0).put(new THREE.ConeGeometry(0.26, 0.9, 12).translate(0, 0.56, 0), 0xff7a1a).put(new THREE.CylinderGeometry(0.125, 0.18, 0.18, 12).translate(0, 0.58, 0), 0xffffff)) },
+  tent: { geos: parts((b) => {
+    for (const s of [-1, 1]) b.put(new THREE.BoxGeometry(0.06, 2.05, 2.2).rotateZ(s * 0.56).translate(s * 0.54, 0.95, 0), s < 0 ? 0xff9f43 : 0xf48a2a);
+    b.put(new THREE.ConeGeometry(1.06, 1.66, 3).rotateY(Math.PI / 2).scale(0.06, 1, 1.0).rotateY(Math.PI / 2).translate(0, 0.9, -1.0), 0xd97516).box(0.07, 0.07, 2.4, 0x7a4b2a, 0, 1.84, 0).box(1.7, 0.06, 2, 0x6fae8f, 0, 0.08, 0);
+  }) },
+  fountain: { geos: parts((b) => b.add('cyl', 2.3, 0.5, 2.3, 0xd9d9d9, 0, 0.25, 0).add('cyl', 1.96, 0.04, 1.96, 0x4cc3ff, 0, 0.52, 0).add('cyl', 0.3, 1.2, 0.3, 0xc4c8d0, 0, 0.8, 0).add('cyl', 1.1, 0.14, 1.1, 0xd9d9d9, 0, 1.35, 0).add('cyl', 0.94, 0.04, 0.94, 0x7dd8ff, 0, 1.44, 0).add('ball', 0.34, 0.6, 0.34, 0xc9f0ff, 0, 1.7, 0)) },
   house: { geos: parts((b) => starterHouse(b, 0, -0.4, 0xf3e3c3, 0x4a6fa5)) },
 };
 for (const d of Object.values(DECOR)) {
@@ -2620,7 +2858,7 @@ function syncHouseBlocks() {
   for (const o of decor) if (o.type === 'house') obstacles.push({ x0: o.x - 3.1, x1: o.x + 3.1, z0: o.z - 2.9, z1: o.z + 2.4, h: 5, built: true });
   for (let i = clutter.length - 1; i >= 0; i--) if (clutter[i].tag === 'decor') clutter.splice(i, 1);
   for (const o of decor) {
-    const [w, d] = { tree: [0.2, 0.2], lamp: [0.25, 0.25], bench: [1.1, 0.4] }[o.type] || [];
+    const [w, d] = { tree: [0.2, 0.2], lamp: [0.25, 0.25], bench: [1.1, 0.4], bin: [0.34, 0.34], cone: [0.28, 0.28], tent: [1.1, 1.1], fountain: [1.1, 1.1] }[o.type] || [];
     if (w) clutter.push({ x0: o.x - w, x1: o.x + w, z0: o.z - d, z1: o.z + d, tag: 'decor' });
   }
 }
@@ -3491,7 +3729,7 @@ const workerSpots = [[2.5, 4], [6.6, 0.5], [5.4, -2.2], [8, 3.5], [-6, 4.3], [-1
 const factoryWorkers = workerSpots.map(([dx, dz], i) => {
   const mesh = makeCharacter({ color: i % 2 ? 0xff9f1c : 0x3a86c8, sex: i % 3 ? 'L' : 'P', age: 30, job: '' });
   const helmet = new Bucket();
-  helmet.add('ball', 1.2, 0.84, 1.14, 0xffd60a, 0, 2.3, 0);
+  HATS.proyek(helmet);
   helmet.build(matVC, false, false, mesh.body);
   const x = PLACES.factory.x + dx, z = PLACES.factory.z + dz;
   return { kind: 'agent', mesh, name: `Pekerja ${i + 1}`, origin: 'Pekerja Shift — PT Karya Industri', home: { x, z }, x, y: 0, z, yaw: 0, pts: [], wait: rand(2, 12) };
@@ -3793,7 +4031,7 @@ const beacon = new THREE.Group();
 }
 beacon.visible = false;
 scene.add(beacon);
-const canDeliver = () => player.on && (player.ride?.type === 'motor' || player.ride?.type === 'glider');
+const canDeliver = () => player.on && (isBike(player.ride?.type) || player.ride?.type === 'glider');
 function takeOrder() {
   if (order || !canDeliver()) return;
   const far = ORDER_PLACES.filter((id) => Math.hypot(doorOf(id).x - player.x, doorOf(id).z - player.z) > 30);
@@ -3821,6 +4059,7 @@ function updateOrder(real) {
   }
   mall.money += order.reward;
   ledger.kurir += order.reward;
+  addXp(25);
   popCash(order.x, 4, order.z, order.reward);
   toast('✅ Orderan selesai', `+$${order.reward} masuk saldo kota`);
   log(`✅ Orderan ke ${PLACES[order.to].name} selesai (+$${order.reward})`);
@@ -3877,14 +4116,14 @@ function updateMinimap(dt) {
 const CROWD = 90;
 const white = new THREE.MeshLambertMaterial({ color: 0xffffff });
 const crowdGeo = {
-  torso: new THREE.BoxGeometry(0.74, 0.74, 0.48).translate(0, 1.14, 0),
-  shirt: new THREE.BoxGeometry(0.24, 0.64, 0.03).translate(0, 1.16, 0.245),
-  head: new RoundedBoxGeometry(0.92, 0.82, 0.82, 2, 0.13).translate(0, 1.93, 0),
-  hair: mergeGeometries([[0.98, 0.26, 0.92, 0, 2.31, -0.02], [0.86, 0.46, 0.14, 0, 1.96, -0.39], [0.09, 0.36, 0.5, -0.45, 2.06, -0.1], [0.09, 0.36, 0.5, 0.45, 2.06, -0.1], [0.3, 0.16, 0.09, -0.26, 2.14, 0.41], [0.36, 0.11, 0.09, 0.12, 2.16, 0.41], [0.26, 0.16, 0.26, -0.24, 2.48, 0.12], [0.26, 0.18, 0.26, 0.1, 2.49, -0.08], [0.24, 0.14, 0.26, 0.3, 2.46, 0.14]].map(([w, h, d, x, y, z]) => new THREE.BoxGeometry(w, h, d).translate(x, y, z))),
+  torso: new THREE.BoxGeometry(0.9, 0.74, 0.46).translate(0, 1.15, 0),
+  shirt: new THREE.BoxGeometry(0.28, 0.66, 0.03).translate(0, 1.17, 0.235),
+  head: new RoundedBoxGeometry(0.68, 0.62, 0.66, 2, 0.1).translate(0, 1.8, 0),
+  hair: (() => { const b = new Bucket(); addHair(b, 0xffffff, false); const g = mergeGeometries(b.list); g.deleteAttribute('color'); return g; })(),
   face: faceGeo,
-  leg: mergeGeometries(new Bucket().box(0.31, 0.6, 0.34, 0x3f6b98, 0, -0.3, 0).box(0.34, 0.1, 0.37, 0x8fb4d6, 0, -0.6, 0).box(0.32, 0.16, 0.5, 0xc8503f, 0, -0.72, 0.07).box(0.33, 0.06, 0.53, 0xf2f2f2, 0, -0.81, 0.07).list),
-  arm: new THREE.BoxGeometry(0.27, 0.6, 0.29).translate(0, -0.28, 0),
-  hand: new THREE.BoxGeometry(0.22, 0.2, 0.23).translate(0, -0.68, 0),
+  leg: mergeGeometries(new Bucket().box(0.42, 0.66, 0.43, 0x2c303b, 0, -0.3, 0).box(0.4, 0.2, 0.58, 0xf4f6fa, 0, -0.73, 0.06).box(0.42, 0.07, 0.61, 0xcfd4de, 0, -0.805, 0.06).list),
+  arm: new THREE.BoxGeometry(0.35, 0.58, 0.38).translate(0, -0.24, 0),
+  hand: new THREE.BoxGeometry(0.31, 0.26, 0.33).translate(0, -0.66, 0),
 };
 const lambert = (color) => new THREE.MeshLambertMaterial({ color });
 const skinMat = lambert(SKIN);
@@ -3920,7 +4159,7 @@ const crowd = Array.from({ length: CROWD }, (_, i) => {
 });
 let crowdCount = CROWD;
 const crowdBase = new THREE.Matrix4(), crowdPart = new THREE.Matrix4(), crowdOut = new THREE.Matrix4();
-const PARTS = [['torso', 0, 0, 0], ['shirt', 0, 0, 0], ['head', 0, 0, 0], ['hair', 0, 0, 0], ['face', 0, 0, 0], ['legL', -0.18, 0.84, 1], ['legR', 0.18, 0.84, -1], ['armL', -0.5, 1.41, -1], ['armR', 0.5, 1.41, 1], ['handL', -0.5, 1.41, -1], ['handR', 0.5, 1.41, 1]];
+const PARTS = [['torso', 0, 0, 0], ['shirt', 0, 0, 0], ['head', 0, 0, 0], ['hair', 0, 0, 0], ['face', 0, 0, 0], ['legL', -0.225, 0.84, 1], ['legR', 0.225, 0.84, -1], ['armL', -0.63, 1.4, -1], ['armR', 0.63, 1.4, 1], ['handL', -0.63, 1.4, -1], ['handR', 0.63, 1.4, 1]];
 function updateCrowd(dt, real) {
   const night = sim.time >= hm(22) || sim.time < hm(5);
   crowdCount = night ? Math.round(CROWD * 0.3) : raining() ? Math.round(CROWD * 0.6) : CROWD;
@@ -3956,7 +4195,7 @@ function project(x, y, z) {
 /* ================= MODE PEMAIN ================= */
 const held = new Set(); // tombol arah yang sedang ditekan: up, down, left, right
 // pakai posisi tombol fisik (e.code): tetap jalan walau Caps Lock / tata letak keyboard berbeda, dan bisa ditekan bersamaan
-const KEY_DIR = { KeyR: 'rise', KeyF: 'sink', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
+const KEY_DIR = { ShiftLeft: 'run', ShiftRight: 'run', KeyR: 'rise', KeyF: 'sink', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
 const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.7, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0xffe14d }));
 function setPlayer(on) {
   if (on === player.on || (on && !started)) return;
@@ -3976,7 +4215,7 @@ function setPlayer(on) {
   document.body.classList.remove('menu-open');
   if (on) {
     $('info').classList.add('hidden');
-    toast('🎮 Selamat main', isMobile ? 'Jempol kiri untuk jalan · geser layar untuk lihat sekitar' : 'WASD jalan · Spasi lompat · seret mouse lihat sekitar · E naik kendaraan');
+    toast('🎮 Selamat main', isMobile ? 'Jempol kiri untuk jalan · geser layar untuk lihat sekitar' : 'WASD jalan · Spasi lompat · seret mouse lihat sekitar · E naik kendaraan · Shift lari · 1–5 barang');
   }
   if (!on) { releaseCarton('drop'); Object.assign(player, { seat: null, emote: null, speed: 0 }); }
   if (!on && player.ride) {
@@ -4007,7 +4246,7 @@ const inSea = (x, z) => z > 56.9 && z < 110 && x > BASE.x0 + 2 && x < BASE.x1 - 
 const blockedAt = (x, z, r, minH) => !inSea(x, z) && solidAt(x, z, r, minH); // untuk pemain jalan kaki & kamera
 // ---------- badan padat: kendaraan, orang, perabot ----------
 // semua fungsi "dalam" mengembalikan seberapa jauh titik masuk ke benda (> 0 = menembus)
-const BODY = { mobil: [0.88, 1.6], motor: [0.35, 0.95], bus: [1.15, 3.25], truck: [1.12, 2.95], glider: [0.8, 1.3] }; // setengah lebar, setengah panjang
+const BODY = { mobil: [0.88, 1.6], motor: [0.35, 0.95], sepeda: [0.3, 0.9], bus: [1.15, 3.25], truck: [1.12, 2.95], glider: [0.8, 1.3] }; // setengah lebar, setengah panjang
 const inBox = (o, x, z, pad) => Math.min(x - o.x0, o.x1 - x, z - o.z0, o.z1 - z) + pad;
 function inVehicle(v, x, z, pad) {
   const [hw, hl] = BODY[v.type] || BODY.mobil, dx = x - v.x, dz = z - v.z;
@@ -4100,7 +4339,12 @@ const rides = [['mobil', 0xe0524f, 22.5], ['motor', 0xf2b02e, 11], ['mobil', 0xf
 const myGlider = { type: 'glider', x: 6.5, y: 0.7, z: -2.7, hx: 0, hz: -1, mesh: makeGlider(0xf2f6ff, 0x39e6ff) };
 myGlider.mesh.position.set(myGlider.x, myGlider.y, myGlider.z);
 rides.push(myGlider);
-const RIDE_ICON = (v) => v.type === 'glider' ? '🛸' : v.ev ? '⚡' : v.type === 'mobil' ? '🚗' : '🛵';
+{ // sepeda: urutan ke-5 di daftar kendaraan
+  const v = makeVehicle('sepeda', 0x2fa8e0, null, false);
+  Object.assign(v, { x: 14.2, z: -2.7, hx: 1, hz: 0, playerOwned: true });
+  rides.push(v);
+}
+const RIDE_ICON = (v) => v.type === 'glider' ? '🛸' : v.type === 'sepeda' ? '🚲' : v.ev ? '⚡' : v.type === 'mobil' ? '🚗' : '🛵';
 const nearRide = () => [...rides].sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z)).find((v) => Math.hypot(v.x - player.x, v.z - player.z) < 3.4);
 function toggleRide() {
   if (!player.on || (!player.ride && (handsFull() || player.swim || currentEmote() === 'fall'))) return;
@@ -4195,14 +4439,14 @@ function updatePlayer(dt, real) {
   const flying = v?.type === 'glider';
   $('flyBar').classList.toggle('hidden', !flying);
   if (v && !flying) {
-    const top = v.type === 'mobil' ? 15 : 13, goal = move * top, was = player.speed || 0;
+    const top = v.type === 'mobil' ? 15 : v.type === 'sepeda' ? 9.5 : 13, goal = move * top, was = player.speed || 0;
     const rate = !move || Math.sign(goal) !== Math.sign(was) ? 34 : 22; // mengerem lebih cepat daripada menggas
     player.speed = was + clamp(goal - was, -rate * dt, rate * dt);
     if (v.type === 'motor' && !v.ev) {
       if (move > 0 && was >= 0 && was < 2 && player.speed >= 2) fxBurst(v.x - v.hx * 1.1, 0.45, v.z - v.hz * 1.1, 6, [0xd9dde3, 0xc2c8d0, 0xeef1f5], 1.2, -0.6); // asap knalpot
       if (!move && was > 8 && player.speed <= 8) { fxBurst(v.x, 0.25, v.z, 5, [0xcfc6b4, 0xe3dccd], 1.4, 2); sfx('brake', 2); }
     }
-    v.still = v.type === 'motor' && Math.abs(player.speed) < 0.4;
+    v.still = isBike(v.type) && Math.abs(player.speed) < 0.4;
     v.turning = turn * 0.4 * (v.still ? 0 : 1);
   }
   if (v && !flying) player.yaw += turn * 1.9 * clamp((player.speed || 0) / 5, -1, 1) * dt; // kendaraan hanya belok saat melaju
@@ -4237,12 +4481,18 @@ function updatePlayer(dt, real) {
     if (player.placing && performance.now() >= player.placing) releaseCarton('place');
     if (player.moving && player.seat) standUp();
     if (player.seat && !currentEmote()) startAct('sitBench', Infinity);
+    // lari menghabiskan stamina; kalau habis harus menunggu pulih dulu
+    const run = player.moving && strength > 0.6 && (held.has('run') || player.runOn) && !player.carry && !player.swim && !player.winded && profile.energy >= 20;
+    player.running = run;
+    player.sta = clamp((player.sta ?? 100) + (run ? -15 : 22) * dt);
+    if (run && player.sta <= 0) { player.winded = true; player.runOn = false; emojiPop(player.x, 3.5, player.z, '😮‍💨'); }
+    if (player.winded && player.sta > 35) player.winded = false;
     if (player.mesh) player.mesh.gait += (0.55 + 0.5 * strength - player.mesh.gait) * Math.min(1, dt * 8);
     if (player.moving) {
       const length = Math.hypot(dx, dz);
       dx /= length; dz /= length;
       player.yaw += angleGap(Math.atan2(dx, dz), player.yaw) * Math.min(1, dt * 14);
-      const step = (player.swim ? 4.2 : 7.5) * strength * dt * (profile.energy < 20 ? 0.6 : 1) * (player.carry ? 0.68 : 1); // capek = pelan, berenang lebih pelan
+      const step = (player.swim ? 4.2 : 7.5) * strength * dt * (profile.energy < 20 ? 0.6 : 1) * (player.carry ? 0.68 : run ? 1.6 : 1); // capek = pelan, berenang lebih pelan
       const stuck = blockedAt(player.x, player.z); // kalau sudah terjepit, biarkan keluar ke arah mana pun
       const nx = player.x + dx * step, nz = player.z + dz * step;
       if ((stuck || !blockedAt(nx, player.z)) && canWalk(player.x, player.z, nx, player.z)) player.x = nx;
@@ -4302,8 +4552,9 @@ function updatePlayer(dt, real) {
     m.push = (m.push || 0) + (clamp((move * 13 - player.speed) / 13, -0.6, 1) - (m.push || 0)) * Math.min(1, dt * 8);
     m.mount = 1 - clamp((performance.now() - (player.slide?.at ?? 0)) / 450, 0, 1);
     player.pose = 'ride';
-    pose(m, 'ride', 0, real, 0, false);
-    m.root.visible = v.type === 'motor';
+    m.pedal = v.pedal || 0;
+    pose(m, v.type === 'sepeda' ? 'pedal' : 'ride', 0, real, 0, false);
+    m.root.visible = isBike(v.type);
   } else {
     const act = currentEmote(), now = performance.now(), e = player.emote;
     let name = 'stand';
@@ -4311,7 +4562,7 @@ function updatePlayer(dt, real) {
     else if (['fall', 'lift', 'place'].includes(act)) name = act;
     else if (player.carry) name = player.moving ? 'carryWalk' : 'carry';
     else if (player.y > 0) name = 'jump';
-    else if (player.moving) name = 'walk';
+    else if (player.moving) name = player.running ? 'run' : 'walk';
     else if (act) name = act;
     else if (phoneOpen()) name = 'phone'; // HP terbuka: karakter ikut melihat HP
     const was = m.prog;
@@ -4328,7 +4579,7 @@ function updatePlayer(dt, real) {
     player.pose = name;
     pose(m, name, real * 10, real, 0, true);
     m.root.visible = true;
-    if (player.moving && !player.y && (footTimer -= dt) <= 0) { footTimer = 0.36; sfx('step', 0.2); }
+    if (player.moving && !player.y && (footTimer -= dt) <= 0) { footTimer = player.running ? 0.22 : 0.36; sfx('step', 0.2); if (player.running) fxBurst(player.x, 0.25, player.z, 1, [0xd9cfbb, 0xe8e1d2], 0.8, 1); }
     if (player.moving && player.swim && (footTimer -= dt) <= 0) { footTimer = 0.6; sfx('swim', 0.4); }
   }
   const door = nearDoor();
@@ -4336,7 +4587,7 @@ function updatePlayer(dt, real) {
   $('btnPunch').classList.toggle('hidden', !!v || !!player.swim);
   const slide = 1 - seg((performance.now() - (player.slide?.at ?? 0)) / 450, 0, 1); // melangkah naik/turun kendaraan
   m.root.position.set(player.x + (slide ? (player.slide.x - player.x) * slide : 0), 0.18 + player.y + Math.sin(slide * Math.PI) * 0.2, player.z + (slide ? (player.slide.z - player.z) * slide : 0));
-  m.root.rotation.set(0, player.yaw, v?.type === 'motor' ? v.lean || 0 : 0, 'YXZ');
+  m.root.rotation.set(0, player.yaw, isBike(v?.type) ? v.lean || 0 : 0, 'YXZ');
   const boxNear = !v && !player.swim && (player.carry || nearCarton());
   $('btnCarry').classList.toggle('hidden', !boxNear);
   if (boxNear) setText($('btnCarry'), tapLabel(player.carry ? '📦 Taruh (C)' : '📦 Angkat (C)'));
@@ -4518,6 +4769,7 @@ function releaseCarton(how) {
   if (how !== 'place' || Math.hypot(job.x - player.x, job.z - player.z) > 6) { if (how === 'place') toast('📦 Kotak ditaruh', 'Belum sampai tujuan. Angkat lagi untuk lanjut'); return; }
   mall.money += job.reward;
   ledger.kurir += job.reward;
+  addXp(25);
   popCash(job.x, 4, job.z, job.reward);
   toast('✅ Kotak sampai', `+$${job.reward} masuk saldo kota`);
   log(`✅ Kotak sampai di ${PLACES[job.to].name} (+$${job.reward})`);
@@ -4565,13 +4817,13 @@ function fallDown(reason) {
   sfx('thud');
   if (reason) toast('😵 Jatuh', reason, 2500);
 }
-function punch() {
-  if (!player.on || player.ride || player.swim || ['fall', 'punch'].includes(currentEmote()) || handsFull()) return;
-  startAct('punch', ACT_SECS.punch);
+function punch(how = 'punch') {
+  if (!player.on || player.ride || player.swim || ['fall', 'punch', 'kick'].includes(currentEmote()) || handsFull()) return;
+  startAct(how, ACT_SECS[how]);
   setTimeout(() => { // tepat saat tinju terulur
     if (!player.on) return;
     const hx = player.x + Math.sin(player.yaw) * 1.1, hz = player.z + Math.cos(player.yaw) * 1.1;
-    fxBurst(hx, 1.7, hz, 10, [0xffd23f, 0xff9f1c, 0xffffff], 3, 4);
+    fxBurst(hx, how === 'kick' ? 1.1 : 1.7, hz, 10, [0xffd23f, 0xff9f1c, 0xffffff], 3, 4);
     sfx('punch', 0.1);
     const near = (x, z) => Math.hypot(x - hx, z - hz) < 1.3;
     const peer = [...net.peers.values()].find((q) => q.cur && !q.ride && near(q.cur.x, q.cur.z));
@@ -4579,10 +4831,10 @@ function punch() {
     const p = people.find((q) => !q.vacant && q.mesh.root.visible && q.y < 1 && near(q.x, q.z));
     if (p) {
       popText(hx, 2.6, hz, 'DUAK!');
-      say(p, pick(['Aduh! 😠', 'Eh, kok mukul?!', 'Sakit tau! 😤']), false, true, 3);
+      say(p, pick(['Aduh! 😠', how === 'kick' ? 'Eh, kok nendang?!' : 'Eh, kok mukul?!', 'Sakit tau! 😤']), false, true, 3);
       addLove(p.name, -8, false);
     }
-  }, 260);
+  }, how === 'kick' ? 330 : 260);
 }
 // pintu rumah warga terdekat (untuk mengetuk & bertamu)
 function nearDoor() {
@@ -4609,6 +4861,7 @@ function knock() {
       say(host, `Eh ${profile.name}! Silakan masuk 😊`, false, true, 4);
       popText(player.x, 3.4, player.z, 'Permisi… 🙏');
       addLove(host.name, 3, false);
+      addXp(5);
       player.guestOf = id;
       toast('🏠 Bertamu', `${host.name} mempersilakan kamu masuk ${PLACES[id].name}`);
     } else if (home.length) toast('😴 Sepi', 'Penghuninya sedang tidur. Jangan berisik ya.');
@@ -4675,7 +4928,7 @@ function renderInfo() {
       ${prop[i] ? '<b>✔</b>' : `<span><button data-buy="${i}" ${mall.money < PRICE[u.type].buy ? 'disabled' : ''}>Beli</button> <button data-rent="${i}" title="Tawarkan ke pendatang">${u.type === 'kos' ? 'Sewakan' : 'Jual'}</button></span>`}</div>`).join('');
   } else if (selected.type === 'vehicle') {
     const v = selected.v;
-    const title = v.emergency === 'polisi' ? '🚓 Mobil Polisi' : v.emergency ? '🚑 Ambulans' : v.type === 'bus' ? '🚌 Bus Kota' : v.type === 'truck' ? '🚚 Truk Logistik' : v.ojol ? '🛵 Motor Ojol' : v.ev ? '⚡ Mobil Listrik' : v.type === 'mobil' ? '🚗 Mobil' : '🛵 Motor';
+    const title = v.emergency === 'polisi' ? '🚓 Mobil Polisi' : v.emergency ? '🚑 Ambulans' : v.type === 'bus' ? '🚌 Bus Kota' : v.type === 'truck' ? '🚚 Truk Logistik' : v.ojol ? '🛵 Motor Ojol' : v.type === 'sepeda' ? '🚲 Sepeda' : v.ev ? '⚡ Mobil Listrik' : v.type === 'mobil' ? '🚗 Mobil' : '🛵 Motor';
     h = `<h2>${title}</h2><div>Pemilik: ${v.owner ? linkTo(v.owner) : v.playerOwned ? 'kamu' : v.emergency ? 'layanan kota' : 'warga yang lewat'}</div>
       <div class="card">${v.driving ? (v.waiting ? '🚦 Berhenti (lampu merah / antre)' : 'Sedang jalan') : '🅿️ Parkir di ' + (PLACES[v.place]?.name || '-')}</div>`;
   } else {
@@ -4914,7 +5167,8 @@ addEventListener('keydown', (e) => {
     if (player.on) { e.target.blur?.(); jump(); return; } // saat main: lompat
     if (e.target.closest?.('button')) e.target.blur(); // jangan ikut menekan tombol yang sedang fokus
     setSpeed(sim.speed ? 0 : resumeSpeed);
-  } else if (SPEED_KEYS[e.key]) setSpeed(SPEED_KEYS[e.key]);
+  } else if (player.on && '12345'.includes(e.key)) hotSlot(+e.key - 1); // saat main: angka = hotbar
+  else if (SPEED_KEYS[e.key]) setSpeed(SPEED_KEYS[e.key]);
   else if (e.key.toLowerCase() === 'h') setPhoto(!document.body.classList.contains('photo'));
 });
 
@@ -5441,6 +5695,8 @@ function updatePlayerExtras(dt) {
   if ((extraTimer -= dt) > 0) return;
   extraTimer = 0.2;
   setText($('energy'), `⚡${Math.round(profile.energy)}`);
+  if (['relax', 'lieDown'].includes(currentEmote())) profile.energy = clamp(profile.energy + 0.2); // santai memulihkan energi pelan-pelan
+  drawCard();
   $('btnHorn').classList.toggle('hidden', !player.ride); // klakson hanya saat naik kendaraan
   $('btnSleep').classList.toggle('hidden', !nearBed());
 }
@@ -5454,7 +5710,7 @@ addEventListener('keydown', (e) => {
 // perangkat masing-masing; jam kota disamakan dengan pemain yang lebih dulu masuk.
 const NET_CHAT = 'online';
 const MAX_SERVERS = 40;
-const RIDE_TYPES = ['', 'mobil', 'motor', 'ev', 'glider'];
+const RIDE_TYPES = ['', 'mobil', 'motor', 'ev', 'glider', 'sepeda']; // urutan dipakai jaringan: hanya tambah di belakang
 const net = { mode: 'offline', max: 20, room: null, server: 0, state: null, chat: null, peers: new Map(), token: 0, joined: 0, synced: false, last: '' };
 let trystero = null;
 const cleanName = (v) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16) || 'Pemain';
@@ -5580,10 +5836,10 @@ function updatePeer(id, data) {
   }
 }
 // pose yang boleh datang dari jaringan, dan lamanya aksi sekali-jalan (untuk progres animasi)
-const NET_POSES = new Set(['stand', 'walk', 'wave', 'dance', 'laugh', 'heart', 'clap', 'sitGround', 'eatStand', 'knock', 'call', 'phone', 'punch', 'fall', 'swim', 'dive', 'jump', 'carry', 'carryWalk', 'lift', 'place', 'sitBench', 'eatBench', 'phoneReact', 'phoneAway']);
-const ACT_SECS = { knock: 1.8, punch: 0.75, fall: 2.8, call: 6, eatStand: 4.6, eatBench: 4.6, lift: 1, place: 0.9, phoneReact: 1.6, phoneAway: 0.45 };
+const NET_POSES = new Set(['stand', 'walk', 'wave', 'dance', 'laugh', 'heart', 'clap', 'sitGround', 'eatStand', 'knock', 'call', 'phone', 'punch', 'fall', 'swim', 'dive', 'jump', 'carry', 'carryWalk', 'lift', 'place', 'sitBench', 'eatBench', 'phoneReact', 'phoneAway', 'run', 'eatNoodle', 'eatChoco', 'drinkCup']);
+const ACT_SECS = { knock: 1.8, punch: 0.75, kick: 0.85, bow: 2.2, eatNoodle: 5.4, eatChoco: 4.6, drinkCup: 3.6, fall: 2.8, call: 6, eatStand: 4.6, eatBench: 4.6, lift: 1, place: 0.9, phoneReact: 1.6, phoneAway: 0.45 };
 function setPeerPose(peer, name) {
-  if (!NET_POSES.has(name) || peer.pose === name) return;
+  if (peer.pose === name || !(NET_POSES.has(name) || EMOTES.some(([k]) => k === name))) return;
   peer.pose = name;
   peer.poseAt = performance.now();
   const emote = EMOTES.find(([k]) => k === name);
@@ -5660,16 +5916,17 @@ function updatePeers(dt) {
       const mesh = rideMesh(peer, peer.ride);
       mesh.visible = true;
       mesh.position.set(c.x, peer.ride === 'glider' ? c.y : 0, c.z);
-      if (peer.ride === 'motor') { c.still = !peer.moving; leanBike(c, mesh, c.a, dt); } else mesh.rotation.set(0, c.a, 0);
+      if (isBike(peer.ride)) { c.still = !peer.moving; leanBike(c, mesh, c.a, dt); } else mesh.rotation.set(0, c.a, 0);
     }
     m.foot += ((peer.moving ? 0 : 1) - m.foot) * Math.min(1, dt * 9);
     const onCar = peer.ride === 'mobil' || peer.ride === 'ev';
     m.root.visible = !onCar;
     const secs = ACT_SECS[peer.pose];
     m.prog = secs ? clamp((now - (peer.poseAt || now)) / 1000 / secs, 0, 1) : 0;
-    pose(m, peer.ride === 'motor' ? 'ride' : peer.ride === 'glider' ? 'glide' : peer.pose || (peer.moving ? 'walk' : 'stand'), real * 10, real, 0, true);
+    m.pedal = c.pedal || 0;
+    pose(m, peer.ride === 'motor' ? 'ride' : peer.ride === 'sepeda' ? 'pedal' : peer.ride === 'glider' ? 'glide' : peer.pose || (peer.moving ? 'walk' : 'stand'), real * 10, real, 0, true);
     m.root.position.set(c.x, peer.ride === 'glider' ? c.y + 0.08 : 0.18 + (peer.ride ? 0 : c.y), c.z);
-    m.root.rotation.set(0, c.a, peer.ride === 'motor' ? c.lean || 0 : 0, 'YXZ');
+    m.root.rotation.set(0, c.a, isBike(peer.ride) ? c.lean || 0 : 0, 'YXZ');
     const s = project(c.x, (peer.ride === 'glider' ? c.y : 0) + 3.2, c.z);
     if (player.on && s.dist > 60) s.on = false;
     put(peer.tag, s, `${spouseIs(peer.name, true) ? '💞 ' : ''}${peer.name}`);
@@ -5743,17 +6000,21 @@ function updateParticles(dt) {
 }
 
 /* ================= EMOT ================= */
-const EMOTES = [['wave', '👋', 'Dadah'], ['dance', '💃', 'Joget'], ['laugh', '😂', 'Ketawa'], ['heart', '❤️', 'Sayang'], ['clap', '👏', 'Tepuk'], ['sitGround', '🧘', 'Duduk'], ['punch', '👊', 'Pukul'], ['call', '📞', 'Telpon'], ['fall', '😵', 'Jatuh']];
+const EMOTES = [['wave', '👋', 'Dadah'], ['dance', '💃', 'Joget'], ['laugh', '😂', 'Ketawa'], ['heart', '❤️', 'Sayang'], ['clap', '👏', 'Tepuk'], ['sitGround', '🧘', 'Duduk'], ['punch', '👊', 'Pukul'], ['call', '📞', 'Telpon'], ['fall', '😵', 'Jatuh'],
+  ['cry', '😭', 'Nangis'], ['angry', '😡', 'Marah'], ['shock', '😱', 'Kaget'], ['shy', '😳', 'Malu'], ['cool', '😎', 'Keren'], ['peace', '✌️', 'Peace'], ['thumb', '👍', 'Mantap'], ['point', '👉', 'Tunjuk'], ['kick', '🦵', 'Tendang'],
+  ['relax', '😌', 'Santai'], ['lieDown', '🛌', 'Rebahan'], ['behindHead', '🙆', 'Leyeh'], ['bow', '🙇', 'Hormat'], ['barbell', '🏋️', 'Olahraga'], ['read', '📖', 'Baca'], ['laptop', '💻', 'Laptop'], ['photo', '📸', 'Foto'], ['umbrella', '☂️', 'Payung']]; // urutan dipakai jaringan: hanya tambah di belakang
+const LONG_ACTS = { sitGround: 9, relax: 20, lieDown: 20, barbell: 10, read: 14, laptop: 14, umbrella: 14, behindHead: 8 };
 const currentEmote = () => (player.emote && performance.now() < player.emote.until ? player.emote.kind : null);
 function playEmote(kind) {
   if (!player.on) return;
   if (player.ride) { toast('😀 Turun dulu', 'Emot hanya bisa saat jalan kaki'); return; }
   if (player.swim) { toast('🏊 Lagi berenang', 'Naik ke darat dulu'); return; }
   if (kind !== 'fall' && handsFull()) return;
-  if (kind === 'punch') { punch(); return; }
+  if (kind === 'punch' || kind === 'kick') { punch(kind); return; }
   if (kind === 'fall') { fallDown(); return; }
   const e = EMOTES.find(([k]) => k === kind);
-  startAct(kind, kind === 'sitGround' ? 9 : kind === 'call' ? ACT_SECS.call : 3.5);
+  startAct(kind, LONG_ACTS[kind] || ACT_SECS[kind] || 3.5);
+  if (kind === 'photo') setTimeout(() => { if (currentEmote() === 'photo') { fxBurst(player.x + Math.sin(player.yaw), 2, player.z + Math.cos(player.yaw), 8, [0xffffff, 0xdff3ff], 3, 0); sfx('tap'); } }, 900);
   if (e) emojiPop(player.x, 3.6, player.z, e[1]);
   if (kind === 'heart') for (let i = 0; i < 4; i++) setTimeout(() => emojiPop(player.x + rand(-0.8, 0.8), 3.4, player.z + rand(-0.8, 0.8), '💕'), i * 250);
   if (soundOn()) tone(kind === 'laugh' ? 520 : 660, 0.12, 'triangle', 0.04);
@@ -5781,6 +6042,7 @@ const ITEMS = {
   let old = null;
   try { old = JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch { old = null; }
   profile.bag = {};
+  profile.xp = Number.isFinite(old?.xp) ? Math.max(0, old.xp) : 0;
   for (const [id, n] of Object.entries(old?.bag || {})) if (ITEMS[id] && Number.isFinite(n) && n > 0) profile.bag[id] = Math.min(99, Math.floor(n));
   profile.love = {};
   for (const [name, n] of Object.entries(old?.love || {})) if (Number.isFinite(n)) profile.love[name.slice(0, 16)] = clamp(n);
@@ -5792,6 +6054,69 @@ const ITEMS = {
   profile.outbox = {};
   for (const [name, list] of Object.entries(old?.outbox || {})) if (Array.isArray(list)) profile.outbox[name.slice(0, 16)] = list.filter((m) => typeof m?.t === 'string').slice(-20);
 }
+// ---------- level, kartu pemain, hotbar ----------
+const levelOf = (xp) => Math.floor(Math.sqrt(xp / 50)) + 1;
+function addXp(n) {
+  const was = levelOf(profile.xp);
+  profile.xp += n;
+  const now = levelOf(profile.xp);
+  if (now > was) {
+    mall.money += now * 20;
+    toast(`⭐ Naik ke Level ${now}!`, `Bonus $${now * 20}`);
+    if (player.on) fxBurst(player.x, 2.6, player.z, 24, [0xffd23f, 0xffffff, 0x4cb8ff], 5);
+  }
+  saveProfile();
+}
+{ // avatar: wajah & rambut karakter pemain
+  const g = $('avatar').getContext('2d'), hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
+  g.fillStyle = hex(PLAYER_OUTFIT.jacket); g.beginPath(); g.roundRect(18, 98, 88, 40, 12); g.fill();
+  g.fillStyle = hex(SKIN); g.beginPath(); g.roundRect(28, 36, 68, 66, 14); g.fill();
+  g.drawImage(FACE_MAT.happy.map.image, 30, 40, 64, 60);
+  g.fillStyle = hex(PLAYER_OUTFIT.hair); g.beginPath(); g.moveTo(18, 66);
+  for (const [x, y] of [[14, 40], [22, 26], [20, 12], [36, 16], [44, 4], [56, 13], [68, 3], [76, 14], [92, 9], [98, 24], [110, 32], [106, 68], [98, 56], [94, 44], [86, 60], [78, 42], [68, 58], [60, 42], [50, 60], [42, 42], [34, 60], [28, 50]]) g.lineTo(x, y);
+  g.fill();
+}
+const FOODS = ['burger', 'mie', 'coklat'];
+const HOTBAR = [
+  { icon: () => '👊', title: 'Pukul', use: () => punch() },
+  { icon: () => '📱', title: 'HP', use: () => setPhone(!phoneOpen()) },
+  { icon: () => '🎒', title: 'Tas', use: () => { if ($('shopPanel').classList.contains('hidden')) openShop('bag'); else $('shopPanel').classList.add('hidden'); } },
+  { icon: () => ITEMS[FOODS.find((id) => profile.bag[id]) || 'burger'].icon, title: 'Makan', count: () => FOODS.reduce((n, id) => n + (profile.bag[id] || 0), 0), use: () => eatSlot(FOODS.find((id) => profile.bag[id])) },
+  { icon: () => '🥤', title: 'Minum kopi', count: () => profile.bag.kopi || 0, use: () => eatSlot(profile.bag.kopi && 'kopi') },
+];
+function eatSlot(id) {
+  if (!id) { openShop('buy'); toast('🛒 Stok habis', 'Beli makanan dan minuman dulu di sini', 2500); return; }
+  if (/^(eat|drink)/.test(currentEmote() || '')) return; // habiskan yang di tangan dulu
+  useItem(id);
+}
+$('hotbar').replaceChildren(...HOTBAR.map((slot, i) => {
+  const b = el('button');
+  b.title = `${slot.title} (${i + 1})`;
+  b.append(el('small', '', String(i + 1)), el('span', '', slot.icon()), el('u'));
+  b.onclick = () => { b.blur(); hotSlot(i); };
+  return b;
+}));
+function hotSlot(i) { HOTBAR[i].use(); drawHotbar(); }
+function drawHotbar() {
+  HOTBAR.forEach((slot, i) => {
+    const b = $('hotbar').children[i], n = slot.count?.();
+    setText(b.children[1], slot.icon());
+    setText(b.children[2], n ? String(n) : '');
+    b.classList.toggle('empty', n === 0);
+  });
+}
+function drawCard() {
+  const lv = levelOf(profile.xp), from = 50 * (lv - 1) ** 2, to = 50 * lv ** 2;
+  setText($('cardName'), profile.name);
+  setText($('cardLv'), `Lv.${lv}`);
+  setText($('cardMoney'), `💰 $${mall.money}`);
+  $('barXp').style.width = `${(profile.xp - from) / (to - from) * 100}%`;
+  $('barEn').style.width = `${profile.energy}%`;
+  $('barSt').style.width = `${player.sta ?? 100}%`;
+  $('btnRun').classList.toggle('on', !!player.runOn);
+  drawHotbar();
+}
+$('btnRun').addEventListener('pointerdown', (e) => { e.preventDefault(); player.runOn = !player.runOn && !player.winded; drawCard(); });
 function rememberFriend(peer) {
   if (!peer.name || peer.name === profile.name) return;
   profile.friends[peer.name] = Date.now();
@@ -5860,6 +6185,7 @@ function giveItem(id, to) {
     const p = contactOf(to);
     if (!p) return;
     addLove(p.name, item.gift || 5, false);
+    addXp(8);
     say(p, `Wah makasih ${item.icon}! ❤`, false, true, 4);
     addMessage(p.name, { me: true, text: `🎁 Kamu memberi ${item.icon} ${item.name}` });
     answerLater(p.name, p, pick([`Makasih ${profile.name}, aku suka banget! ❤`, 'Kamu baik banget 🥰', `Wah ${item.name}! Makasih ya`]));
@@ -5873,8 +6199,9 @@ function useItem(id) {
     if (player.on && !player.ride && !player.swim && handsFull()) return;
     if (!takeItem(id)) return;
     profile.energy = clamp(profile.energy + item.eat);
-    if (player.on && !player.ride && !player.swim && currentEmote() !== 'fall') startAct('eatStand', ACT_SECS.eatStand);
+    if (player.on && !player.ride && !player.swim && currentEmote() !== 'fall') { const how = { mie: 'eatNoodle', kopi: 'drinkCup', coklat: 'eatChoco' }[id] || 'eatStand'; startAct(how, ACT_SECS[how]); }
     if (player.on) setTimeout(() => emojiPop(player.x, 3.6, player.z, '😋'), 3600);
+    drawHotbar();
     toast(`${item.icon} Nyam!`, `Energi +${item.eat}`);
   } else if (item.fx) {
     if (!takeItem(id)) return;
