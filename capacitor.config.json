@@ -2,13 +2,14 @@
   "appId": "com.sal.kotamini",
   "appName": "Kota Mini",
   "webDir": "dist",
-  "appendUserAgent": " KotaMiniApp/2",
+  "appendUserAgent": " KotaMiniApp/0.1",
   "server": {
     "url": "https://kota-mini.vercel.app",
+    "appStartPath": "/main.html",
     "cleartext": false,
     "errorPath": "offline.html"
   },
   "android": {
-    "backgroundColor": "#101522"
+    "backgroundColor": "#191c48"
   }
 }

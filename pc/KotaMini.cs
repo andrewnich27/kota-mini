@@ -1,5 +1,5 @@
 // Kota Mini untuk PC (Windows 10/11, 64-bit): jendela game sendiri memakai mesin WebView2 bawaan Windows.
-// Game dimuat dari web, jadi update game TIDAK perlu exe baru. Bangun ulang: pc/build.ps1
+// Game dimuat dari web dan nomor versinya harus sama dengan web (lihat rilis.js). Bangun ulang: pc/build.ps1
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -14,12 +14,13 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Kota Mini")]
 [assembly: AssemblyProduct("Kota Mini")]
 [assembly: AssemblyDescription("Kota Mini - kota 3D hidup, main sendiri atau bareng teman")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyFileVersion("0.1.0.0")]
 
 static class Program
 {
-    public const string Home = "https://kota-mini.vercel.app/";
+    public const string Versi = "0.1";
+    public const string Home = "https://kota-mini.vercel.app/main.html";
     public static readonly string Data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KotaMini");
 
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
@@ -93,7 +94,7 @@ sealed class GameWindow : Form
     {
         Text = "Kota Mini";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        BackColor = Color.FromArgb(76, 29, 149);
+        BackColor = Color.FromArgb(25, 28, 72);
         MinimumSize = new Size(640, 400);
         StartPosition = FormStartPosition.CenterScreen;
         Rectangle area = Screen.PrimaryScreen.WorkingArea;
@@ -129,7 +130,7 @@ sealed class GameWindow : Form
             await web.EnsureCoreWebView2Async(env);
             CoreWebView2 core = web.CoreWebView2;
             CoreWebView2Settings s = core.Settings;
-            s.UserAgent = s.UserAgent + " KotaMiniPC/1.0"; // dikenali game, jadi ajakan unduh tidak muncul di sini
+            s.UserAgent = s.UserAgent + " KotaMiniPC/" + Program.Versi; // game hanya mau jalan kalau nomor ini sama dengan versi web
             s.AreDevToolsEnabled = false;
             s.AreDefaultContextMenusEnabled = false;
             s.AreBrowserAcceleratorKeysEnabled = false;
@@ -157,6 +158,23 @@ sealed class GameWindow : Form
                 web.Visible = true;
                 web.BringToFront();
                 web.Focus();
+            };
+            core.DownloadStarting += delegate(object o, CoreWebView2DownloadStartingEventArgs e)
+            {
+                // foto game masuk ke Gambar\Kota Mini, cadangan simpanan ke Dokumen\Kota Mini; jenis lain tidak disimpan di sini
+                string name = Path.GetFileName(e.ResultFilePath), ext = Path.GetExtension(name).ToLowerInvariant();
+                if (ext != ".jpg" && ext != ".json") { e.Cancel = true; if (IsGame(e.DownloadOperation.Uri)) Outside(e.DownloadOperation.Uri); return; } // aplikasi baru diunduh lewat browser
+                try
+                {
+                    string dir = Path.Combine(Environment.GetFolderPath(ext == ".jpg" ? Environment.SpecialFolder.MyPictures : Environment.SpecialFolder.MyDocuments), "Kota Mini");
+                    Directory.CreateDirectory(dir);
+                    string file = Path.Combine(dir, name);
+                    for (int i = 2; File.Exists(file); i++) file = Path.Combine(dir, Path.GetFileNameWithoutExtension(name) + "-" + i + ext);
+                    e.ResultFilePath = file;
+                    e.Handled = true; // tanpa kotak unduhan
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
             };
             core.ContainsFullScreenElementChanged += delegate { if (core.ContainsFullScreenElement != full) ToggleFull(); };
             core.ProcessFailed += delegate(object o, CoreWebView2ProcessFailedEventArgs e)
@@ -216,5 +234,5 @@ sealed class GameWindow : Form
         ResumeLayout();
     }
 
-    const string Offline = "<!doctype html><meta charset=utf-8><body style='margin:0;height:100vh;display:grid;place-content:center;text-align:center;gap:14px;background:linear-gradient(#7c3aed,#ff78be);color:#fff;font:700 20px Segoe UI'><div>Kota Mini belum bisa dimuat.<br><small>Cek internet kamu, lalu coba lagi.</small></div><a href='" + Program.Home + "' style='background:#fff;color:#6d28d9;padding:12px 26px;border-radius:14px;text-decoration:none'>Coba lagi</a>";
+    const string Offline = "<!doctype html><meta charset=utf-8><body style='margin:0;height:100vh;display:grid;place-content:center;text-align:center;gap:14px;background:linear-gradient(#191c48,#8a76f0);color:#fff;font:700 20px Segoe UI'><div>Kota Mini belum bisa dimuat.<br><small>Cek internet kamu, lalu coba lagi.</small></div><a href='" + Program.Home + "' style='background:#fff;color:#6d28d9;padding:12px 26px;border-radius:14px;text-decoration:none'>Coba lagi</a>";
 }

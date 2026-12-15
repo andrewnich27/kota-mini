@@ -1,7 +1,7 @@
 name: Build APK
 
-# APK memuat game dari Vercel, jadi update game TIDAK perlu APK baru.
-# Workflow ini hanya jalan kalau bagian native berubah, atau dijalankan manual.
+# APK memuat game dari Vercel, tapi nomor versinya harus sama dengan versi di web (versi.json).
+# Workflow ini jalan setiap nomor versi atau bagian native berubah, atau dijalankan manual.
 on:
   workflow_dispatch:
   push:
@@ -9,7 +9,9 @@ on:
     paths:
       - capacitor.config.json
       - package.json
+      - versi.json
       - offline.html
+      - android-native/**
       - ikon/**
       - .github/workflows/android.yml
 
@@ -37,6 +39,10 @@ jobs:
       - run: npm run build
       - run: npx cap add android
       - run: npx cap sync android
+      - name: Pasang penyimpan foto ke galeri
+        run: |
+          cp android-native/*.java android/app/src/main/java/com/sal/kotamini/
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
       - name: Kunci layar mendatar
         run: sed -i '0,/<activity/s//<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
       - name: Hak mikrofon, supaya mic tidak lewat izin browser
@@ -46,7 +52,9 @@ jobs:
           grep -q RECORD_AUDIO $M
       - name: Nomor versi & ikon Kota Mini
         run: |
-          sed -i "s/versionCode 1$/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"2.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
+          VERSI=$(node -p "require('./versi.json').versi")
+          echo "VERSI=$VERSI" >> "$GITHUB_ENV"
+          sed -i "s/versionCode 1$/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"$VERSI\"/" android/app/build.gradle
           grep version android/app/build.gradle
           cd android/app/src/main/res
           rm -rf mipmap-anydpi-v26
@@ -65,20 +73,31 @@ jobs:
             mkdir -p "$HOME/.android"
             echo "$KEYSTORE" | tr -d '[:space:]' | base64 --decode > "$HOME/.android/debug.keystore"
           fi
-      - name: Build APK
+      # APK rilis (bukan debug), jadi Android tidak menandainya sebagai aplikasi uji coba
+      - name: Build APK rilis
         working-directory: android
         run: |
+          [ -f "$HOME/.android/debug.keystore" ] || { mkdir -p "$HOME/.android"; keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname "CN=Kota Mini" -keyalg RSA -keysize 2048 -validity 10000; }
+          sed -i '0,/        release {/s//        release {\n            signingConfig signingConfigs.debug/; s/minifyEnabled true/minifyEnabled false/' app/build.gradle
+          grep -q 'signingConfig signingConfigs.debug' app/build.gradle
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "../KotaMini-$VERSI.apk"
+      - name: Periksa tanda tangan, izin, dan versi APK
+        run: |
+          T=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$T/apksigner" verify --verbose "KotaMini-$VERSI.apk"
+          "$T/aapt2" dump badging "KotaMini-$VERSI.apk" | tee isi.txt | grep -E "^package|sdkVersion|targetSdkVersion|uses-permission"
+          ! grep -q application-debuggable isi.txt
       - uses: actions/upload-artifact@v4
         with:
           name: kota-mini-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: KotaMini-*.apk
           if-no-files-found: error
-      - name: Taruh APK di Releases (dipakai tombol unduh di game)
+      - name: Taruh APK di Releases (dipakai tombol unduh di halaman depan)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk KotaMini.apk
+          cp "KotaMini-$VERSI.apk" KotaMini.apk
           gh release view android >/dev/null 2>&1 || gh release create android --title "Kota Mini untuk Android" --notes "Unduh KotaMini.apk, buka, lalu Instal."
-          gh release upload android KotaMini.apk --clobber
+          gh release upload android "KotaMini-$VERSI.apk" KotaMini.apk --clobber

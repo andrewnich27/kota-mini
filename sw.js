@@ -1,8 +1,8 @@
 // Service worker: menyimpan game di perangkat supaya tetap bisa dibuka tanpa internet.
 // Halaman game: ambil dari internet dulu (selalu versi terbaru), kalau gagal pakai simpanan.
 // Library 3D & online (cdn.jsdelivr.net): versinya dikunci, jadi cukup diunduh sekali.
-const CACHE = 'kota-mini-v1';
-const CORE = ['./', './index.html', './offline.html'];
+const CACHE = 'kota-mini-v2';
+const CORE = ['./', './main.html', './offline.html'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((response) => remember(request, response))
         .catch(async () => (await caches.match(request, { ignoreSearch: true }))
-          || (request.mode === 'navigate' ? caches.match('./index.html') : Response.error()))
+          || (request.mode === 'navigate' ? caches.match(/main/.test(url.pathname) ? './main.html' : './') : Response.error()))
     );
   } else if (url.hostname === 'cdn.jsdelivr.net') {
     event.respondWith(caches.match(request).then((hit) => hit || fetch(request).then((response) => remember(request, response))));

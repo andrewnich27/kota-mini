@@ -1,14 +1,18 @@
 # Kota Mini
 
-Simulasi kota 3D. Seluruh game ada di `index.html`.
-Web: https://kota-mini.vercel.app
+Game kota anime 3D untuk PC Windows dan Android. Seluruh game ada di `main.html`.
+Web: https://kota-mini.vercel.app (`index.html`) hanya halaman unduhan. Game-nya dimainkan lewat aplikasi.
 
 ## Update game
 
-- Sebelum repo disambungkan ke Vercel: `vercel.cmd --prod`
-- Sesudah disambungkan (Vercel > Settings > Git > Connect): cukup commit dan push.
+Setiap update menaikkan nomor versi. Aplikasi bernomor lain tidak bisa main dan diminta unduh ulang.
 
-APK memuat game dari alamat di atas, jadi tidak perlu pasang ulang. Tutup dan buka lagi aplikasinya.
+1. `node rilis.js 0.2` mengganti nomor di `versi.json`, `capacitor.config.json`, dan `pc/KotaMini.cs`.
+2. `powershell -ExecutionPolicy Bypass -File pc\build.ps1` membangun ulang exe dengan nomor baru.
+3. Commit dan push. Vercel memasang web + exe, GitHub Actions membuat APK. `build.js` gagal kalau nomornya tidak sama.
+
+Tombol Android di web aktif sendiri begitu APK versi itu selesai dibuat (beberapa menit). Selama itu APK lama masih bisa main.
+Di `localhost` pemeriksaan versi dimatikan, jadi `main.html` bisa langsung dicoba di browser.
 
 ## Membuat APK (sekali saja)
 
@@ -28,7 +32,11 @@ APK memuat game dari alamat di atas, jadi tidak perlu pasang ulang. Tutup dan bu
 
 ## Aplikasi PC & Android
 
-- PC: `pc/KotaMini.exe` (disalin ke `/unduh/KotaMini.exe` saat deploy). Bangun ulang dengan
-  `powershell -ExecutionPolicy Bypass -File pc\build.ps1`; hanya perlu kalau `pc/KotaMini.cs` atau ikonnya berubah.
-- Android: workflow Build APK menaruh `KotaMini.apk` di Releases (tag `android`), dipakai tombol unduh di layar awal.
-- Daftar server online: `api/servers.js` (Runtime Cache Vercel).
+- PC: `pc/KotaMini.exe` (disalin ke `/unduh/KotaMini.exe` saat deploy). Foto masuk `Gambar\Kota Mini`, cadangan simpanan masuk `Dokumen\Kota Mini`.
+- Android: workflow Build APK menaruh `KotaMini-<versi>.apk` di Releases (tag `android`). Kode Java tambahan ada di `android-native/` (foto ke galeri).
+- `api/apk.js` memeriksa apakah APK versi sekarang sudah ada, `api/servers.js` daftar server online, `api/turn.js` kredensial TURN.
+
+## Simpanan
+
+Tersimpan di perangkat masing-masing (`localStorage`), dengan satu salinan cadangan kalau yang utama rusak.
+`api/pindah.js` menitipkan simpanan 24 jam lewat kode 8 huruf untuk pindah perangkat (Runtime Cache Vercel, bukan database permanen).
