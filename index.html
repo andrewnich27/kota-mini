@@ -318,7 +318,68 @@ body.pov.touch #btnPunch { display: none; } /* sudah ada di hotbar */
   body.pov:not(.menu-open) #top { top: 52px; }
   body.pov.touch:not(.menu-open) #playerCard { top: 94px; }
 }
+/* ================= v6: layar loading, pilihan grafik, tombol HP ================= */
+body { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+input, #log, #chatLog, #phoneMessages { user-select: text; -webkit-user-select: text; }
+#splash { position: fixed; inset: 0; z-index: 18; overflow: hidden; background: linear-gradient(#58b4f8, #bfe6ff 70%); transition: opacity .55s ease; }
+#splash.off { opacity: 0; pointer-events: none; }
+#splash.off * { animation-play-state: paused; }
+#splash .mid { position: absolute; left: 0; right: 0; top: 15%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.logo, #startCard h1 { font: 900 56px/1 "Segoe UI", system-ui, sans-serif; color: #fff; text-shadow: -3px -3px 0 #1d4f9e, 3px -3px 0 #1d4f9e, -3px 3px 0 #1d4f9e, 3px 3px 0 #1d4f9e, 0 -4px 0 #1d4f9e, 0 7px 0 #143a78; }
+#splash .logo { font-size: clamp(44px, 9vmin, 84px); }
+#splash .sub { color: #fff; font-weight: 700; font-size: 15px; background: #173668; border-radius: 10px; padding: 3px 14px; }
+#splash .load { width: min(300px, 70vw); height: 16px; margin-top: 8px; padding: 3px; border-radius: 10px; background: #173668; }
+#splash .load i { display: block; height: 100%; border-radius: 7px; background: linear-gradient(#ffe06b, #ffb81f); transform-origin: left; transform: scaleX(.04); transition: transform 1.6s cubic-bezier(.2, .7, .3, 1); }
+#splash small { color: #173668; font-weight: 700; font-size: 13px; }
+#splash .city { position: absolute; left: 0; right: 0; bottom: 46px; height: 34%; }
+#splash .city svg { display: block; width: 100%; height: 100%; }
+#splash .road { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: repeating-linear-gradient(90deg, #fff 0 34px, transparent 34px 72px) 0 50% / auto 4px repeat-x, #4a5468; border-top: 5px solid #dde3ec; }
+#splash .car { position: absolute; left: 0; bottom: 14px; width: 84px; animation: drive 3.4s linear infinite; }
+#splash .sun { position: absolute; right: 12%; top: 9%; width: 74px; height: 74px; border-radius: 50%; background: #ffe27a; box-shadow: 0 0 0 14px rgba(255,236,160,.4); }
+#splash .cloud { position: absolute; width: 120px; height: 34px; border-radius: 20px; background: #fff; box-shadow: 26px -16px 0 2px #fff, 54px -8px 0 0 #fff; opacity: .92; animation: drift 14s ease-in-out infinite alternate; }
+#splash .cloud.a { left: 8%; top: 16%; } #splash .cloud.b { left: 66%; top: 30%; animation-duration: 19s; }
+@keyframes drive { from { transform: translateX(-100px); } to { transform: translateX(100vw); } }
+@keyframes drift { to { transform: translateX(70px); } }
+#start:not(.hidden) #startCard { animation: cardIn .5s .15s cubic-bezier(.2, 1.1, .4, 1) backwards; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(26px) scale(.96); } }
+#startCard { gap: 11px; padding: 22px 30px; max-width: calc(100vw - 24px); }
+#startQuality { width: 100%; }
+#startQuality > span { display: block; font-weight: 800; font-size: 13px; margin-bottom: 5px; }
+#startQuality > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#startQuality button { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 88px; padding: 8px 4px 7px; border-radius: 12px; background: rgba(14,36,82,.6); line-height: 1.2; }
+#startQuality button b { font-size: 13px; } #startQuality button small { font-size: 10.5px; font-weight: 500; color: #cfe2ff; }
+#startQuality button.on { background: linear-gradient(#ffd95a, #ffb81f); border-color: #fff; color: #2b2300; box-shadow: 0 3px 0 rgba(13,34,74,.45); }
+#startQuality button.on small { color: #5a4700; }
+.sig { display: block; width: 26px; height: 16px; margin-bottom: 3px; --on: currentColor; --off: rgba(127,150,190,.45); background:
+  linear-gradient(var(--on) 0 0) 0 100% / 5px 5px no-repeat, linear-gradient(var(--b2, var(--off)) 0 0) 7px 100% / 5px 9px no-repeat, linear-gradient(var(--b3, var(--off)) 0 0) 14px 100% / 5px 12px no-repeat, linear-gradient(var(--b4, var(--off)) 0 0) 21px 100% / 5px 16px no-repeat; }
+.s2, .s3, .s4 { --b2: currentColor; } .s3, .s4 { --b3: currentColor; } .s4 { --b4: currentColor; }
+#howTo { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 12px; max-width: 400px; font-size: 12px; color: #e2eeff; }
+#howTo kbd { font: 700 11px system-ui, sans-serif; background: #fff; color: #173668; border-radius: 5px; padding: 1px 6px; box-shadow: 0 2px 0 rgba(13,34,74,.5); margin-right: 3px; }
+#playerName { border-radius: 12px; user-select: text; }
+.pick { display: inline-flex; align-items: center; gap: 7px; }
+.pick::after { content: ''; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+#pickMenu { z-index: 12; display: flex; flex-direction: column; gap: 4px; padding: 7px; min-width: 170px; }
+#pickMenu.hidden { display: none; }
+#pickMenu button { text-align: left; min-height: 38px; padding: 4px 12px; }
+#pickMenu button.on { background: linear-gradient(#ffd95a, #ffb81f); border-color: #fff; color: #2b2300; }
+#error { z-index: 20; gap: 12px; }
+body.pov #exitPlayer { bottom: 84px; }
+/* tombol HP: ikon + tulisan, tanpa huruf keyboard */
+:is(#btnJump, #btnRun) span, body.touch #driveBar button span { display: block; line-height: 1.05; }
+:is(#btnJump, #btnRun) small, body.touch #driveBar button small { display: block; font-size: 10px; line-height: 1.1; font-weight: 700; }
+body.pov.touch #driveBar button { width: 56px; height: 56px; min-height: 56px; font-size: 19px; overflow: hidden; }
+body.pov.touch #driveBar button small { font-size: 9px; letter-spacing: -.2px; }
+#btnRun { font-size: 21px; } #btnJump { font-size: 24px; padding: 0; }
+@media (max-width: 520px) { body.pov.menu-open #playerCard { display: none; } body.pov.menu-open #top { top: 52px; left: 4px; right: 4px; } #startCard { padding: 18px 14px; } #startQuality button { min-width: 0; } #startQuality button small { font-size: 9.5px; } }
+@media (max-height: 420px) {
+  #start { padding: 4px; }
+  #startCard { gap: 6px; padding: 10px 24px; } #startCard h1 { font-size: 32px; } #startCard p { display: none; }
+  #playerName { padding: 5px 10px; } #btnStart, #btnOnline { padding: 6px 22px; font-size: 16px; }
+  #startQuality > span { display: none; } #startQuality button { padding: 5px 4px; } #howTo { font-size: 11px; }
+  #splash .mid { top: 7%; gap: 8px; }
+}
 </style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -326,7 +387,19 @@ body.pov.touch #btnPunch { display: none; } /* sudah ada di hotbar */
 } }
 </script>
 </head>
-<body>
+<body class="intro">
+<div id="splash">
+  <div class="sun"></div><div class="cloud a"></div><div class="cloud b"></div>
+  <div class="city"><svg viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="#9fd0fb"><path d="M0 260V150h70v-40h60v60h60V90h80v90h70v-60h60v70h80V80h70v90h80v-50h70v60h60V100h80v70h70v-40h60v50h80V95h70v85h60V140h80v120z"/></g>
+    <g fill="#fff"><path d="M60 260V120h90v140zM430 260V70h100v190zM830 260V110h90v150z"/></g><path fill="#2f6fb8" d="M250 260V95h90v165zM1010 260V80h90v180z"/>
+    <g fill="#5fb0ee"><path d="M72 135h66v14H72zM72 161h66v14H72zM72 187h66v14H72zM445 86h70v15h-70zM445 114h70v15h-70zM445 142h70v15h-70zM445 170h70v15h-70zM842 126h66v14h-66zM842 152h66v14h-66zM842 178h66v14h-66z"/><path fill="#9fd6ff" d="M262 110h66v12h-66zM262 134h66v12h-66zM262 158h66v12h-66zM262 182h66v12h-66zM1022 96h66v12h-66zM1022 120h66v12h-66zM1022 144h66v12h-66zM1022 168h66v12h-66z"/></g>
+    <path fill="#fff1d2" d="M610 175h130v60H610z"/><path fill="#cf4b36" d="M595 178l80-55 80 55z"/><path fill="#8a5a3c" d="M662 198h26v37h-26z"/><path fill="#5fb0ee" d="M624 192h26v20h-26zM700 192h26v20h-26z"/>
+    <g fill="#4fb84a"><circle cx="195" cy="200" r="28"/><circle cx="390" cy="205" r="25"/><circle cx="570" cy="203" r="26"/><circle cx="790" cy="203" r="27"/><circle cx="965" cy="203" r="27"/><circle cx="1150" cy="200" r="30"/></g>
+    <path fill="#74c94a" d="M0 222h1200v38H0z"/></svg></div>
+  <div class="road"><svg class="car" viewBox="0 0 90 40" aria-hidden="true"><path fill="#e5322d" d="M4 30V20l14-3L30 5h28l13 12 13 3q4 1 4 5v5z"/><path fill="#2b4163" d="M24 17l9-9h10v9zM47 17V8h9l9 9z"/><g fill="#1a1c22"><circle cx="23" cy="31" r="8"/><circle cx="67" cy="31" r="8"/></g><g fill="#cdd3dc"><circle cx="23" cy="31" r="4"/><circle cx="67" cy="31" r="4"/></g></svg></div>
+  <div class="mid"><b class="logo">Kota Mini</b><span class="sub">Diorama Kota Hidup</span><div class="load"><i id="loadBar"></i></div><small id="loadText">Menyiapkan kota…</small></div>
+</div>
 <canvas id="view"></canvas>
 <div id="labels"></div>
 <header id="top" class="glass">
@@ -366,8 +439,8 @@ body.pov.touch #btnPunch { display: none; } /* sudah ada di hotbar */
 <div id="mobileBar"><button id="tabPeople">👥 Warga</button><button id="tabLog">📝 Log</button></div>
 <button id="showUI" title="Tampilkan UI (H)">👁 UI</button>
 <button id="exitPlayer" class="hidden">🗺 Lihat Kota</button>
-<button id="btnJump" aria-label="Lompat">⤒</button>
-<button id="btnRun" aria-label="Lari">🏃</button>
+<button id="btnJump" aria-label="Lompat"><span>⤒</span><small>Lompat</small></button>
+<button id="btnRun" aria-label="Lari"><span>🏃</span><small>Lari</small></button>
 <div id="oxyBar" class="hidden"><span>🫧 Oksigen</span><i><b id="oxyFill"></b></i></div>
 <div id="playerCard" class="glass"><canvas id="avatar" width="124" height="124"></canvas><div><div class="who"><b id="cardName"></b><span id="cardLv"></span></div><div class="meter" title="Pengalaman">⭐<i><em id="barXp" style="background:#ffd23f"></em></i></div><div class="meter" title="Energi">❤️<i><em id="barEn" style="background:#f0414f"></em></i></div><div class="meter" title="Stamina lari">⚡<i><em id="barSt" style="background:#ffc42e"></em></i></div><div id="cardMoney"></div></div></div>
 <canvas id="minimap" class="glass hidden" width="190" height="124"></canvas>
@@ -384,6 +457,7 @@ body.pov.touch #btnPunch { display: none; } /* sudah ada di hotbar */
 <div id="sleepFade">😴 Zzz…</div>
 <div id="driveBar" class="hidden"><div id="flyBar" class="hidden"><button data-key="rise">⬆ Naik (R)</button><button data-key="sink">⬇ Turun (F)</button></div><button id="btnSleep" class="hidden">🛏 Tidur</button><button id="btnKnock" class="hidden">🚪 Ketuk (K)</button><button id="btnCarry" class="hidden">📦 Angkat (C)</button><button id="btnPunch" class="hidden">👊 Pukul (F)</button><button id="btnVehicle">🚘 Kendaraan (V)</button><button id="btnRide" class="hidden">🚗 Naik (E)</button><button id="btnOrder" class="hidden">📦 Order (T)</button><button id="btnHorn">📢 Klakson (Q)</button></div>
 <div id="dpad" aria-label="Joystick gerak"><div id="stickKnob"></div></div>
+<div id="pickMenu" class="glass hidden"></div>
 <div id="start" class="hidden">
   <div id="startCard" class="glass">
     <h1>Kota Mini</h1>
@@ -391,14 +465,17 @@ body.pov.touch #btnPunch { display: none; } /* sudah ada di hotbar */
     <input id="playerName" maxlength="16" placeholder="Nama kamu siapa?" autocomplete="off" aria-label="Nama pemain">
     <div id="modeButtons"><button id="btnStart">🎮 Main Offline</button><button id="btnOnline">🌐 Main Online</button></div>
     <small id="startNote">Online: main bareng teman, maks 20 orang per server (butuh internet)</small>
-    <label>Grafik: <select id="startQuality"><option value="hemat">Hemat</option><option value="seimbang">Seimbang</option><option value="tinggi">Tinggi</option><option value="ultra">Ultra HD</option></select></label>
+    <div id="startQuality" role="radiogroup" aria-label="Grafik"><span>Grafik</span><div>
+      <button data-q="hemat"><i class="sig s1"></i><b>Hemat</b><small>Paling ringan</small></button><button data-q="seimbang"><i class="sig s2"></i><b>Seimbang</b><small>Ada bayangan</small></button><button data-q="tinggi"><i class="sig s3"></i><b>Tinggi</b><small>Lebih tajam</small></button><button data-q="ultra"><i class="sig s4"></i><b>Ultra HD</b><small>Buat PC kuat</small></button>
+    </div></div>
+    <div id="howTo"></div>
   </div>
 </div>
 <div id="updateBar" class="glass hidden"><span id="updateText">✨ Ada versi baru</span><button id="updateNow">Muat ulang</button><button id="updateLater" class="hidden">Nanti</button></div>
-<div id="error">Gagal memuat Three.js. Cek koneksi internet, lalu muat ulang halaman.</div>
+<div id="error"><p>Kota belum bisa dimuat. Cek koneksi internet kamu.</p><button onclick="location.reload()">Coba lagi</button></div>
 <script>
 // Kalau modul dari CDN tidak termuat, tampilkan pesan.
-setTimeout(() => { if (!window.kota) document.getElementById('error').style.display = 'grid'; }, 12000);
+setTimeout(() => { if (!window.kotaJalan) document.getElementById('error').style.display = 'grid'; }, 30000);
 </script>
 
 <script type="module">
@@ -408,6 +485,16 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const $ = (id) => document.getElementById(id);
+// layar loading: isi bar, lalu beri browser waktu menggambarnya sebelum lanjut kerja berat
+function loading(part, text) {
+  $('loadBar').style.transform = `scaleX(${part})`;
+  $('loadText').textContent = text;
+  return new Promise((r) => { const t = setTimeout(r, 120); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); r(); }, 0)); });
+}
+let rescale = false;
+let splashFrames = 0; // > 0: tirai loading dibuka setelah sekian gambar selesai, jadi tidak patah-patah
+function dropSplash(frames = 4) { splashFrames = frames; }
+await loading(0.35, 'Membangun gedung & jalan…');
 const APP_VERSION = '__VERSION__'; // diganti otomatis oleh build.js saat deploy
 const devBuild = APP_VERSION.startsWith('__');
 // simpan game di perangkat supaya bisa dibuka tanpa internet
@@ -1481,6 +1568,7 @@ for (const x of [-46, 0, 46]) for (const s of [-1, 1]) {
   m.geometry.dispose();
   m.geometry = mergeGeometries(stopFaces);
 }
+await loading(0.6, 'Menanam pohon & menyalakan lampu…');
 addClutter(solid);
 solid.build(); foliage.build(matLeaf); flat.build(matVC, false, true); windows.build(matWindow, false, false); lamps.build(matLamp, false, false);
 const glowMesh = glows.build(matGlow, false, false);
@@ -2175,6 +2263,7 @@ function makeVehicle(type, color, owner, rider, ev = false, look = '') {
   return v;
 }
 
+await loading(0.8, 'Memanggil warga kota…');
 const people = [];
 for (const c of CAST) {
   const p = { ...c, mesh: makeCharacter(c), place: c.home, pts: [], key: '', off: Math.round(rand(-12, 12)), x: 0, y: 0, z: 0, yaw: 0,
@@ -4247,8 +4336,25 @@ function updateCityFx(dt, real) {
 }
 
 // di layar sentuh tombol aksi cukup ikonnya supaya layar lega
-const tapLabel = (text) => isMobile ? text.split(' ')[0] : text;
-if (isMobile) for (const b of document.querySelectorAll('#driveBar button, #flyBar button')) { b.title = b.textContent; b.textContent = tapLabel(b.textContent); }
+// PC: tulisan + huruf keyboard, mis. "🚗 Naik (E)". HP: ikon + tulisan pendek, tanpa huruf keyboard.
+const noKey = (text) => text.replace(/\s*\((?:[A-Z]|Esc)\)/g, '');
+function setTap(b, text) {
+  if (!isMobile) { if (b.textContent !== text) b.textContent = text; return; }
+  const clean = noKey(text);
+  if (b.dataset.tap === clean) return;
+  b.dataset.tap = clean;
+  const cut = clean.indexOf(' '), icon = document.createElement('span'), word = document.createElement('small');
+  icon.textContent = clean.slice(0, cut);
+  word.textContent = clean.slice(cut + 1).split(' · ').pop().replace('Kendaraan', 'Panggil');
+  b.replaceChildren(icon, word);
+}
+if (isMobile) {
+  for (const b of document.querySelectorAll('#driveBar button')) setTap(b, b.textContent);
+  for (const b of document.querySelectorAll('[title]')) b.title = noKey(b.title);
+}
+$('howTo').innerHTML = (isMobile
+  ? ['🕹️ Jempol kiri: jalan', '⤒ Lompat', '🏃 Lari', '🚗 Naik & turun kendaraan']
+  : ['<kbd>W A S D</kbd>Jalan', '<kbd>Spasi</kbd>Lompat', '<kbd>Shift</kbd>Lari', '<kbd>E</kbd>Naik kendaraan', '<kbd>F</kbd>Pukul']).map((t) => `<span>${t}</span>`).join('');
 
 /* ================= UPGRADE TECH HUB & PABRIK ================= */
 const UPGRADES = { tech: { name: 'Tech Hub', unit: 'drone', extra: '+1 drone & armada 15% lebih cepat' }, factory: { name: 'Pabrik', unit: 'truk', extra: '+1 truk logistik & armada 15% lebih cepat' } };
@@ -4428,14 +4534,14 @@ function updateOrder(real) {
   button.classList.toggle('hidden', !order && !canDeliver());
   beacon.visible = !!order;
   button.disabled = !!order;
-  if (!order) { setText(button, tapLabel('📦 Order (T)')); return; }
+  if (!order) { setTap(button, '📦 Order (T)'); return; }
   beacon.position.set(order.x, 0, order.z);
   beacon.userData.icon.position.y = 7 + Math.sin(real * 3) * 0.5;
   const distance = Math.hypot(order.x - player.x, order.z - player.z);
-  setText(button, tapLabel(`📍 ${PLACES[order.to].name} · ${Math.round(distance)} m`));
+  setTap(button, `📍 ${PLACES[order.to].name} · ${Math.round(distance)} m`);
   if (order.foot || distance > 6 || !canDeliver()) return;
   if (player.ride.type === 'glider' && player.alt > 9) {
-    if (!order.warned) { order.warned = true; toast('🛸 Terlalu tinggi', 'Turunkan glider (F) untuk mengantar'); }
+    if (!order.warned) { order.warned = true; toast('🛸 Terlalu tinggi', isMobile ? 'Tahan tombol ⬇ Turun untuk mengantar' : 'Turunkan glider (F) untuk mengantar'); }
     return;
   }
   mall.money += order.reward;
@@ -4603,7 +4709,7 @@ function setPlayer(on) {
   document.body.classList.remove('menu-open');
   if (on) {
     $('info').classList.add('hidden');
-    toast('🎮 Selamat main', isMobile ? 'Jempol kiri untuk jalan · geser layar untuk lihat sekitar' : 'WASD jalan · Spasi lompat · seret mouse lihat sekitar · E naik kendaraan · Shift lari · 1–5 barang');
+    toast('🎮 Selamat main', isMobile ? 'Jempol kiri: jalan · geser layar: lihat sekitar · tombol kanan: lompat, lari, naik' : 'WASD jalan · Spasi lompat · seret mouse lihat sekitar · E naik kendaraan · Shift lari · 1–5 barang');
   }
   if (!on) { releaseCarton('drop'); Object.assign(player, { seat: null, emote: null, speed: 0 }); }
   if (!on && player.ride) {
@@ -4845,7 +4951,8 @@ function updatePlayer(dt, real) {
     player.inside = null;
     flyGlider(dt, real, turn, move);
     $('btnRide').classList.remove('hidden');
-    setText($('btnRide'), tapLabel('🛬 Turun (E)'));
+    setTap($('btnRide'), '🛬 Mendarat (E)');
+    $('btnPunch').classList.add('hidden');
     placeCamera(1 - Math.exp(-9 * dt));
     return;
   }
@@ -4895,7 +5002,7 @@ function updatePlayer(dt, real) {
         player.emote = null;
         fxBurst(player.x, -0.5, player.z, 30, [0xffffff, 0x9fd8ff, 0x63bcd4], 4, 9);
         sfx('splash');
-        if (!player.swamOnce) { player.swamOnce = true; toast('🏊 Berenang', `${isMobile ? 'Tombol ⤒' : 'Spasi'} untuk menyelam · awasi oksigen`); }
+        if (!player.swamOnce) { player.swamOnce = true; toast('🏊 Berenang', `${isMobile ? 'Tombol Selam' : 'Spasi'} untuk menyelam · awasi oksigen`); }
       } else { player.y = 0; player.vy = 0; player.diveUntil = 0; }
     }
     if (swim) updateSwim(dt);
@@ -4972,18 +5079,18 @@ function updatePlayer(dt, real) {
   }
   const door = nearDoor();
   $('btnKnock').classList.toggle('hidden', !door);
-  $('btnPunch').classList.toggle('hidden', !!v || !!player.swim);
+  $('btnPunch').classList.toggle('hidden', !!v || !!player.ride || !!player.swim);
   const slide = 1 - seg((performance.now() - (player.slide?.at ?? 0)) / 450, 0, 1); // melangkah naik/turun kendaraan
   m.root.position.set(player.x + (slide ? (player.slide.x - player.x) * slide : 0), 0.18 + player.y + Math.sin(slide * Math.PI) * 0.2, player.z + (slide ? (player.slide.z - player.z) * slide : 0));
   m.root.rotation.set(0, player.yaw, isBike(v?.type) ? v.lean || 0 : 0, 'YXZ');
   const boxNear = !v && !player.swim && (player.carry || nearCarton());
   $('btnCarry').classList.toggle('hidden', !boxNear);
-  if (boxNear) setText($('btnCarry'), tapLabel(player.carry ? '📦 Taruh (C)' : '📦 Angkat (C)'));
+  if (boxNear) setTap($('btnCarry'), player.carry ? '📦 Taruh (C)' : '📦 Angkat (C)');
   arrow.position.set(player.x, (v ? 4 : 3.7) + Math.sin(real * 3) * 0.14, player.z);
   arrow.rotation.y = real * 2;
   const can = v || nearRide();
   $('btnRide').classList.toggle('hidden', !can);
-  if (can) setText($('btnRide'), tapLabel(v ? '🚶 Turun (E)' : `${RIDE_ICON(can)} Naik (E)`));
+  if (can) setTap($('btnRide'), v ? '🚶 Turun (E)' : `${RIDE_ICON(can)} Naik (E)`);
   placeCamera(1 - Math.exp(-12 * dt));
 }
 $('btnRide').onclick = (e) => { e.currentTarget.blur(); toggleRide(); };
@@ -5502,12 +5609,42 @@ $('speeds').onclick = (e) => {
 };
 $('btnSkip').onclick = () => { skipping = true; for (let i = 0; i < 300; i++) step(0.2); skipping = false;cash.length = 0; talks.length = 0; people.forEach((p) => { p.talking = false; p.bubble = null; }); refreshUI(); };
 $('weatherSel').onchange = (e) => { sim.forced = e.target.value === 'auto' ? null : e.target.value; if (sim.forced) sim.weather = sim.forced; refreshUI(); };
-function chooseQuality(name) {
-  $('quality').value = $('startQuality').value = name;
+function chooseQuality(name, remember = true) {
+  if (!QUALITY[name]) name = isMobile ? 'hemat' : 'seimbang';
+  $('quality').value = name;
+  for (const b of $('startQuality').querySelectorAll('button')) { b.classList.toggle('on', b.dataset.q === name); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', b.dataset.q === name); }
+  if (remember) try { localStorage.setItem('kotaMini.grafik', name); } catch { /* penyimpanan penuh */ }
   setQuality(name);
+  syncPicks();
 }
+// menu pilihan bergaya game, pengganti dropdown bawaan browser
+const picks = ['weatherSel', 'quality'].map((id) => {
+  const sel = $(id), b = el('button', 'pick', '');
+  sel.classList.add('hidden');
+  b.title = id === 'quality' ? 'Kualitas grafik' : 'Cuaca';
+  sel.after(b);
+  b.onclick = (e) => {
+    e.stopPropagation();
+    const menu = $('pickMenu'), same = menu.dataset.for === id && !menu.classList.contains('hidden');
+    menu.classList.toggle('hidden', same);
+    if (same) return;
+    menu.dataset.for = id;
+    menu.replaceChildren(...[...sel.options].map((o) => {
+      const item = el('button', o.value === sel.value ? 'on' : '', o.textContent.replace('Grafik: ', ''));
+      item.onclick = () => { sel.value = o.value; sel.dispatchEvent(new Event('change')); menu.classList.add('hidden'); syncPicks(); };
+      return item;
+    }));
+    const r = b.getBoundingClientRect();
+    menu.style.left = `${Math.max(6, Math.min(r.left, innerWidth - menu.offsetWidth - 6))}px`;
+    menu.style.top = `${Math.max(6, Math.min(r.bottom + 6, innerHeight - menu.offsetHeight - 6))}px`;
+  };
+  return { sel, b };
+});
+function syncPicks() { for (const { sel, b } of picks) setText(b, sel.selectedOptions[0]?.textContent || ''); }
+addEventListener('pointerdown', (e) => { if (!e.target.closest('#pickMenu, .pick')) $('pickMenu').classList.add('hidden'); });
+syncPicks();
 $('quality').onchange = (e) => chooseQuality(e.target.value);
-$('startQuality').onchange = (e) => chooseQuality(e.target.value);
+$('startQuality').onclick = (e) => { const b = e.target.closest('button'); if (b) chooseQuality(b.dataset.q); };
 // tampak depan agak rendah, supaya toko di semua lantai kelihatan
 $('btnMall').onclick = () => {
   setPlayer(false);
@@ -5608,6 +5745,9 @@ function start(mode = 'offline') {
   }
   started = true;
   if (isMobile) goFullscreen();
+  $('loadText').textContent = mode === 'online' ? 'Nyambung ke kota online…' : 'Masuk ke kota…';
+  $('splash').classList.remove('off'); // tirai sebentar sambil kamera pindah ke pemain
+  dropSplash(12);
   $('start').classList.add('hidden');
   document.body.classList.remove('intro');
   controls.autoRotate = false;
@@ -5675,7 +5815,7 @@ const contacts = () => people.filter((p) => !p.vacant);
 const contactOf = (id) => contacts().find((p) => p.name === id);
 const phoneOpen = () => !$('phone').classList.contains('hidden');
 const colorOf = (p) => '#' + p.color.toString(16).padStart(6, '0');
-const el = (tag, cls, text) => {
+function el(tag, cls, text) {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
   if (text !== undefined) node.textContent = text; // selalu teks biasa, bukan HTML
@@ -6504,6 +6644,8 @@ function drawCard() {
   $('barEn').style.width = `${profile.energy}%`;
   $('barSt').style.width = `${player.sta ?? 100}%`;
   $('btnRun').classList.toggle('on', !!player.runOn);
+  setText($('btnRun').lastElementChild, player.runOn ? 'Jalan' : 'Lari');
+  setText($('btnJump').lastElementChild, player.swim ? 'Selam' : 'Lompat');
   drawHotbar();
 }
 $('btnRun').addEventListener('pointerdown', (e) => { e.preventDefault(); player.runOn = !player.runOn && !player.winded; drawCard(); });
@@ -6897,7 +7039,9 @@ function frame(now) {
   if (player.on) updatePlayer(dt, now / 1000);
   else controls.update(dt);
   if (shadowDirty && quality.shadow) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
+  if (rescale) { rescale = false; resize(); } // tepat sebelum menggambar, supaya layar tidak berkedip kosong
   renderer.render(scene, activeCamera());
+  if (splashFrames && --splashFrames === 0) $('splash').classList.add('off');
   updateLabels(dt);
   if ((uiTimer -= dt) <= 0) { uiTimer = 0.35; refreshUI(); if (tool) refreshDecorBar(); }
   if ((saveTimer -= dt) <= 0) { saveTimer = 4; save(); }
@@ -6907,18 +7051,22 @@ function frame(now) {
     const fps = frames * 1000 / (now - window0);
     setText($('fps'), `${Math.round(fps)} fps`);
     slow = fps < Math.min(30, quality.fps * 0.75) ? slow + 1 : 0; // resolusi hanya turun kalau benar-benar patah-patah
-    if (slow >= 2 && autoScale > 0.65) { autoScale -= 0.1; slow = 0; resize(); }
-    else if (fps > quality.fps * 0.95 && autoScale < 1) { autoScale = Math.min(1, autoScale + 0.05); resize(); }
+    if (slow >= 2 && autoScale > 0.65) { autoScale -= 0.1; slow = 0; rescale = true; }
+    else if (fps > quality.fps * 0.95 && autoScale < 1) { autoScale = Math.min(1, autoScale + 0.05); rescale = true; }
     frames = 0;
     window0 = now;
   }
 }
-chooseQuality(isMobile ? 'hemat' : 'seimbang');
+await loading(1, 'Sebentar lagi…');
+chooseQuality(localStorage.getItem('kotaMini.grafik') || (isMobile ? 'hemat' : 'seimbang'), false);
 updateSignals();
 log('Selamat datang di Kota Mini!');
 showStart();
 if (sessionStorage.getItem('kotaMini.lanjut') && profile.name) { sessionStorage.removeItem('kotaMini.lanjut'); start(sessionStorage.getItem('kotaMini.mode') || 'offline'); }
 window.kota = { ITEMS, openShop, useItem, giveItem, playEmote, propose, wedding, fxBurst, fireworks, addLove, decorList: decor, net, goOnline, leaveOnline, crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, cartons, benches, grabCarton, startAct, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
+window.kotaJalan = true;
+$('error').style.display = '';
+dropSplash(6);
 requestAnimationFrame(frame);
 </script>
 </body>
