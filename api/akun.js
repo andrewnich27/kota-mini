@@ -89,6 +89,13 @@ async function bungkus(body) { // simpanan -> [ringkasan, isi yang dimampatkan]
 const buka = async (isi) => JSON.parse((await gunzip(Buffer.from(isi, 'base64'), { maxOutputLength: 2e6 })).toString());
 const baca = (v) => { try { return JSON.parse(v); } catch { return null; } };
 const cap = (v) => String(v ?? '').replace(/[^\w-]/g, '').slice(0, 40);
+// Anti-cheat sederhana: game berjalan di perangkat pemain, jadi server hanya menolak lonjakan yang mustahil dari simpanan sebelumnya.
+async function wajar(nama, baru) {
+  const lama = baca((await redis('HGET', `km:akun:${nama}`, 'ringkas')) || 'null');
+  if (!lama) return;
+  const menit = Math.max(1, (baru.t - lama.t) / 60000);
+  if (baru.xp - lama.xp > 3000 + 150 * menit || baru.uang - lama.uang > 50000 + 3000 * menit) throw new Tolak(422, 'Simpanan tidak wajar, tidak disimpan.');
+}
 const KELUAR = () => new Tolak(401, 'Akun ini sudah keluar di perangkat ini. Masuk lagi ya.');
 
 async function cekSandi(nama, sandi) { // nama yang tidak ada tetap dihitung, supaya waktunya sama dengan sandi salah
@@ -115,6 +122,7 @@ const AKSI = {
   },
   async simpan(body) {
     const [nama] = bacaNama(body.nama), [ringkas, isi] = await bungkus(body);
+    await wajar(nama, baca(ringkas));
     const [hasil, rev, stempel, lama] = await naskah(SIMPAN, nama, sidik(body.kunci), angka(body.rev), body.paksa === true ? 1 : 0, cap(body.cap), Date.now(), ringkas, isi);
     if (hasil === 'keluar') throw KELUAR();
     if (hasil === 'beda') throw new Tolak(409, 'Ada simpanan yang lebih baru dari perangkat lain.', { rev: Number(rev), cap: stempel, ringkas: baca(lama) });

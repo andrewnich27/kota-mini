@@ -3145,6 +3145,12 @@ function addRider(b, jacket, helmet, seat = 0, sex = 'L') {
   const o = { ...npcSpec({ color: jacket, sex, age: 25 }), top: seat ? 2 : 4, jacket, shirt: 0xf4f4fa, bottom: 1, pants: 0x34507a, tights: null, shoe: 0, bag: 0, face: 0, neck: 0, hairStyle: seat ? 10 : 2, hat: helmet == null ? null : 'helm', helmet };
   b.list.push(bakeSkin(o, 1, [sitBike])[0].scale(1.27, 1.27, 1.27).translate(0, 0.18, seat));
 }
+const walkTop = (x, z) => { // tinggi trotoar di titik ini (0 = aspal)
+  const nearZ = ROADS_Z.some((c) => Math.abs(z - c) < 3.5), nearX = ROADS_X.some((c) => Math.abs(x - c) < 3.5);
+  if (nearZ || nearX) return 0;
+  const bandZ = ROADS_Z.some((c) => Math.abs(z - c) < 6.05), bandX = ROADS_X.some((c) => Math.abs(x - c) < 6.05);
+  return bandZ || bandX ? 0.2 : 0;
+};
 const isBike = (type) => type === 'motor' || type === 'sepeda';
 // siluet samping (z, y) ditarik selebar w: badan kendaraan jadi mulus, bukan kotak
 function hull(pts, w, bevel = 0.07, x = 0) {
@@ -4290,7 +4296,11 @@ function animate(real) {
   }
   for (const v of vehicles) {
     if (v.hidden) continue;
-    v.mesh.position.set(v.x, 0, v.z);
+    if (v.playerOwned || isBike(v.type)) { // di trotoar kendaraan naik ke permukaannya, tidak menancap
+      const top = walkTop(v.x, v.z);
+      v.sy = v.sy === undefined ? top : v.sy + (top - v.sy) * Math.min(1, dt * 14);
+    } else v.sy = 0;
+    v.mesh.position.set(v.x, v.sy, v.z);
     if (isBike(v.type)) leanBike(v, v.mesh, Math.atan2(v.hx, v.hz), dt); else v.mesh.rotation.y = Math.atan2(v.hx, v.hz);
     v.beam.visible = dark && v.driving;
     dummy.position.set(v.x, 0.05, v.z); // tepat di atas aspal
@@ -7241,6 +7251,7 @@ async function kirimAkun({ paksa = false, pamit = false } = {}) { // true = simp
   } catch (e) {
     if (!akun) return false;
     if (e.status === 401) { akunHabis(); return false; }
+    if (e.status === 422) { toast('☁️ Simpanan ditolak', 'Angkanya naik tidak wajar, jadi tidak dikirim ke cloud', 5000); catatAkun({ main: false }); return false; }
     cloud.salah = e.status !== 409;
     catatAkun({ main: true });
     if (e.status === 409) ambilAkun();
@@ -11041,7 +11052,8 @@ log('Selamat datang di Kota Mini!');
 showStart();
 cloud.tunggu = Promise.race([cekAkun(), new Promise((r) => setTimeout(() => { if (!cloud.pilih) r(); }, 5000))]);
 if (sessionStorage.getItem('kotaMini.lanjut') && profile.name) { sessionStorage.removeItem('kotaMini.lanjut'); start(sessionStorage.getItem('kotaMini.mode') || 'offline', savedServer()); }
-window.kota = { getAkun: () => akun, cloud, kirimAkun, ambilAkun, openAkun, PORTAL, W2, w2, W2_STEPS, W2_WALLS, warp, inW2, landAt, blocked2, talkRen, ringBell, quest2, addXp, rides, SPOTS, STAFF, useNow, nearSpot, enterPool, leavePool, takeTrip, buySport, buyMod, openGarage, startFill, fill, rideTop, fuelOf, toggleRide, callRide, settings, gps, setGps, fishing, startFishing, pullFish, cook, RECIPES, openApp, setPhone, setPet, WHEEL, toggleWheel, setCam, openLens, lens, paintRide, checkProgress, photos, allSave, openMove, levelOf, openCreator, closeCreator, saveCreator, setLook, stage, LOOK, packLook, applyLook,  voice, lobby, serverRows, onlineWeather, ITEMS, openShop, useItem, giveItem, playEmote, propose, wedding, fxBurst, fireworks, addLove, decorList: decor, net, goOnline, leaveOnline, crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, cartons, benches, grabCarton, startAct, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
+const KOTA_API = { getAkun: () => akun, cloud, kirimAkun, ambilAkun, openAkun, PORTAL, W2, w2, W2_STEPS, W2_WALLS, warp, inW2, landAt, blocked2, talkRen, ringBell, quest2, addXp, rides, SPOTS, STAFF, useNow, nearSpot, enterPool, leavePool, takeTrip, buySport, buyMod, openGarage, startFill, fill, rideTop, fuelOf, toggleRide, callRide, settings, gps, setGps, fishing, startFishing, pullFish, cook, RECIPES, openApp, setPhone, setPet, WHEEL, toggleWheel, setCam, openLens, lens, paintRide, checkProgress, photos, allSave, openMove, levelOf, openCreator, closeCreator, saveCreator, setLook, stage, LOOK, packLook, applyLook,  voice, lobby, serverRows, onlineWeather, ITEMS, openShop, useItem, giveItem, playEmote, propose, wedding, fxBurst, fireworks, addLove, decorList: decor, net, goOnline, leaveOnline, crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, cartons, benches, grabCarton, startAct, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
+if (devBuild || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.kota = KOTA_API; // di versi rilis tidak ada pintu belakang lewat konsol
 window.kotaJalan = true;
 $('error').style.display = '';
 dropSplash(6);
