@@ -29,7 +29,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin === location.origin) {
-    if (url.pathname.endsWith('/version.json')) return; // cek update selalu ke internet
+    if (/\/version\.json$|^\/api\/|^\/unduh\//.test(url.pathname)) return; // cek update, daftar server, unduhan: selalu ke internet
     event.respondWith(
       fetch(request)
         .then((response) => remember(request, response))

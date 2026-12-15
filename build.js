@@ -8,5 +8,8 @@ const html = fs.readFileSync('index.html', 'utf8');
 if (!html.includes(marker)) throw new Error('Penanda versi tidak ditemukan di index.html');
 fs.writeFileSync('dist/index.html', html.replace(marker, `const APP_VERSION = '${version}';`));
 for (const file of ['offline.html', 'sw.js']) fs.copyFileSync(file, `dist/${file}`);
+fs.cpSync('ikon', 'dist/ikon', { recursive: true });
+fs.mkdirSync('dist/unduh', { recursive: true });
+fs.copyFileSync('pc/KotaMini.exe', 'dist/unduh/KotaMini.exe'); // aplikasi PC, diunduh dari layar awal
 fs.writeFileSync('dist/version.json', JSON.stringify({ v: version }));
 console.log(`dist/ siap (versi ${version})`);

@@ -10,7 +10,11 @@ on:
       - capacitor.config.json
       - package.json
       - offline.html
+      - ikon/**
       - .github/workflows/android.yml
+
+permissions:
+  contents: write # menaruh APK di halaman Releases
 
 jobs:
   apk:
@@ -29,11 +33,28 @@ jobs:
           URL=$(node -p "require('./capacitor.config.json').server.url")
           curl -fsSL "$URL" | grep -q "Kota Mini" || { echo "::error::$URL belum berisi Kota Mini. Deploy ke Vercel dulu, lalu isi server.url di capacitor.config.json dengan alamatmu."; exit 1; }
       - run: npm install
+      - run: python3 -m pip install --user --break-system-packages pillow
       - run: npm run build
       - run: npx cap add android
       - run: npx cap sync android
       - name: Kunci layar mendatar
         run: sed -i '0,/<activity/s//<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+      - name: Hak mikrofon, supaya mic tidak lewat izin browser
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n</manifest>#' $M
+          grep -q RECORD_AUDIO $M
+      - name: Nomor versi & ikon Kota Mini
+        run: |
+          sed -i "s/versionCode 1$/versionCode $GITHUB_RUN_NUMBER/; s/versionName \"1.0\"/versionName \"2.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
+          grep version android/app/build.gradle
+          cd android/app/src/main/res
+          rm -rf mipmap-anydpi-v26
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            for f in ic_launcher ic_launcher_round; do
+              python3 -c "import sys; from PIL import Image; n=int(sys.argv[1]); Image.open(sys.argv[2]).convert('RGBA').resize((n,n), Image.LANCZOS).save(sys.argv[3])" "${d#*:}" "$GITHUB_WORKSPACE/ikon/ikon-512.png" "mipmap-${d%:*}/$f.png"
+            done
+          done
       - name: Pakai tanda tangan tetap (supaya APK baru bisa menimpa yang lama)
         env:
           KEYSTORE: ${{ secrets.DEBUG_KEYSTORE_B64 }}
@@ -54,3 +75,10 @@ jobs:
           name: kota-mini-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Taruh APK di Releases (dipakai tombol unduh di game)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk KotaMini.apk
+          gh release view android >/dev/null 2>&1 || gh release create android --title "Kota Mini untuk Android" --notes "Unduh KotaMini.apk, buka, lalu Instal."
+          gh release upload android KotaMini.apk --clobber

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Kota Mini — Diorama Kota Hidup</title>
+<link rel="icon" type="image/png" href="ikon/ikon-192.png">
+<link rel="apple-touch-icon" href="ikon/ikon-192.png">
+<meta name="theme-color" content="#7c3aed">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { color-scheme: dark; overflow: hidden; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: #f2f6ff; background: #8fd0f5; }
@@ -246,7 +249,7 @@ body.pov.touch #vehicleSheet { top: var(--hud, 62px); bottom: auto; right: 8px; 
 #startCard.named #playerName, #startCard:not(.named) #hello { display: none; }
 #serverBox { display: none; flex-direction: column; gap: 9px; width: min(400px, 78vw); }
 #startCard.servers #serverBox { display: flex; }
-#startCard.servers > :is(#startLook, #modeButtons, #startNote, #startQuality, #howTo, #hello, #playerName, p) { display: none; }
+#startCard.servers > :is(#appLink, #startLook, #modeButtons, #startNote, #startQuality, #howTo, #hello, #playerName, p) { display: none; }
 #serverBox .row { display: flex; gap: 8px; }
 #serverBox .row > button { flex: 1; padding: 11px 8px; font-size: 16px; font-weight: 800; }
 #btnRandom { background: #22a06b; border-color: #8ff0c0; }
@@ -467,6 +470,11 @@ body.pov.touch #flyBar { bottom: 110px; }
 #gpsStop { padding: 2px 9px; border-radius: 50%; }
 body.touch #gpsBar { top: auto; bottom: 66px; }
 @media (max-width: 700px) { body.touch #gpsBar { bottom: auto; top: 190px; } body.pov.touch #hotbar { bottom: 174px; } }
+/* ajakan unduh aplikasi PC / Android */
+#appLink { display: flex; align-items: center; gap: 11px; padding: 7px 16px 7px 8px; border-radius: 18px; text-align: left; text-decoration: none; color: #fff; background: linear-gradient(90deg, #f0629f, #7c3aed); border: 2px solid rgba(255,255,255,.75); }
+#appLink:hover { filter: brightness(1.1); }
+#appLink span { flex: 1; } #appLink b { display: block; font-size: 15px; line-height: 1.2; } #appLink small { font-size: 12px; } #appLink i { font-style: normal; font-size: 19px; font-weight: 800; }
+@media (max-height: 420px) { #appLink { padding: 2px 12px 2px 4px; } #appLink img { width: 30px; height: 30px; } #appLink b { font-size: 13px; } #appLink small { font-size: 10px; } }
 /* panel kecepatan & bensin */
 #dash { position: fixed; z-index: 7; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; align-items: baseline; gap: 5px; padding: 5px 14px; border-radius: 20px; white-space: nowrap; font-weight: 700; }
 #dash.hidden, #dash .hidden, body:is(.intro, .photo, .lens, .creating) #dash { display: none; }
@@ -633,6 +641,7 @@ body.lens :is(#top, #playBar, #people, #log, #mission, #labels, #hotbar, #player
       <button id="serverBack">‹ Kembali</button>
     </div>
     <div id="modeButtons"><button id="btnStart">🎮 Main Offline</button><button id="btnOnline">🌐 Main Online</button></div>
+    <a id="appLink" class="hidden"><img src="ikon/ikon-192.png" width="46" height="46" alt=""><span><b id="appName"></b><small id="appAbout"></small></span><i>⬇</i></a>
     <small id="startNote">Online: main bareng teman, maks 20 orang per server (butuh internet)</small>
     <div id="startQuality" role="radiogroup" aria-label="Grafik"><span>Grafik</span><div>
       <button data-q="hemat"><i class="sig s1"></i><b>Hemat</b><small>Paling ringan</small></button><button data-q="seimbang"><i class="sig s2"></i><b>Seimbang</b><small>Ada bayangan</small></button><button data-q="tinggi"><i class="sig s3"></i><b>Tinggi</b><small>Lebih tajam</small></button><button data-q="ultra"><i class="sig s4"></i><b>Ultra HD</b><small>Buat PC kuat</small></button>
@@ -6443,6 +6452,21 @@ function start(mode = 'offline', server = null) {
 }
 $('btnStart').onclick = () => start('offline');
 $('btnOnline').onclick = () => { if (!started && canStart('online')) openServers(); };
+// ---------- aplikasi PC & Android: game yang sama di jendela sendiri, mic tanpa izin browser ----------
+const UA = navigator.userAgent;
+const APP = /KotaMiniPC\//.test(UA) ? 'pc' : /KotaMiniApp\//.test(UA) ? 'android' : ''; // '' = dibuka di browser (atau APK lama)
+const APP_FILE = { pc: 'unduh/KotaMini.exe', android: 'https://github.com/andrewnich27/kota-mini/releases/download/android/KotaMini.apk' };
+const oldApk = !APP && !!window.Capacitor?.isNativePlatform?.(); // APK lama belum punya hak mic
+const offerApp = APP ? '' : /Android/.test(UA) ? 'android' : /Windows NT/.test(UA) ? 'pc' : '';
+if (offerApp) {
+  $('appName').textContent = offerApp === 'pc' ? 'Download Aplikasi PC (.exe)' : oldApk ? 'Perbarui Aplikasi Android' : 'Download Aplikasi Android';
+  $('appAbout').textContent = offerApp === 'pc' ? 'Disarankan · 1 MB · mic tanpa izin browser' : 'Disarankan · mic tanpa izin browser';
+  $('appLink').href = APP_FILE[offerApp];
+  if (offerApp === 'pc') $('appLink').download = 'KotaMini.exe'; else $('appLink').target = '_blank';
+  $('appLink').rel = 'noopener';
+  $('appLink').classList.remove('hidden');
+  $('appLink').onclick = () => { $('appAbout').textContent = offerApp === 'pc' ? 'Sedang diunduh. Buka KotaMini.exe di folder Download' : 'Sedang diunduh. Buka KotaMini.apk, lalu Instal'; };
+}
 $('btnRandom').onclick = () => start('online', randomServer());
 $('btnCreate').onclick = () => {
   $('createRow').classList.toggle('hidden');
@@ -6976,7 +7000,27 @@ const cleanServer = (v) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').tri
 const newServerId = () => Array.from({ length: 6 }, () => pick([...'abcdefghjkmnpqrstuvwxyz23456789'])).join('');
 const roomName = (id) => typeof id === 'number' ? `kota-server-${id}` : `kota-buatan-${id}`;
 const okServer = (id) => (Number.isInteger(id) && id >= 1 && id <= MAX_SERVERS) || /^[a-z0-9]{6}$/.test(id);
-const lobby = { room: null, state: null, at: 0, last: '' };
+const lobby = { room: null, state: null, at: 0, last: '' }; // cadangan kalau daftar di web tidak bisa dihubungi
+// daftar utama: dicatat di server web, jadi semua perangkat melihat daftar yang sama walau beda jaringan
+const directory = { rows: [], at: 0, ok: false, busy: false, sent: '', sentAt: -1e9 };
+async function askDirectory(report) {
+  const res = await withTimeout(fetch('/api/servers', { cache: 'no-store', ...(report ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) } : {}) }), 8000);
+  if (!res.ok) throw new Error(`daftar ${res.status}`);
+  const data = await res.json();
+  if (!Array.isArray(data?.servers)) throw new Error('daftar rusak');
+  Object.assign(directory, { rows: data.servers, at: performance.now(), ok: true });
+}
+async function readDirectory() {
+  if (directory.busy) return;
+  directory.busy = true;
+  try { await askDirectory(); } catch { directory.ok = false; directory.rows = []; } finally { directory.busy = false; }
+}
+// pemain terakhir keluar: servernya langsung hilang dari daftar, tidak menunggu kedaluwarsa
+function closeDirectory() {
+  if (directory.sent && net.server && !net.peers.size) navigator.sendBeacon?.('/api/servers', new Blob([JSON.stringify({ id: net.server, c: 0 })], { type: 'application/json' }));
+  Object.assign(directory, { sent: '', sentAt: -1e9 });
+}
+addEventListener('pagehide', closeDirectory);
 async function prepareNet() {
   trystero ||= await withTimeout(import('https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm'), 20000);
   // TURN = jembatan kalau dua perangkat beda jaringan (WiFi PC vs data seluler HP)
@@ -7003,7 +7047,7 @@ function leaveLobby() {
 }
 function serverRows() {
   const best = new Map();
-  for (const d of Object.values(lobby.state?.getAll?.() || {})) {
+  for (const d of [...directory.rows, ...Object.values(lobby.state?.getAll?.() || {})]) {
     if (!d || typeof d !== 'object' || !okServer(d.id)) continue;
     const row = { id: d.id, name: typeof d.id === 'number' ? `Server ${d.id}` : cleanServer(d.n), host: cleanName(d.h), count: Math.round(within(d.c, 1, 99) ?? 1) };
     if (!(best.get(row.id)?.count >= row.count)) best.set(row.id, row);
@@ -7013,7 +7057,7 @@ function serverRows() {
 const randomServer = () => { const open = serverRows().filter((x) => x.count < net.max); return open.length ? pick(open) : null; };
 let listKey = null;
 function showServers() {
-  const rows = serverRows(), searching = !lobby.room || performance.now() - lobby.at < 25000, key = JSON.stringify([rows, searching, !!lobby.failed]);
+  const rows = serverRows(), searching = !directory.ok && (!lobby.room || performance.now() - lobby.at < 25000), key = JSON.stringify([rows, searching, !!lobby.failed]);
   if (key === listKey) return;
   listKey = key;
   $('serverList').replaceChildren(...rows.map((row) => {
@@ -7032,17 +7076,26 @@ async function openServers() {
   $('startCard').classList.add('servers');
   $('createRow').classList.add('hidden');
   showServers();
-  try { await prepareNet(); if ($('startCard').classList.contains('servers')) joinLobby(); } catch { lobby.failed = true; }
+  await readDirectory();
+  showServers();
+  try { await prepareNet(); if (!directory.ok && $('startCard').classList.contains('servers')) joinLobby(); } catch { lobby.failed = !directory.ok; }
   showServers();
 }
 function closeServers() { $('startCard').classList.remove('servers'); }
 setInterval(() => { if (!started && $('startCard').classList.contains('servers')) showServers(); }, 400);
+setInterval(() => { if (!started && !document.hidden && $('startCard').classList.contains('servers')) readDirectory(); }, 3000);
 // yang terakhir main online: daftar server disiapkan sejak layar awal supaya langsung muncul
-setTimeout(() => { if (!started && profile.name && navigator.onLine && localStorage.getItem('kotaMini.online') === '1') prepareNet().then(() => { if (!started) joinLobby(); }).catch(() => {}); }, 2500);
+setTimeout(() => { if (!started && profile.name && navigator.onLine && localStorage.getItem('kotaMini.online') === '1') Promise.all([readDirectory(), prepareNet()]).then(() => { if (!started && !directory.ok) joinLobby(); }).catch(() => {}); }, 2500);
 setInterval(() => {
   if (!started || !net.room || !net.state) return;
-  // hanya pemain terlama yang mengumumkan server ke lobi, jadi lobi tetap ringan
-  const first = ![...net.peers.values()].some((p) => p.joined < net.joined);
+  // pemain terlama melapor tiap 10 detik; yang lain ikut melapor jarang-jarang, jaga-jaga HP si pembuat lagi dikunci
+  const first = ![...net.peers.values()].some((p) => p.joined < net.joined), now = performance.now();
+  const report = { id: net.server, n: net.label, h: profile.name, c: net.peers.size + 1 }, mark = `${net.server}|${report.c}`;
+  if (first ? now - directory.sentAt > 10000 || directory.sent !== mark : now - directory.sentAt > 30000 && now - net.since > 20000) {
+    Object.assign(directory, { sentAt: now, sent: mark });
+    askDirectory(report).catch(() => { directory.ok = false; });
+  }
+  if (directory.ok) { leaveLobby(); return; }
   if (!first) { if (lobby.room && performance.now() - net.since > 12000) leaveLobby(); return; }
   joinLobby();
   const info = { id: net.server, n: net.label, h: profile.name, c: net.peers.size + 1 }, text = JSON.stringify(info);
@@ -7221,7 +7274,7 @@ async function toggleMic() {
     sendMic();
     toast('🎙️ Mic nyala', 'Semua pemain di server ini bisa dengar kamu. Pencet lagi untuk matikan');
   } catch (e) {
-    toast('🎙️ Mic tidak bisa nyala', e?.name === 'NotAllowedError' ? 'Izinkan mic di pengaturan browser dulu' : 'Mic tidak ditemukan atau lagi dipakai aplikasi lain');
+    toast('🎙️ Mic tidak bisa nyala', e?.name === 'NotAllowedError' ? (APP === 'android' ? 'Izinkan Mikrofon untuk Kota Mini di Pengaturan HP' : APP ? 'Nyalakan mikrofon di Setelan Windows › Privasi' : oldApk ? 'Perbarui aplikasinya dulu dari layar awal' : 'Izinkan lewat ikon 🔒 di alamat web, atau pakai aplikasi Kota Mini') : 'Mic tidak ditemukan atau lagi dipakai aplikasi lain');
   } finally { voice.busy = false; showMic(); }
 }
 function sendMic(target) {
@@ -7308,6 +7361,7 @@ function dropPeer(id) {
 }
 function leaveOnline() {
   net.token++;
+  closeDirectory();
   stopMic();
   for (const id of [...voice.ears.keys()]) dropVoice(id);
   leaveLobby();

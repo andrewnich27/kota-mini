@@ -2,6 +2,7 @@
   "appId": "com.sal.kotamini",
   "appName": "Kota Mini",
   "webDir": "dist",
+  "appendUserAgent": " KotaMiniApp/2",
   "server": {
     "url": "https://kota-mini.vercel.app",
     "cleartext": false,

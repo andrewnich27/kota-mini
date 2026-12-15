@@ -25,3 +25,10 @@ APK memuat game dari alamat di atas, jadi tidak perlu pasang ulang. Tutup dan bu
 - Folder `kota-mini-kunci` di folder pengguna jangan dihapus atau dibagikan.
   APK baru hanya bisa menimpa yang lama kalau ditandatangani kunci yang sama.
 - `server.url` menurut dokumentasi Capacitor ditujukan untuk pengembangan, bukan rilis Play Store.
+
+## Aplikasi PC & Android
+
+- PC: `pc/KotaMini.exe` (disalin ke `/unduh/KotaMini.exe` saat deploy). Bangun ulang dengan
+  `powershell -ExecutionPolicy Bypass -File pc\build.ps1`; hanya perlu kalau `pc/KotaMini.cs` atau ikonnya berubah.
+- Android: workflow Build APK menaruh `KotaMini.apk` di Releases (tag `android`), dipakai tombol unduh di layar awal.
+- Daftar server online: `api/servers.js` (Runtime Cache Vercel).
