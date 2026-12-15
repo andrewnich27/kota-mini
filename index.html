@@ -240,6 +240,31 @@ body.pov.touch #vehicleSheet { top: var(--hud, 62px); bottom: auto; right: 8px; 
 #btnOnline { font-size: 18px; font-weight: 700; padding: 9px 26px; background: #22a06b; border-color: #8ee6bd; }
 #btnStart { padding: 9px 26px; }
 #startNote { color: #d6e6ff; max-width: 320px; }
+#hello { display: flex; align-items: center; gap: 8px; font-size: 17px; color: #fff; }
+#hello b { color: #ffe14d; }
+#hello button { padding: 4px 9px; font-size: 13px; }
+#startCard.named #playerName, #startCard:not(.named) #hello { display: none; }
+#serverBox { display: none; flex-direction: column; gap: 9px; width: min(400px, 78vw); }
+#startCard.servers #serverBox { display: flex; }
+#startCard.servers > :is(#modeButtons, #startNote, #startQuality, #howTo, #hello, #playerName, p) { display: none; }
+#serverBox .row { display: flex; gap: 8px; }
+#serverBox .row > button { flex: 1; padding: 11px 8px; font-size: 16px; font-weight: 800; }
+#btnRandom { background: #22a06b; border-color: #8ff0c0; }
+#btnCreate { background: #f59e0b; border-color: #ffd98a; }
+#serverName { flex: 1; min-width: 0; padding: 9px 10px; font-size: 15px; border-radius: 12px; user-select: text; }
+#serverList { display: flex; flex-direction: column; gap: 6px; max-height: min(230px, 34vh); overflow-y: auto; }
+#serverList button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 12px; }
+#serverList button b { display: block; font-size: 15px; }
+#serverList button small { color: #cfe0ff; }
+#serverList button span { flex: 1; min-width: 0; overflow: hidden; }
+#serverList button i { font-style: normal; font-weight: 800; color: #9ff0b8; }
+#serverList button:disabled i { color: #ff9ea1; }
+#serverList p { background: none !important; font-weight: 500 !important; color: #d6e6ff !important; padding: 12px 4px !important; display: block !important; }
+/* online: kota berjalan sendiri (jam & cuaca sama untuk semua), jadi panel pengatur kota hanya ada di offline */
+body.online :is(#speeds, #weatherSel + .pick, #people, #log, #mission, #decorBar, #mobileBar, #exitPlayer, #btnMall, #btnProperty, #btnDecor, #btnReset, #btnRoof, #btnHome, #btnPhoto, #btnPlayer, #btnPhone, #phoneWhere, #pop, #svc, .offlineOnly) { display: none !important; }
+body:not(.online) :is(#btnMic, #btnHear) { display: none; }
+#btnMic.on { background: #22a06b; border-color: #8ff0c0; }
+#btnMic.talk { box-shadow: 0 0 0 3px rgba(143,240,192,.75); }
 #startNote.warn { color: #ffd27a; }
 #netStatus { color: #9ff0c6; font-weight: 700; }
 #netStatus.hidden { display: none; }
@@ -411,7 +436,7 @@ body.pov.touch #driveBar button small { font-size: 9px; letter-spacing: -.2px; }
   <div class="group">
     <select id="weatherSel"><option value="auto">Cuaca otomatis</option><option value="cerah">☀️ Cerah</option><option value="berawan">⛅ Berawan</option><option value="hujan">🌧️ Hujan</option><option value="badai">⛈️ Badai petir</option></select>
     <select id="quality" title="Kualitas grafik"><option value="hemat">Grafik: Hemat</option><option value="seimbang" selected>Grafik: Seimbang</option><option value="tinggi">Grafik: Tinggi</option><option value="ultra">Grafik: Ultra HD</option></select>
-    <button id="btnMall" title="Manajemen Mall">🏬<span class="lbl"> Mall</span></button><button id="btnProperty" title="Jual-beli & sewa properti">🏘<span class="lbl"> Properti</span></button><button id="btnDecor" title="Bangun & Dekorasi">🌳<span class="lbl"> Dekorasi</span></button><button id="btnReset" title="Hapus simpanan dan mulai dari awal">⟲<span class="lbl"> Reset</span></button><button id="btnRoof" title="Atap rumah">🏠<span class="lbl"> Atap</span></button><button id="btnVoice" title="Suara"><span id="voiceIcon">🔇</span><span class="lbl"> Suara</span></button><button id="btnHome" title="Lihat seluruh kota">🗺</button><button id="btnPhoto" title="Mode foto: sembunyikan UI (H)">📷</button><button id="btnPhone" title="Buka HP (M)">📱<span class="lbl"> HP</span> <span id="phoneBadge" class="badge"></span></button><button id="btnPlayer" title="Jalan-jalan di dalam kota">🎮<span class="lbl"> Masuk Kota</span></button>
+    <button id="btnMall" title="Manajemen Mall">🏬<span class="lbl"> Mall</span></button><button id="btnProperty" title="Jual-beli & sewa properti">🏘<span class="lbl"> Properti</span></button><button id="btnDecor" title="Bangun & Dekorasi">🌳<span class="lbl"> Dekorasi</span></button><button id="btnReset" title="Hapus simpanan dan mulai dari awal">⟲<span class="lbl"> Reset</span></button><button id="btnRoof" title="Atap rumah">🏠<span class="lbl"> Atap</span></button><button id="btnHear" class="on" title="Dengar suara pemain lain">🔊 Suara pemain</button><button id="btnVoice" title="Suara"><span id="voiceIcon">🔇</span><span class="lbl"> Suara</span></button><button id="btnHome" title="Lihat seluruh kota">🗺</button><button id="btnPhoto" title="Mode foto: sembunyikan UI (H)">📷</button><button id="btnPhone" title="Buka HP (M)">📱<span class="lbl"> HP</span> <span id="phoneBadge" class="badge"></span></button><button id="btnPlayer" title="Jalan-jalan di dalam kota">🎮<span class="lbl"> Masuk Kota</span></button>
   </div>
 </header>
 <section id="phone" class="hidden" aria-label="HP">
@@ -444,7 +469,7 @@ body.pov.touch #driveBar button small { font-size: 9px; letter-spacing: -.2px; }
 <div id="oxyBar" class="hidden"><span>🫧 Oksigen</span><i><b id="oxyFill"></b></i></div>
 <div id="playerCard" class="glass"><canvas id="avatar" width="124" height="124"></canvas><div><div class="who"><b id="cardName"></b><span id="cardLv"></span></div><div class="meter" title="Pengalaman">⭐<i><em id="barXp" style="background:#ffd23f"></em></i></div><div class="meter" title="Energi">❤️<i><em id="barEn" style="background:#f0414f"></em></i></div><div class="meter" title="Stamina lari">⚡<i><em id="barSt" style="background:#ffc42e"></em></i></div><div id="cardMoney"></div></div></div>
 <canvas id="minimap" class="glass hidden" width="190" height="124"></canvas>
-<div id="playBar" class="glass"><button id="btnShop" title="Toko & Tas (B)">🛒</button><button id="btnEmote" class="povOnly" title="Emot (G)">😀</button><button id="btnNotif" title="Notifikasi">🔔 <span id="notifBadge" class="badge"></span></button><button id="playPhone" class="povOnly" title="Buka HP (M)">📱 <span id="playBadge" class="badge"></span></button><button id="playMenu" class="povOnly" title="Menu (Esc)">☰</button><button id="btnLogout" title="Keluar ke layar awal">⏻<span class="lbl"> Logout</span></button></div>
+<div id="playBar" class="glass"><button id="btnShop" title="Toko & Tas (B)">🛒</button><button id="btnEmote" class="povOnly" title="Emot (G)">😀</button><button id="btnMic" class="povOnly" title="Mic: ngobrol pakai suara">🎙️</button><button id="btnNotif" title="Notifikasi">🔔 <span id="notifBadge" class="badge"></span></button><button id="playPhone" class="povOnly" title="Buka HP (M)">📱 <span id="playBadge" class="badge"></span></button><button id="playMenu" class="povOnly" title="Menu (Esc)">☰</button><button id="btnLogout" title="Keluar ke layar awal">⏻<span class="lbl"> Logout</span></button></div>
 <div id="notifPanel" class="glass hidden"></div>
 <div id="vehicleSheet" class="glass hidden"><button data-call="0">🚗 Mobil</button><button data-call="1">🛵 Motor</button><button data-call="2">⚡ Mobil Listrik</button><button data-call="3">🛸 Hover-Glider</button><button data-call="4">🚲 Sepeda</button><button data-call="home">🏠 Ke kamar kontrakan</button></div>
 <div id="confirmBox" class="hidden"><div class="glass"><p><b>Keluar ke layar awal?</b><br><small>Progres kota tetap tersimpan.</small></p><button id="confirmNo">Batal</button> <button id="confirmYes">⏻ Keluar</button></div></div>
@@ -463,6 +488,13 @@ body.pov.touch #driveBar button small { font-size: 9px; letter-spacing: -.2px; }
     <h1>Kota Mini</h1>
     <p>Diorama Kota Hidup</p>
     <input id="playerName" maxlength="16" placeholder="Nama kamu siapa?" autocomplete="off" aria-label="Nama pemain">
+    <div id="hello"><span>Halo, <b id="helloName"></b>!</span><button id="renameBtn" title="Ganti nama">✏️ Ganti</button></div>
+    <div id="serverBox">
+      <div class="row"><button id="btnRandom">🎲 Acak</button><button id="btnCreate">➕ Buat Server</button></div>
+      <div class="row hidden" id="createRow"><input id="serverName" maxlength="20" autocomplete="off" aria-label="Nama server"><button id="createGo" style="flex:none">Buat &amp; Main</button></div>
+      <div id="serverList"></div>
+      <button id="serverBack">‹ Kembali</button>
+    </div>
     <div id="modeButtons"><button id="btnStart">🎮 Main Offline</button><button id="btnOnline">🌐 Main Online</button></div>
     <small id="startNote">Online: main bareng teman, maks 20 orang per server (butuh internet)</small>
     <div id="startQuality" role="radiogroup" aria-label="Grafik"><span>Grafik</span><div>
@@ -514,6 +546,7 @@ const QUALITY = {
 const isMobile = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);
 if (isMobile) QUALITY.hemat.ratio = 1; // HP: Hemat dengan pixel ratio maksimal 1.0
 let quality = QUALITY.seimbang, autoScale = 1;
+let lite = false; // mode ringan otomatis kalau perangkat tidak kuat
 // alpha: langit digambar sebagai gradien CSS di belakang canvas
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -566,6 +599,7 @@ function resize() {
 function setQuality(name) {
   quality = QUALITY[name];
   autoScale = 1;
+  lite = false;
   sun.castShadow = quality.shadow > 0;
   renderer.shadowMap.type = quality.type;
   renderer.toneMapping = quality.film ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
@@ -1084,7 +1118,6 @@ bench(14, 37.3, 0x5f9ea0);
 sign('HALTE', 14, 3.5, 37.9, 3.4, '#35598f');
 // ---------- pantai & dermaga (lautnya dibuat di bagian ALAM) ----------
 ground(FAR * 2, 10, 0xf7e0a6, -0.17, BASE.z1 + 5, 70, 1);
-flat.box(FAR * 2, 0.9, 0.1, 0xe0c283, 0, -0.62, BASE.z1 + 10);
 solid.box(3, 0.3, 16, 0xb98257, 41, -0.05, 57);
 for (let z = 51; z <= 64.5; z += 3.3) for (const x of [39.6, 42.4]) solid.box(0.35, 1.8, 0.35, 0x8a5f43, x, -0.3, z);
 for (const [x, c] of [[-72, 0x8fbf7f], [-44, 0xe8837a], [-18, 0x6fb0c4], [8, 0xf0c063], [30, 0xb59ad1], [66, 0xe8a0b0]]) {
@@ -1570,7 +1603,20 @@ for (const x of [-46, 0, 46]) for (const s of [-1, 1]) {
 }
 await loading(0.6, 'Menanam pohon & menyalakan lampu…');
 addClutter(solid);
-solid.build(); foliage.build(matLeaf); flat.build(matVC, false, true); windows.build(matWindow, false, false); lamps.build(matLamp, false, false);
+// dipecah per petak: yang di luar pandangan pemain tidak ikut digambar
+function buildTiles(bucket, material, cast = true, receive = true) {
+  const tiles = new Map();
+  for (const g of bucket.list) {
+    g.computeBoundingBox();
+    const { min, max } = g.boundingBox;
+    const key = max.x - min.x > 90 || max.z - min.z > 90 ? 'lebar' : `${Math.floor((min.x + max.x) / 2 / 85)},${Math.floor((min.z + max.z) / 2 / 60)}`;
+    if (!tiles.has(key)) tiles.set(key, []);
+    tiles.get(key).push(g);
+  }
+  for (const list of tiles.values()) { bucket.list = list; bucket.build(material, cast, receive); }
+  bucket.list = [];
+}
+buildTiles(solid, matVC); buildTiles(foliage, matLeaf); flat.build(matVC, false, true); windows.build(matWindow, false, false); lamps.build(matLamp, false, false);
 const glowMesh = glows.build(matGlow, false, false);
 /* ================= MALL (bisa di-upgrade) ================= */
 const SHOPS = [
@@ -2734,7 +2780,20 @@ function updateTraffic(dt) {
 }
 
 /* ---------- cuaca ---------- */
+// Online: cuaca & jam dihitung dari waktu dunia nyata, jadi otomatis dan sama persis untuk semua pemain
+const ONLINE_SKY = ['cerah', 'cerah', 'cerah', 'berawan', 'cerah', 'berawan', 'hujan', 'cerah', 'berawan', 'badai'];
+function onlineWeather(sec = Date.now() / 1000) {
+  const n = Math.floor(sec / 180), h = Math.sin(n * 127.1 + 11.7) * 43758.5453;
+  return ONLINE_SKY[Math.floor((h - Math.floor(h)) * ONLINE_SKY.length)];
+}
 function updateWeather(dt) {
+  if (net.mode === 'online') {
+    const next = onlineWeather(), clockNow = Date.now() / 1000 % 1440, off = Math.abs(sim.time - clockNow);
+    if (off > 3 && off < 1437) sim.time = clockNow;
+    sim.weather = next;
+    sim.weatherLeft = 60;
+    return;
+  }
   if (sim.forced) { sim.weather = sim.forced; return; }
   if ((sim.weatherLeft -= dt) > 0) return;
   const next = pick(['cerah', 'cerah', 'cerah', 'berawan', 'berawan', 'hujan', 'hujan', 'badai']);
@@ -2908,6 +2967,85 @@ function eatCycle(m, time, bend, hug, choco) {
   m.food.geometry = choco ? ITEM_GEO.choco : p > BITE + 0.03 ? foodBitGeo : foodGeo;
   return { face: p < 0.2 ? 'happy' : p < BITE ? 'open' : p < 0.5 ? 'joy' : p < 0.78 ? 'chew' : 'satisfied', food: true };
 }
+// ---------- berenang: lompat → tenggelam → menyelam → naik → muncul → mengapung → ke tepi → naik dermaga ----------
+const WATER_POSES = new Set(['leap', 'sink', 'dive', 'rise', 'emerge', 'float', 'swim', 'climb']);
+function waterPose(m, name, real, since, moving, { l0, l1, a0, a1, bend, knee }) {
+  // badan diputar di dada (bukan di kaki), jadi tetap tepat di posisi pemain dan tidak menembus pasir
+  const lay = (r, up = 0, h = 1.3) => { m.body.rotation.x = r; m.body.position.set(0, h * (1 - Math.cos(r)) + up, -h * Math.sin(r)); };
+  const kick = (speed, size, back = 0) => { const s = Math.sin(real * speed); l0.rotation.x = back + s * size; l1.rotation.x = back - s * size; knee(0.3 + Math.max(0, -s) * 0.75, 0.3 + Math.max(0, s) * 0.75); };
+  const mix = (a, b, k) => a + (b - a) * k;
+  if (name === 'leap') { // lengan ke depan, kaki tertekuk ke belakang
+    const k = seg(since, 0, 0.3);
+    lay(0.4 * k);
+    a0.rotation.x = -1.75 * k; a1.rotation.x = -1.55 * k; a0.rotation.z = -0.35 * k; a1.rotation.z = 0.35 * k; bend(-0.15, -0.2);
+    l0.rotation.x = 0.55 * k; l1.rotation.x = 0.25 * k; knee(1.1 * k, 0.75 * k);
+    m.nod = -0.25; return 'open';
+  }
+  if (name === 'sink') {
+    const k = seg(since, 0, 0.6);
+    lay(mix(0.4, 1.15, k));
+    a0.rotation.x = mix(-1.75, -2.6, k); a1.rotation.x = mix(-1.55, -2.5, k); a0.rotation.z = -0.4 * (1 - k); a1.rotation.z = 0.4 * (1 - k);
+    kick(9, 0.25, 0.2); m.nod = -0.2; return 'shock';
+  }
+  if (name === 'dive') { // lurus mendatar, lengan terentang ke depan, kaki mengepak bergantian
+    const pull = moving ? Math.max(0, Math.sin(real * 2.6)) : 0;
+    lay(1.5 + Math.sin(real * 2.6) * 0.06);
+    a0.rotation.x = a1.rotation.x = -2.95 + pull * 0.35; a0.rotation.z = -0.08 - pull * 0.75; a1.rotation.z = 0.08 + pull * 0.75; bend(-0.1 - pull * 0.5, -0.1 - pull * 0.5);
+    kick(moving ? 9 : 4, moving ? 0.42 : 0.22, 0.1);
+    m.nod = -0.55; return 'satisfied';
+  }
+  if (name === 'rise') { // condong ke atas, lengan mendorong air ke bawah
+    const s = Math.sin(real * 5);
+    lay(0.6);
+    a0.rotation.x = 0.1 + s * 0.35; a1.rotation.x = 0.1 + s * 0.35; a0.rotation.z = -0.85 + s * 0.3; a1.rotation.z = 0.85 - s * 0.3; bend(-0.45, -0.45);
+    kick(8, 0.4, 0.2); m.nod = -0.5; return 'satisfied';
+  }
+  if (name === 'emerge') {
+    const k = seg(since, 0, 0.55);
+    lay(0.2 * (1 - k), 0.22 * Math.sin(k * Math.PI));
+    a0.rotation.z = -1.5 + k * 0.5; a1.rotation.z = 1.5 - k * 0.5; bend(-0.3, -0.3);
+    kick(6, 0.3); m.nod = -0.3 * (1 - k); return 'open';
+  }
+  if (name === 'float') { // tegak, hanya kepala & bahu di atas air, lengan mengayuh pelan
+    const s = Math.sin(real * 2.2);
+    lay(0.08, s * 0.03);
+    a0.rotation.z = -1.0 - s * 0.14; a1.rotation.z = 1.0 + s * 0.14; a0.rotation.x = -0.5 + s * 0.3; a1.rotation.x = -0.5 - s * 0.3; bend(-0.5, -0.5);
+    kick(3, 0.35, -0.15); return 'happy';
+  }
+  if (name === 'swim') { // ke tepi: kepala di atas air, lengan bergantian meraih permukaan
+    const s = real * 4.2;
+    lay(1.12, 0.2); m.body.rotation.z = Math.sin(s) * 0.12;
+    const arm = (a, p) => { const c = ((p % 6.283) + 6.283) % 6.283; a.rotation.x = -c; return c > 3.6 && c < 6 ? -0.9 : -0.15; };
+    bend(arm(a0, s), arm(a1, s + Math.PI)); a0.rotation.z = -0.15; a1.rotation.z = 0.15;
+    kick(10, 0.35, 0.05); m.nod = -0.95; return 'happy';
+  }
+  // climb
+  const k = m.prog || 0, hang = seg(k, 0, 0.14), crawl = seg(k, 0.3, 0.55), up = seg(k, 0.66, 0.97);
+  const lean = mix(0.12 * hang, 1.2, crawl) * (1 - up);
+  lay(lean, -0.32 * crawl * (1 - up), 0.84);
+  const reach = mix(-1.75 * hang, -1.35, crawl) * (1 - up);
+  a0.rotation.x = reach; a1.rotation.x = reach + Math.sin(k * 22) * 0.2 * crawl * (1 - up); a0.rotation.z = -0.1 - up * (1 - up) * 1.6; a1.rotation.z = 0.1 + up * (1 - up) * 1.6; bend(-0.25 * (1 - up), -0.25 * (1 - up));
+  l0.rotation.x = mix(0.1, -1.75, crawl) * (1 - up); l1.rotation.x = mix(0.25, -0.55, crawl) * (1 - up); knee(mix(0.4, 1.5, crawl) * (1 - up), mix(0.5, 0.9, crawl) * (1 - up));
+  m.nod = -0.3 * (1 - up); return k < 0.6 ? 'satisfied' : 'happy';
+}
+// orang yang jauh digambar sebagai satu bentuk (bukan 6+), tetap melangkah: diam, kaki kiri, kaki kanan
+function farBody(m) {
+  const torso = m.body.children.find((c) => c.isMesh && c !== m.face && c.material === matVC);
+  const geos = [0, 0.5, -0.5].map((s) => mergeGeometries([torso.geometry.clone(), ...[...m.legs, ...m.arms].map((limb, i) => limb.geometry.clone().rotateX([s, -s, -s, s][i]).translate(limb.position.x, limb.position.y, 0))]));
+  const mesh = new THREE.Mesh(geos[0], matVC);
+  mesh.raycast = () => {}; // klik tetap mengenai badan asli
+  m.root.add(mesh);
+  return (m.far = { mesh, geos });
+}
+function poseFar(m, name, t, x, y, z) {
+  const far = (name === 'walk' || name === 'stand') && (player.on ? Math.hypot(x - povCamera.position.x, z - povCamera.position.z) > (lite ? 18 : 30) : camera.zoom < (lite ? 2.2 : 1.6));
+  if (!far) { if (m.far?.mesh.visible) { m.far.mesh.visible = false; m.body.visible = true; } return false; }
+  const f = m.far || farBody(m);
+  f.mesh.visible = true;
+  m.body.visible = false;
+  f.mesh.geometry = f.geos[name === 'walk' ? (Math.sin(t) > 0 ? 1 : 2) : 0];
+  return true;
+}
 function pose(m, name, t, real, ph, moving) {
   const [l0, l1] = m.legs, [a0, a1] = m.arms;
   // pemain punya siku & lutut: pose baru dicampur halus dari pose sebelumnya
@@ -3077,15 +3215,7 @@ function pose(m, name, t, real, ph, moving) {
     a0.rotation.z = -1.6 - flail; a1.rotation.z = 1.6 + flail;
     l0.rotation.x = -0.5 * lie + (k < 0.32 ? 0.5 : 0); l1.rotation.x = 0.25 * lie;
     face = k < 0.15 ? 'open' : 'hurt';
-  } else if (name === 'swim' || name === 'dive') { // gaya bebas: telungkup, lengan memutar, kaki mengepak
-    const s = real * 5;
-    m.body.rotation.x = name === 'dive' ? 1.95 : 1.42;
-    m.nod = name === 'dive' ? -0.3 : -0.95; // kepala mendongak di permukaan
-    m.body.position.set(0, name === 'dive' ? 0.5 : 0.25, -1.15);
-    a0.rotation.x = -(s % 6.283); a1.rotation.x = -((s + Math.PI) % 6.283);
-    l0.rotation.x = Math.sin(real * 12) * 0.35; l1.rotation.x = -Math.sin(real * 12) * 0.35;
-    face = 'satisfied';
-  }
+  } else if (WATER_POSES.has(name)) face = waterPose(m, name, real, since, moving, { l0, l1, a0, a1, bend, knee });
   else a0.rotation.x = Math.sin(real * 1.3 + ph) * 0.1;
   if (rig) {
     m.head.rotation.x = m.nod;
@@ -3134,7 +3264,7 @@ function animate(real) {
     const name = isMoving(p) ? (onBike ? 'ride' : p.waiting ? 'stand' : 'walk') : p.spot.pose;
     p.pose = name;
     m.foot = onBike && p.waiting ? 1 : 0;
-    pose(m, name, real * 8 + p.phase, real, p.phase, live);
+    if (!poseFar(m, name, real * 8 + p.phase, p.x, p.y, p.z)) pose(m, name, real * 8 + p.phase, real, p.phase, live);
     if (m.face.material === FACE_MAT.happy && (p.mood < 30 || p.energy < 15)) m.face.material = p.mood < 30 ? FACE_MAT.sad : FACE_MAT.flat;
     m.root.position.set(p.x, p.y + 0.15, p.z);
     m.root.rotation.set(0, p.yaw, onBike ? p.car.lean || 0 : 0, 'YXZ');
@@ -3147,7 +3277,7 @@ function animate(real) {
   });
   for (const v of visitors) {
     if (!v.active || !v.mesh.root.visible) continue;
-    pose(v.mesh, v.pts.length ? 'walk' : 'stand',real * 8 + v.phase, real, v.phase, live);
+    if (!poseFar(v.mesh, v.pts.length ? 'walk' : 'stand', real * 8 + v.phase, v.x, v.y, v.z)) pose(v.mesh, v.pts.length ? 'walk' : 'stand', real * 8 + v.phase, real, v.phase, live);
     v.mesh.root.position.set(v.x, v.y + 0.15, v.z);
     v.mesh.root.rotation.y = v.yaw;
     blob(v.x, v.y, v.z);
@@ -3168,7 +3298,7 @@ function animate(real) {
     dummy.updateMatrix();
     blobs.setMatrixAt(b++, dummy.matrix);
   }
-  if (player.on && !player.swim) blob(player.x, 0, player.z);
+  if (player.on && footingAt(player.x, player.z) > -0.3) blob(player.x, 0, player.z);
   blobs.count = b;
   blobs.instanceMatrix.needsUpdate = umbrellas.instanceMatrix.needsUpdate = true;
   umbrellas.count = people.length;
@@ -3823,8 +3953,12 @@ showUnits();
 
 /* ================= ALAM: LAUT, AWAN, BURUNG, ASAP, AIR MANCUR ================= */
 const SEA_START = BASE.z1 + 9;
+// kedalaman dasar laut: pasir pantai menurun landai, jadi pemain berjalan masuk air dulu baru berenang
+function seabed(z) { return z < 58 ? 0 : z < 65 ? -(z - 58) / 7 * 3.4 : z < 73 ? -3.4 - (z - 65) / 8 * 4 : -7.4; }
 { // hamparan laut sampai cakrawala, biru makin pekat ke tengah
-  const geo = new THREE.PlaneGeometry(FAR * 2, FAR, 4, 24).rotateX(-Math.PI / 2).translate(0, -1.2, SEA_START + FAR / 2);
+  // tengahnya kosong: di situ ada kolam dangkal tembus pandang yang bisa direnangi (lihat dasar laut di bawah)
+  const side = FAR - 250, sheet = (w, d, x, z, n) => new THREE.PlaneGeometry(w, d, 4, n).rotateX(-Math.PI / 2).translate(x, -1.2, z);
+  const geo = mergeGeometries([sheet(side, 61, -250 - side / 2, SEA_START + 30.5, 3), sheet(side, 61, 250 + side / 2, SEA_START + 30.5, 3), sheet(FAR * 2, FAR - 61, 0, SEA_START + 61 + (FAR - 61) / 2, 24)]);
   const near = new THREE.Color(0x35b4f0), deep = new THREE.Color(0x1d6fca), c = new THREE.Color();
   const colors = [];
   for (let i = 0; i < geo.attributes.position.count; i++) {
@@ -3834,8 +3968,60 @@ const SEA_START = BASE.z1 + 9;
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   scene.add(new THREE.Mesh(geo, matVC));
 }
+// dasar laut: pasir landai → karang & rumput laut, plus mercusuar di tebing dan pohon kelapa
+{
+  let seed = 7;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // acak sendiri supaya tata letak kota tidak berubah
+  const geo = new THREE.PlaneGeometry(500, 61, 70, 34).rotateX(-Math.PI / 2).translate(0, 0, SEA_START + 31.5), pos = geo.attributes.position;
+  const sand = new THREE.Color(0xf3dca2), mid = new THREE.Color(0x8fc7c0), deep = new THREE.Color(0x3f93bd), c = new THREE.Color(), colors = [];
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), far = Math.max(clamp((Math.abs(x) - 225) / 25, 0, 1), clamp((z - 111) / 7, 0, 1));
+    let y = seabed(z) - 0.17 + (z > 70 ? (r() - 0.5) * 0.7 : 0);
+    y += (Math.min(y, -1.25) === y ? (-1.25 - y) * far : 0);
+    pos.setY(i, y);
+    const k = clamp(-y / 3.2, 0, 1);
+    c.copy(sand).lerp(mid, k);
+    if (y < -3.2) c.lerp(deep, clamp((-y - 3.2) / 3, 0, 1));
+    colors.push(c.r, c.g, c.b);
+  }
+  geo.computeVertexNormals();
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  scene.add(new THREE.Mesh(geo, matVC));
+  const reef = new Bucket(), weed = new Bucket();
+  for (let i = 0; i < 70; i++) {
+    const x = r() * 330 - 165, z = 72 + r() * 36, y = seabed(z) - 0.2, s = 0.7 + r() * 1.5, kind = r();
+    if (kind < 0.42) for (let k = 0; k < 3; k++) reef.add('ball', s * (1 + r()), s * (0.7 + r() * 0.8), s * (1 + r()), [0x5d7f99, 0x4c6c88, 0x6f93a8][k], x + (r() - 0.5) * s * 2, y + s * 0.2, z + (r() - 0.5) * s * 2, r() * 3);
+    else if (kind < 0.8) for (let k = 0; k < 6; k++) { const h = 1 + r() * 2; weed.add('cone', 0.22, h, 0.12, [0x3fae6a, 0x2f8f63, 0x7cc95a][k % 3], x + (r() - 0.5) * 1.4, y + h / 2, z + (r() - 0.5) * 1.4, r() * 3); }
+    else { const col = [0xff7f9a, 0xffb054, 0xc58bff][i % 3]; for (let k = 0; k < 5; k++) { const a = k * 1.256, h = 0.6 + r() * 0.7; reef.add('cyl', 0.2, h, 0.2, col, x + Math.cos(a) * 0.35, y + h / 2, z + Math.sin(a) * 0.35).add('ball', 0.34, 0.34, 0.34, col, x + Math.cos(a) * 0.35, y + h, z + Math.sin(a) * 0.35); } }
+  }
+  reef.build(matVC, false, false);
+  weed.build(matVC, false, false);
+  const palm = (b, x, y, z, s = 1) => {
+    const bend = (r() - 0.5) * 1.6;
+    for (let k = 0; k < 6; k++) b.add('cyl', (0.5 - k * 0.04) * s, 0.95 * s, (0.5 - k * 0.04) * s, k % 2 ? 0x9a7049 : 0xa87d54, x + bend * (k / 6) ** 2 * s, y + (0.45 + k * 0.86) * s, z);
+    const tx = x + bend * s, ty = y + 5.3 * s;
+    for (let k = 0; k < 8; k++) {
+      const a = k * 0.785 + r() * 0.3, leaf = new THREE.ConeGeometry(0.42 * s, 2.7 * s, 4).scale(1, 1, 0.22).rotateX(Math.PI / 2).translate(0, 0, 1.25 * s).rotateX(0.42 + (k % 2) * 0.3).rotateY(a).translate(tx, ty, z);
+      b.put(leaf, k % 2 ? 0x3f9a48 : 0x56b652);
+    }
+    for (let k = 0; k < 3; k++) b.add('ball', 0.34 * s, 0.34 * s, 0.34 * s, 0x7a5232, tx + Math.cos(k * 2.1) * 0.28 * s, ty - 0.25 * s, z + Math.sin(k * 2.1) * 0.28 * s);
+  };
+  const shore = new Bucket();
+  for (const x of [-84, -57, -31, -6, 53, 79]) { palm(shore, x, -0.17, 51.6); clutter.push({ x0: x - 0.3, x1: x + 0.3, z0: 51.3, z1: 51.9, tag: 'tree' }); }
+  shore.build(matVC, true, false);
+  const isle = new Bucket(), IX = 104, IZ = 150;
+  for (let i = 0; i < 26; i++) { // tebing batu
+    const a = i * 0.9, d = 3 + r() * 13, h = 6 + (1 - d / 16) * 7 + r() * 2;
+    isle.add('rbox', 7 + r() * 4, h, 6 + r() * 4, [0x6f7f95, 0x7d8da2, 0x627288][i % 3], IX + Math.cos(a) * d * 1.5, h / 2 - 1.6, IZ + Math.sin(a) * d * 0.7, r() * 3);
+  }
+  isle.add('ball', 34, 5, 16, 0x6fb655, IX, 8.2, IZ).add('cyl', 62, 1, 34, 0xf0d9a0, IX, -1, IZ);
+  for (let k = 0; k < 6; k++) isle.put(new THREE.CylinderGeometry(2.5 - (k + 1) * 0.18, 2.5 - k * 0.18, 3, 14).translate(IX + 2, 11.5 + k * 3, IZ), k % 2 ? 0xf7f4ee : 0xd93a3a);
+  isle.add('cyl', 4.4, 0.5, 4.4, 0xf7f4ee, IX + 2, 28.2, IZ).add('cyl', 2.2, 2, 2.2, 0xfff1a8, IX + 2, 29.4, IZ).add('cone', 3.6, 2.2, 3.6, 0xd93a3a, IX + 2, 31.5, IZ);
+  for (const [x, z, y, s] of [[-12, -5, 8, 1.1], [-7, 3, 9, 1], [10, -4, 8.6, 1.2], [-26, -10, -0.6, 1.2], [25, -11, -0.6, 1.1], [-21, 5, 4, 1]]) palm(isle, IX + x, y, IZ + z, s);
+  isle.build(matVC, false, false);
+}
 const seaGeo = new THREE.PlaneGeometry(520, 62, 130, 14).rotateX(-Math.PI / 2);
-const sea = new THREE.Mesh(seaGeo, new THREE.MeshLambertMaterial({ color: 0x3dbaf4, flatShading: true, transparent: true, opacity: 0.8 }));
+const sea = new THREE.Mesh(seaGeo, new THREE.MeshLambertMaterial({ color: 0x3dbaf4, flatShading: true, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false }));
 sea.position.set(0, -0.85, SEA_START + 31);
 scene.add(sea);
 const seaBase = Float32Array.from(seaGeo.attributes.position.array);
@@ -3935,16 +4121,17 @@ function updateSkyline() {
   ski.position.set(-8 + Math.cos(a) * 26, -1.05 + Math.sin(t * 3) * 0.1, 84 + Math.sin(a) * 7); ski.rotation.set(-0.06, Math.atan2(-Math.sin(a) * 26, Math.cos(a) * 7), 0);
   falls.material.map.offset.y = t * 0.9 % 1; falls.material.color.setScalar(Math.min(1, hemi.intensity / 1.5));
 }
+let seaSkip = false;
 function updateNature(dt, real) {
   // hujan & badai: pohon bergoyang lebih kencang dan lebih cepat
   gust.value += ((sim.weather === 'badai' ? 3.6 : sim.weather === 'hujan' ? 2.3 : 1) - gust.value) * Math.min(1, dt * 1.5);
   wind.value += dt * (0.6 + gust.value * 0.4);
   const pos = seaGeo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
+  if (!lite || (seaSkip = !seaSkip)) for (let i = 0; i < pos.count; i++) {
     const x = seaBase[i * 3], z = seaBase[i * 3 + 2];
     pos.array[i * 3 + 1] = Math.sin(x * 0.22 + real * 1.3) * 0.22 + Math.sin(z * 0.55 - real * 1.9) * 0.2;
   }
-  pos.needsUpdate = true;
+  if (!lite || seaSkip) pos.needsUpdate = true;
   sailer.x = sailer.x > 170 ? -170 : sailer.x + dt * 1.6;
   sailer.mesh.position.set(sailer.x, -0.7 + Math.sin(real * 1.4) * 0.15, 75);
   sailer.mesh.rotation.y = Math.PI / 2;
@@ -4693,6 +4880,7 @@ const KEY_DIR = { ShiftLeft: 'run', ShiftRight: 'run', KeyR: 'rise', KeyF: 'sink
 const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.7, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0xffe14d }));
 function setPlayer(on) {
   if (on === player.on || (on && !started)) return;
+  if (!on && started && net.mode === 'online') return; // tampilan seluruh kota hanya ada di mode offline
   if (on) {
     setTool(null);
     setPhoto(false);
@@ -4704,7 +4892,7 @@ function setPlayer(on) {
   }
   player.on = on;
   held.clear();
-  Object.assign(player, { camYaw: player.yaw, pitch: 0.35, dist: 8, y: 0, vy: 0, stick: { x: 0, y: 0 } });
+  Object.assign(player, { camYaw: player.yaw, pitch: 0.35, dist: 8, y: footingAt(player.x, player.z), vy: 0, climb: null, air: false, stick: { x: 0, y: 0 } });
   $('stickKnob').style.transform = '';
   document.body.classList.remove('menu-open');
   if (on) {
@@ -4731,12 +4919,15 @@ function setPlayer(on) {
   $('btnPlayer').classList.toggle('on', on);
   if (on) placeCamera(1);
 }
-const onLand = (x, z) => x > BASE.x0 + 0.6 && x < BASE.x1 - 0.6 && z > BASE.z0 + 0.6 && (z < 57 || (Math.abs(x - 41) < 1.3 && z < 64.5)); // termasuk pantai & dermaga
+const onPier = (x, z) => Math.abs(x - 41) < 1.5 && z > 49 && z < 65;
+const onLand = (x, z) => x > BASE.x0 + 0.6 && x < BASE.x1 - 0.6 && z > BASE.z0 + 0.6 && (z < 57 || onPier(x, z)); // termasuk pantai & dermaga
 const solidAt = (x, z, r = 0.4, minH = 0) => !onLand(x, z)
   || obstacles.some((o) => o.h > minH && x > o.x0 - r && x < o.x1 + r && z > o.z0 - r && z < o.z1 + r);
 // laut di depan pantai bisa direnangi (tidak sampai ke tengah laut, tidak menembus dermaga)
-const SWIM_Y = -1.1;
-const inSea = (x, z) => z > 56.9 && z < 110 && x > BASE.x0 + 2 && x < BASE.x1 - 2 && !(Math.abs(x - 41) < 1.7 && z < 65.2);
+const SWIM_Y = -2.7; // tinggi kaki saat terapung: bahu pas di permukaan
+const SEA_Y = -0.85;
+const inSea = (x, z) => z > 56.9 && z < 110 && x > BASE.x0 + 2 && x < BASE.x1 - 2 && !onPier(x, z);
+const footingAt = (x, z) => inSea(x, z) ? seabed(z) : 0; // lantai yang dipijak pemain
 const blockedAt = (x, z, r, minH) => !inSea(x, z) && solidAt(x, z, r, minH); // untuk pemain jalan kaki & kamera
 // ---------- badan padat: kendaraan, orang, perabot ----------
 // semua fungsi "dalam" mengembalikan seberapa jauh titik masuk ke benda (> 0 = menembus)
@@ -4806,10 +4997,14 @@ function placeCamera(blend) {
   const pitch = inside ? (tall ? Math.min(player.pitch, 0.27) : Math.max(player.pitch, 0.75)) : player.pitch;
   const reach = inside ? (tall ? 5.5 : 6) : ride ? player.dist * 1.4 : player.dist;
   const cos = Math.cos(pitch), sin = Math.sin(pitch), headY = 1.7 + player.y;
+  const under = player.swim && player.y < SWIM_Y - 1.2; // menyelam: kamera ikut masuk ke air
   let d = 1.2; // mundur sejauh mungkin tanpa menembus tembok
   while (d < reach && !blockedAt(player.x - fx * (d + 0.35) * cos, player.z - fz * (d + 0.35) * cos, 0.25, headY + sin * (d + 0.35) - 0.4)) d += 0.35;
+  if (under) while (d > 1.6 && seabed(player.z - fz * d * cos) > headY + 0.2) d -= 0.35;
   const side = ride || inside ? 0 : Math.min(1, d / 4) * 0.95, sx = -fz * side, sz = fx * side; // kamera di atas bahu kanan
   camGoal.set(player.x - fx * d * cos + sx, headY + d * sin, player.z - fz * d * cos + sz);
+  if (under) camGoal.y = clamp(camGoal.y, seabed(camGoal.z) + 0.6, SEA_Y - 0.75);
+  else if (camGoal.z > 57) camGoal.y = Math.max(camGoal.y, SEA_Y + 0.8);
   povCamera.position.lerp(camGoal, blend);
   povCamera.lookAt(player.x + sx, headY, player.z + sz);
 }
@@ -4970,7 +5165,7 @@ function updatePlayer(dt, real) {
   } else { // jalan kaki: arah mengikuti kamera, badan menghadap arah jalan
     const fx = Math.sin(player.camYaw), fz = Math.cos(player.camYaw);
     let dx = fx * ahead - fz * side, dz = fz * ahead + fx * side;
-    const strength = Math.min(1, Math.hypot(dx, dz));
+    const strength = player.climb ? 0 : Math.min(1, Math.hypot(dx, dz));
     const fallen = ['fall', 'lift', 'place'].includes(currentEmote()); // lagi jatuh: tidak bisa jalan sampai bangun
     player.moving = strength > 0.15 && !fallen;
     if (player.placing && performance.now() >= player.placing) releaseCarton('place');
@@ -4987,32 +5182,47 @@ function updatePlayer(dt, real) {
       const length = Math.hypot(dx, dz);
       dx /= length; dz /= length;
       player.yaw += angleGap(Math.atan2(dx, dz), player.yaw) * Math.min(1, dt * 14);
-      const step = (player.swim ? 4.2 : 7.5) * strength * dt * (profile.energy < 20 ? 0.6 : 1) * (player.carry ? 0.68 : run ? 1.6 : 1); // capek = pelan, berenang lebih pelan
+      const wade = !player.swim && !player.air && player.y < -0.5; // menerobos air dangkal
+      const step = (player.swim ? 4.6 : wade ? 4.4 : 7.5) * strength * dt * (profile.energy < 20 ? 0.6 : 1) * (player.carry ? 0.68 : run ? 1.6 : 1); // capek = pelan, berenang lebih pelan
       const stuck = blockedAt(player.x, player.z); // kalau sudah terjepit, biarkan keluar ke arah mana pun
       const nx = player.x + dx * step, nz = player.z + dz * step;
+      if (player.y < -0.7 && (player.swim || !player.air) && onPier(player.x + dx * (step + 0.5), player.z + dz * (step + 0.5))) { climbPier(player.x + dx, player.z + dz); return; }
       if ((stuck || !blockedAt(nx, player.z)) && canWalk(player.x, player.z, nx, player.z)) player.x = nx;
       if ((stuck || !blockedAt(player.x, nz)) && canWalk(player.x, player.z, player.x, nz)) player.z = nz;
       player.emote = null; // jalan membatalkan emot
     }
-    const swim = inSea(player.x, player.z);
+    const floor = footingAt(player.x, player.z);
+    // berenang baru mulai kalau airnya cukup dalam DAN badan sudah menyentuh air (lompat dari dermaga = terjun dulu)
+    const swim = !player.climb && floor < (player.swim ? -2.35 : -2.55) && (player.swim || player.y < SEA_Y - 0.9);
     if (swim !== !!player.swim) {
       player.swim = swim;
       if (swim) {
+        player.air = false;
         releaseCarton('sea');
         player.emote = null;
-        fxBurst(player.x, -0.5, player.z, 30, [0xffffff, 0x9fd8ff, 0x63bcd4], 4, 9);
-        sfx('splash');
-        if (!player.swamOnce) { player.swamOnce = true; toast('🏊 Berenang', `${isMobile ? 'Tombol Selam' : 'Spasi'} untuk menyelam · awasi oksigen`); }
-      } else { player.y = 0; player.vy = 0; player.diveUntil = 0; }
+        const plunge = player.vy < -6;
+        if (plunge) { // menyentuh air: cipratan besar, lalu tenggelam sebentar
+          player.sinkUntil = performance.now() + 750;
+          splashAt(player.x, player.z, 1);
+          sfx('splash');
+        } else splashAt(player.x, player.z, 0.25);
+        player.diveUntil = 0;
+        player.deep = false;
+        if (!player.swamOnce) { player.swamOnce = true; toast('🏊 Berenang', `${isMobile ? 'Tombol Selam' : 'Spasi'} untuk menyelam, pencet lagi untuk naik · awasi oksigen`); }
+      } else Object.assign(player, { vy: 0, diveUntil: 0, sinkUntil: 0, deep: false, air: false });
     }
-    if (swim) updateSwim(dt);
+    if (floor < -0.6 || player.swim) player.wetUntil = performance.now() + 5000;
+    if (player.climb) updateClimb();
+    else if (swim) updateSwim(dt);
     else { // lompat
       player.vy -= 28 * dt;
-      player.y = Math.max(0, player.y + player.vy * dt);
-      if (!player.y) player.vy = 0;
+      const hold = !player.air && player.vy <= 0 && player.y - floor < 0.35; // tetap menapak saat turun di pasir landai
+      player.y = hold ? floor : Math.max(floor, player.y + player.vy * dt);
+      player.air = player.y > floor + 0.01;
+      if (!player.air) player.vy = 0;
       // keserempet kendaraan, atau terpeleset di jalan licin saat hujan
       player.hitCool = Math.max(0, (player.hitCool || 0) - dt);
-      if (!fallen && !player.y && !player.hitCool) {
+      if (!fallen && !player.air && floor === 0 && !player.hitCool) {
         const car = vehicles.find((c) => c.driving && !c.waiting && !c.hidden && inVehicle(c, player.x, player.z, FOOT + 0.12) > 0);
         if (car) { player.hitCool = 5; fallDown('Keserempet kendaraan!'); }
         else if (player.moving && raining() && !player.inside && Math.random() < dt / 150) { player.hitCool = 5; fallDown('Terpeleset jalan licin!'); }
@@ -5053,15 +5263,16 @@ function updatePlayer(dt, real) {
   } else {
     const act = currentEmote(), now = performance.now(), e = player.emote;
     let name = 'stand';
-    if (player.swim) name = now < (player.diveUntil || 0) ? 'dive' : 'swim';
+    if (player.climb) name = 'climb';
+    else if (player.swim) name = swimPose(now);
     else if (['fall', 'lift', 'place'].includes(act)) name = act;
     else if (player.carry) name = player.moving ? 'carryWalk' : 'carry';
-    else if (player.y > 0) name = 'jump';
+    else if (player.air) name = inSea(player.x, player.z) ? 'leap' : 'jump';
     else if (player.moving) name = player.running ? 'run' : 'walk';
     else if (act) name = act;
     else if (phoneOpen()) name = 'phone'; // HP terbuka: karakter ikut melihat HP
     const was = m.prog;
-    m.prog = e ? clamp((now - e.start) / Math.max(1, e.until - e.start), 0, 1) : 0;
+    m.prog = player.climb ? clamp((now - player.climb.at) / CLIMB_MS, 0, 1) : e ? clamp((now - e.start) / Math.max(1, e.until - e.start), 0, 1) : 0;
     if (name.startsWith('eat') && was < BITE && m.prog >= BITE) { // gigitan: bunyi, remah, kilau
       fxBurst(player.x + Math.sin(player.yaw) * 0.6, 1.75 + (player.seat ? -0.2 : 0), player.z + Math.cos(player.yaw) * 0.6, 9, [0xe0a24f, 0xf6d9a0, 0x5ea04f], 1.6, 8);
       emojiPop(player.x + 0.5, 3.3, player.z, '✨');
@@ -5074,8 +5285,9 @@ function updatePlayer(dt, real) {
     player.pose = name;
     pose(m, name, real * 10, real, 0, true);
     m.root.visible = true;
-    if (player.moving && !player.y && (footTimer -= dt) <= 0) { footTimer = player.running ? 0.22 : 0.36; sfx('step', 0.2); if (player.running) fxBurst(player.x, 0.25, player.z, 1, [0xd9cfbb, 0xe8e1d2], 0.8, 1); }
-    if (player.moving && player.swim && (footTimer -= dt) <= 0) { footTimer = 0.6; sfx('swim', 0.4); }
+    if (player.moving && !player.swim && !player.air && player.y < -0.5 && (footTimer -= dt) <= 0) { footTimer = 0.42; sfx('swim', 0.3); splashAt(player.x, player.z, 0.12); }
+    else if (player.moving && !player.air && !player.swim && (footTimer -= dt) <= 0) { footTimer = player.running ? 0.22 : 0.36; sfx('step', 0.2); if (player.running) fxBurst(player.x, 0.25, player.z, 1, [0xd9cfbb, 0xe8e1d2], 0.8, 1); }
+    if (player.moving && player.swim && (footTimer -= dt) <= 0) { footTimer = 0.6; sfx('swim', 0.4); if (player.pose === 'swim') splashAt(player.x + Math.sin(player.yaw) * 0.9, player.z + Math.cos(player.yaw) * 0.9, 0.12); }
   }
   const door = nearDoor();
   $('btnKnock').classList.toggle('hidden', !door);
@@ -5187,11 +5399,12 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) $('dpad
 function jump() {
   if (!player.on || player.ride) return;
   if (player.swim) { // di air: menyelam selama oksigen cukup
-    if (player.oxy > 15) player.diveUntil = performance.now() + 2600;
+    if (performance.now() < (player.diveUntil || 0)) player.diveUntil = 0; // pencet lagi: naik ke permukaan
+    else if (player.oxy > 15) player.diveUntil = performance.now() + 60000;
     else toast('🫧 Oksigen tipis', 'Tunggu sebentar di permukaan', 2000);
     return;
   }
-  if (!player.y && !player.carry && !['fall', 'lift', 'place'].includes(currentEmote())) { standUp(); player.emote = null; player.vy = 9; }
+  if (!player.air && !player.climb && !player.carry && !['fall', 'lift', 'place'].includes(currentEmote())) { standUp(); player.emote = null; player.vy = 9; }
 }
 // ---------- kotak paket: angkat, bawa jalan kaki, taruh di tujuan ----------
 const CARTON_AT = ['market', 'factory', 'mall', 'office', 'h1', 'kos'];
@@ -5297,15 +5510,43 @@ function startAct(kind, secs) {
 }
 const handsFull = () => { if (player.carry) toast('📦 Tangan penuh', 'Taruh kotaknya dulu'); return !!player.carry; };
 function updateSwim(dt) {
-  const now = performance.now(), diving = now < (player.diveUntil || 0);
-  player.oxy = clamp((player.oxy ?? 100) + (diving ? -17 : 40) * dt);
+  const now = performance.now(), diving = now < (player.diveUntil || 0), sinking = now < (player.sinkUntil || 0);
+  const floor = footingAt(player.x, player.z) + 0.15;
+  player.oxy = clamp((player.oxy ?? 100) + (diving ? -9 : 40) * dt);
   if (diving && player.oxy <= 0) { player.diveUntil = 0; toast('🫧 Napas habis!', 'Kamu naik ke permukaan', 2500); }
-  const goal = diving ? SWIM_Y - 0.75 :SWIM_Y + Math.sin(now / 450) * 0.05; // terapung naik-turun
-  player.y += (goal - player.y) * Math.min(1, dt * 4);
+  const goal = Math.max(floor, diving ? -5.4 : sinking ? -4.6 : SWIM_Y + Math.sin(now / 450) * 0.05); // terapung naik-turun
+  const rate = diving ? 3 : sinking ? 5 : 3.4;
+  player.y += clamp((goal - player.y) * Math.min(1, dt * 5), -rate * dt, rate * dt);
   player.vy = 0;
+  if (player.y < SWIM_Y - 0.9) player.deep = true;
+  else if (player.deep && !diving && player.y > SWIM_Y - 0.25) { player.deep = false; player.popAt = now; splashAt(player.x, player.z, 0.55); sfx('splash'); } // muncul ke permukaan
+}
+function swimPose(now) {
+  if (now < (player.sinkUntil || 0)) return 'sink';
+  if (now < (player.diveUntil || 0)) return 'dive';
+  if (player.y < SWIM_Y - 0.25) return 'rise';
+  if (now - (player.popAt || -9e9) < 650) return 'emerge';
+  return player.moving ? 'swim' : 'float';
+}
+// ---------- naik ke dermaga: pegang tepi → merangkak → berdiri ----------
+const CLIMB_MS = 1700;
+function climbPier(x, z) {
+  const tx = clamp(x, 40.3, 41.7), tz = Math.min(z, 64.2), yaw = Math.atan2(tx - player.x, tz - player.z);
+  player.climb = { at: performance.now(), x0: player.x, z0: player.z, y0: player.y, x1: player.x + Math.sin(yaw) * 1.5, z1: player.z + Math.cos(yaw) * 1.5 };
+  if (!onPier(player.climb.x1, player.climb.z1)) Object.assign(player.climb, { x1: tx, z1: tz });
+  Object.assign(player, { yaw, swim: false, diveUntil: 0, sinkUntil: 0, vy: 0, deep: false, air: false, moving: false });
+  splashAt(player.x, player.z, 0.35);
+  sfx('swim');
+}
+function updateClimb() {
+  const c = player.climb, k = clamp((performance.now() - c.at) / CLIMB_MS, 0, 1), ease = (a, b) => { const t = seg(k, a, b); return t * t * (3 - 2 * t); };
+  const go = ease(0.3, 0.72);
+  player.x = c.x0 + (c.x1 - c.x0) * go; player.z = c.z0 + (c.z1 - c.z0) * go;
+  player.y = c.y0 + (-1.75 - c.y0) * ease(0, 0.25) + 1.75 * ease(0.3, 0.62);
+  if (k >= 1) { player.climb = null; player.y = 0; }
 }
 function fallDown(reason) {
-  if (!player.on || player.ride || player.swim || currentEmote() === 'fall') return;
+  if (!player.on || player.ride || player.swim || player.climb || player.y < -0.5 || currentEmote() === 'fall') return;
   releaseCarton('drop');
   startAct('fall', ACT_SECS.fall);
   player.vy = 0;
@@ -5599,6 +5840,7 @@ const policeText = () => ({ patrol: 'Patroli', go: 'Menuju TKP', scene: 'Di TKP'
 const ambulanceText = () => ({ idle: 'Siaga', go: 'Menjemput', load: 'Menaikkan pasien', back: 'Ke rumah sakit' })[ambulance.state];
 let resumeSpeed = 1;
 function setSpeed(v) {
+  if (net.mode === 'online') v = 1;
   sim.speed = v;
   if (v) resumeSpeed = v;
   $('speeds').querySelectorAll('[data-speed]').forEach((c) => c.classList.toggle('on', +c.dataset.speed === v));
@@ -5731,18 +5973,23 @@ function goFullscreen() {
   // kunci landscape hanya bisa setelah fullscreen; browser yang tidak mendukung diabaikan saja
   Promise.resolve(request.call(root)).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
 }
-function start(mode = 'offline') {
-  if (started) return;
+function canStart(mode) {
   if (mode === 'online' && !navigator.onLine) { // online wajib ada internet
     $('startNote').textContent = '⚠️ Tidak ada internet. Nyalakan data/Wi-Fi atau pilih Main Offline.';
     $('startNote').classList.add('warn');
-    return;
+    return false;
   }
   if (!setPlayerName($('playerName').value)) { // nama wajib diisi dulu
+    showName(true);
     $('playerName').classList.add('wrong');
-    $('playerName').focus();
-    return;
+    return false;
   }
+  showName();
+  return true;
+}
+function start(mode = 'offline', server = null) {
+  if (started || !canStart(mode)) return;
+  if (mode !== 'online') leaveLobby();
   started = true;
   if (isMobile) goFullscreen();
   $('loadText').textContent = mode === 'online' ? 'Nyambung ke kota online…' : 'Masuk ke kota…';
@@ -5759,10 +6006,21 @@ function start(mode = 'offline') {
   uiTimer = 0;
   setPlayer(true);
   sessionStorage.setItem('kotaMini.mode', mode);
-  if (mode === 'online') goOnline();
+  localStorage.setItem('kotaMini.online', mode === 'online' ? '1' : '0');
+  if (mode === 'online') goOnline(server);
 }
 $('btnStart').onclick = () => start('offline');
-$('btnOnline').onclick = () => start('online');
+$('btnOnline').onclick = () => { if (!started && canStart('online')) openServers(); };
+$('btnRandom').onclick = () => start('online', randomServer());
+$('btnCreate').onclick = () => {
+  $('createRow').classList.toggle('hidden');
+  if (!$('serverName').value) $('serverName').value = `Kota ${profile.name}`.slice(0, 20);
+  if (!$('createRow').classList.contains('hidden') && !isMobile) $('serverName').select();
+};
+const createServer = () => start('online', { id: newServerId(), name: cleanServer($('serverName').value), fresh: true });
+$('createGo').onclick = createServer;
+$('serverName').onkeydown = (e) => { if (e.key === 'Enter') createServer(); };
+$('serverBack').onclick = () => { closeServers(); leaveLobby(); };
 // begitu layar awal selesai, pemain langsung jadi karakter (tanpa lihat peta dulu)
 $('btnDecor').onclick = () => { setPlayer(false); setTool(tool ? null : 'tree'); };
 $('decorBar').onclick = (e) => {
@@ -5806,6 +6064,16 @@ function setPlayerName(value) {
 }
 $('playerName').value = profile.name;
 $('playerName').oninput = () => $('playerName').classList.remove('wrong');
+// nama cukup dibuat sekali: disimpan di perangkat, berikutnya tinggal pilih main
+function showName(edit = false) {
+  $('startCard').classList.toggle('named', !!profile.name && !edit);
+  $('helloName').textContent = profile.name;
+  if (edit) { $('playerName').focus(); $('playerName').select(); }
+}
+$('playerName').onchange = () => { const name = $('playerName').value.trim().replace(/\s+/g, ' ').slice(0, 16); if (name) { profile.name = name; saveProfile(); $('helloName').textContent = name; } };
+$('renameBtn').onclick = () => showName(true);
+showName();
+navigator.storage?.persist?.().catch(() => {}); // minta browser tidak menghapus simpanan sendiri
 $('playerName').onkeydown = (e) => { if (e.key === 'Enter') start(); };
 
 const GROUP = 'grup';
@@ -5845,7 +6113,7 @@ function renderList() {
     const waiting = profile.outbox[n]?.length || 0;
     return { id: `o:${n}`, name: n, color: '#64748b', icon: n[0], status: `⚪ Offline · 📪 ${waiting ? `${waiting} surat menunggu` : 'kirim ke Kotak Surat'}` };
   });
-  const rows = [...peerRows, ...offRows, ...(net.room ? [{ id: NET_CHAT, name: `🌐 Server ${net.server}`, color: '#2563eb', icon: '🌐', status: `${net.peers.size + 1} pemain online` }] : []), { id: GROUP, name: 'Grup Warga Kota', color: '#128c7e', icon: '👥', status: `${contacts().length} anggota` },
+  const rows = [...peerRows, ...offRows, ...(net.room ? [{ id: NET_CHAT, name: `🌐 ${net.label}`, color: '#2563eb', icon: '🌐', status: `${net.peers.size + 1} pemain online` }] : []), { id: GROUP, name: 'Grup Warga Kota', color: '#128c7e', icon: '👥', status: `${contacts().length} anggota` },
     ...contacts().map((p) => ({ id: p.name, name: p.name, color: colorOf(p), icon: p.name[0], status: `${p.job} · ${activity(p).text}` }))];
   rows.sort((a, b) => (profile.unread[b.id] || 0) - (profile.unread[a.id] || 0));
   box.replaceChildren(...rows.map((r) => {
@@ -5862,7 +6130,7 @@ function renderChatView() {
   if (chatWith.startsWith('p:') || chatWith.startsWith('o:')) { renderPeerChat(); return; }
   const isNet = chatWith === NET_CHAT;
   const person = chatWith === GROUP || isNet ? null : contactOf(chatWith);
-  $('phoneTitle').textContent = person ? person.name : isNet ? `🌐 Server ${net.server}` : 'Grup Warga Kota';
+  $('phoneTitle').textContent = person ? person.name : isNet ? `🌐 ${net.label}` : 'Grup Warga Kota';
   $('phoneSub').textContent = typing.has(chatWith) ? 'sedang mengetik…' : person ? `❤ ${loveOf(person.name)}/100 · ${activity(person).icon} ${activity(person).text}` : isNet ? [profile.name, ...[...net.peers.values()].map((p) => p.name)].join(', ') : contacts().map((p) => p.name).join(', ');
   const avatar = $('phoneAvatar');
   avatar.textContent = person ? person.name[0] : isNet ? '🌐' : '👥';
@@ -6117,7 +6385,9 @@ function logout() {
   camera.zoom = 1;
   camera.updateProjectionMatrix();
   showStart();
+  closeServers();
   $('playerName').value = profile.name;
+  showName();
   $('btnStart').textContent = '🎮 Main Offline';
 }
 $('btnLogout').onclick = (e) => { e.currentTarget.blur(); $('confirmBox').classList.remove('hidden'); };
@@ -6195,7 +6465,7 @@ function sleep() {
   $('sleepFade').classList.add('on');
   setTimeout(() => {
     const night = sim.time >= hm(19) || sim.time < hm(5);
-    const minutes = night ? (hm(6) - sim.time + 1440) % 1440 : 120; // malam: sampai pagi, siang: tidur sebentar
+    const minutes = net.mode === 'online' ? 0 : night ? (hm(6) - sim.time + 1440) % 1440 : 120; // malam: sampai pagi, siang: tidur sebentar
     skipping = true;
     for (let m = 0; m < minutes; m += 0.5) step(0.5);
     skipping = false;
@@ -6208,7 +6478,7 @@ function sleep() {
     save();
     $('sleepFade').classList.remove('on');
     sleeping = false;
-    toast(night ? '🌅 Selamat pagi!' : '😌 Segar lagi', `Energi penuh · sekarang jam ${clock()}`);
+    toast(night && net.mode !== 'online' ? '🌅 Selamat pagi!' : '😌 Segar lagi', `Energi penuh · sekarang jam ${clock()}`);
   }, 900);
 }
 $('btnSleep').onclick = (e) => { e.currentTarget.blur(); sleep(); };
@@ -6236,12 +6506,12 @@ addEventListener('keydown', (e) => {
 
 /* ================= MAIN ONLINE: maks 20 pemain per server ================= */
 // Pemain tersambung langsung satu sama lain (WebRTC) lewat library Trystero. Yang dikirim hanya
-// nama, posisi, arah, kendaraan, dan pesan chat. Kota (warga, mobil, cuaca) tetap dihitung di
-// perangkat masing-masing; jam kota disamakan dengan pemain yang lebih dulu masuk.
+// nama, posisi, arah, kendaraan, chat, dan suara mic (kalau dinyalakan). Kota (warga, mobil) tetap dihitung di
+// perangkat masing-masing; jam & cuaca diambil dari waktu dunia nyata, jadi sama untuk semua.
 const NET_CHAT = 'online';
 const MAX_SERVERS = 40;
 const RIDE_TYPES = ['', 'mobil', 'motor', 'ev', 'glider', 'sepeda']; // urutan dipakai jaringan: hanya tambah di belakang
-const net = { mode: 'offline', max: 20, room: null, server: 0, state: null, chat: null, peers: new Map(), token: 0, joined: 0, synced: false, last: '' };
+const net = { mode: 'offline', max: 20, room: null, server: 0, state: null, chat: null, peers: new Map(), token: 0, joined: 0, since: 0, label: '', last: '' };
 let trystero = null;
 const cleanName = (v) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16) || 'Pemain';
 const within = (v, lo, hi) => (Number.isFinite(v) ? clamp(v, lo, hi) : null);
@@ -6261,32 +6531,113 @@ function myNetState() {
     d: sim.day, t: Math.round(sim.time), e: EMOTES.findIndex(([k]) => k === currentEmote()),
   };
 }
-async function goOnline(from = 1) {
-  const token = ++net.token;
-  net.mode = 'online';
-  netStatus('🌐 Mencari server…');
-  try { trystero ||= await withTimeout(import('https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm'), 20000); }
-  catch { failOnline('Modul online tidak bisa dimuat'); return; }
+// ---------- daftar server: "lobi" berisi pengumuman dari pemain terlama di tiap server ----------
+// id server: angka = server umum (Acak), 6 huruf/angka = server buatan pemain
+const cleanServer = (v) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20) || `Kota ${profile.name}`.slice(0, 20);
+const newServerId = () => Array.from({ length: 6 }, () => pick([...'abcdefghjkmnpqrstuvwxyz23456789'])).join('');
+const roomName = (id) => typeof id === 'number' ? `kota-server-${id}` : `kota-buatan-${id}`;
+const okServer = (id) => (Number.isInteger(id) && id >= 1 && id <= MAX_SERVERS) || /^[a-z0-9]{6}$/.test(id);
+const lobby = { room: null, state: null, at: 0, last: '' };
+async function prepareNet() {
+  trystero ||= await withTimeout(import('https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm'), 20000);
   // TURN = jembatan kalau dua perangkat beda jaringan (WiFi PC vs data seluler HP)
   if (!net.ice) {
     try {
-      const r = await withTimeout(fetch('/api/turn',{ cache: 'no-store' }), 8000);
-      const data = r.ok ? await r.json() : null;
+      const res = await withTimeout(fetch('/api/turn', { cache: 'no-store' }), 8000);
+      const data = res.ok ? await res.json() : null;
       net.ice = Array.isArray(data?.iceServers) ? data.iceServers : [];
     } catch { net.ice = []; }
   }
-  for (let s = from; s <= MAX_SERVERS; s++) {
+}
+const openRoom = (name) => trystero.joinRoom({ appId: 'kota-mini.vercel.app', identity: 'none', ...(net.ice?.length ? { turnConfig: net.ice } : {}) }, name);
+function joinLobby() {
+  if (lobby.room || !trystero) return;
+  try {
+    lobby.room = openRoom('kota-lobi');
+    lobby.state = lobby.room.makeUserState('s', {});
+    Object.assign(lobby, { at: performance.now(), last: '' });
+  } catch { lobby.room = null; }
+}
+function leaveLobby() {
+  try { lobby.room?.leave?.(); } catch { /* sudah keluar */ }
+  Object.assign(lobby, { room: null, state: null });
+}
+function serverRows() {
+  const best = new Map();
+  for (const d of Object.values(lobby.state?.getAll?.() || {})) {
+    if (!d || typeof d !== 'object' || !okServer(d.id)) continue;
+    const row = { id: d.id, name: typeof d.id === 'number' ? `Server ${d.id}` : cleanServer(d.n), host: cleanName(d.h), count: Math.round(within(d.c, 1, 99) ?? 1) };
+    if (!(best.get(row.id)?.count >= row.count)) best.set(row.id, row);
+  }
+  return [...best.values()].sort((a, b) => b.count - a.count).slice(0, 40);
+}
+const randomServer = () => { const open = serverRows().filter((x) => x.count < net.max); return open.length ? pick(open) : null; };
+let listKey = null;
+function showServers() {
+  const rows = serverRows(), searching = !lobby.room || performance.now() - lobby.at < 25000, key = JSON.stringify([rows, searching, !!lobby.failed]);
+  if (key === listKey) return;
+  listKey = key;
+  $('serverList').replaceChildren(...rows.map((row) => {
+    const b = el('button'), box = el('span'), full = row.count >= net.max;
+    box.append(el('b', '', `${typeof row.id === 'number' ? '🌐' : '🏙️'} ${row.name}`), el('small', '', typeof row.id === 'number' ? 'Server umum' : `Dibuat / dijaga ${row.host}`));
+    b.append(box, el('i', '', full ? 'Penuh' : `${row.count}/${net.max}`));
+    b.disabled = full;
+    b.onclick = () => start('online', row);
+    return b;
+  }));
+  if (!rows.length) $('serverList').append(el('p', '', lobby.failed ? '⚠️ Daftar server tidak bisa dimuat. Cek internet kamu.' : searching ? '🔎 Nyari server pemain lain…' : 'Belum ada server yang buka. Pencet Acak, atau bikin server sendiri biar temanmu bisa masuk.'));
+}
+async function openServers() {
+  listKey = null;
+  lobby.failed = false;
+  $('startCard').classList.add('servers');
+  $('createRow').classList.add('hidden');
+  showServers();
+  try { await prepareNet(); if ($('startCard').classList.contains('servers')) joinLobby(); } catch { lobby.failed = true; }
+  showServers();
+}
+function closeServers() { $('startCard').classList.remove('servers'); }
+setInterval(() => { if (!started && $('startCard').classList.contains('servers')) showServers(); }, 400);
+// yang terakhir main online: daftar server disiapkan sejak layar awal supaya langsung muncul
+setTimeout(() => { if (!started && profile.name && navigator.onLine && localStorage.getItem('kotaMini.online') === '1') prepareNet().then(() => { if (!started) joinLobby(); }).catch(() => {}); }, 2500);
+setInterval(() => {
+  if (!started || !net.room || !net.state) return;
+  // hanya pemain terlama yang mengumumkan server ke lobi, jadi lobi tetap ringan
+  const first = ![...net.peers.values()].some((p) => p.joined < net.joined);
+  if (!first) { if (lobby.room && performance.now() - net.since > 12000) leaveLobby(); return; }
+  joinLobby();
+  const info = { id: net.server, n: net.label, h: profile.name, c: net.peers.size + 1 }, text = JSON.stringify(info);
+  if (lobby.state && text !== lobby.last) { lobby.last = text; try { lobby.state.set(info); } catch { lobby.last = ''; } }
+}, 1000);
+const savedServer = () => { try { const s = JSON.parse(sessionStorage.getItem('kotaMini.server')); return okServer(s?.id) ? s : null; } catch { return null; } };
+// target: null = server umum pertama yang masih muat; selain itu server pilihan / buatan sendiri
+async function goOnline(target = null) {
+  const token = ++net.token;
+  net.mode = 'online';
+  document.body.classList.add('online');
+  setSpeed(1);
+  netStatus('🌐 Menyambung…');
+  try { await prepareNet(); }
+  catch { if (token === net.token) failOnline('Modul online tidak bisa dimuat'); return; }
+  if (target && typeof target.id === 'string') {
+    if (token !== net.token) return;
+    netStatus(`🌐 Masuk ${cleanServer(target.name)}…`);
+    if (await tryServer(target.id, token, cleanServer(target.name), 0) !== 'next') return;
+    if (token !== net.token) return;
+    toast('🌐 Server penuh', 'Dicarikan server lain…');
+  }
+  for (let s = typeof target?.id === 'number' ? target.id : 1; s <= MAX_SERVERS; s++) {
     if (token !== net.token) return;
     netStatus(`🌐 Cek server ${s}…`);
-    const result = await tryServer(s, token);
+    const result = await tryServer(s, token, `Server ${s}`, s === (target?.id || 1) ? 0 : 7000); // kelebihan orang dicek lagi setelah masuk
     if (result !== 'next') return;
   }
   failOnline('Semua server sedang penuh');
 }
-function tryServer(s, token) {
+function tryServer(s, token, label, wait) {
   return new Promise((resolve) => {
     let room;
-    try { room = trystero.joinRoom({ appId: 'kota-mini.vercel.app', identity: 'none', ...(net.ice?.length ? { turnConfig: net.ice } : {}) }, `kota-server-${s}`); }
+    try { room = openRoom(roomName(s)); }
     catch { resolve('next'); return; }
     let done = false;
     const finish = (result) => { if (!done) { done = true; clearTimeout(timer); resolve(result); } };
@@ -6304,13 +6655,15 @@ function tryServer(s, token) {
       // hitung pemain yang sudah ada; kalau sudah penuh, cari server berikutnya
       const others = Object.keys(room.getPeers?.() || {}).length;
       if (others >= net.max) { try { room.leave?.(); } catch { /* */ } finish('next'); return; }
+      net.label = label;
       attachRoom(room, s);
       finish('ok');
-    }, 7000);
+    }, wait);
   });
 }
 function attachRoom(room, s) {
-  Object.assign(net, { room, server: s, joined: Date.now(), synced: false });
+  Object.assign(net, { room, server: s, joined: Date.now(), since: performance.now() });
+  sessionStorage.setItem('kotaMini.server', JSON.stringify({ id: s, name: net.label }));
   net.state = room.makeUserState('p', myNetState());
   net.chat = room.makeAction('chat');
   net.dm = room.makeAction('dm'); // pesan pribadi ke satu pemain
@@ -6322,7 +6675,9 @@ function attachRoom(room, s) {
     if (!info || info.self) return;
     if (info.removed) dropPeer(info.userId); else updatePeer(info.userId, data);
   });
-  room.onUserLeave?.((info) => dropPeer(info?.userId));
+  room.onUserJoin?.((info) => { if (voice.stream && info?.userId) sendMic(info.userId); });
+  room.onPeerStream?.((stream, info) => hearPeer(info?.userId, stream));
+  room.onUserLeave?.((info) => { dropVoice(info?.userId); dropPeer(info?.userId); });
   net.chat.onMessage((data, info) => {
     const text = typeof data?.t === 'string' ? data.t.replace(/[\u0000-\u001f]/g, '').slice(0, 160).trim() : '';
     if (!text) return;
@@ -6330,8 +6685,8 @@ function attachRoom(room, s) {
     addMessage(NET_CHAT, { text, from });
     if (!(phoneOpen() && chatWith === NET_CHAT)) toast(`🌐 ${from}`, text);
   });
-  toast('🌐 Kamu online', `Server ${s} · maks ${net.max} pemain. Chat bareng lewat 📱 HP`);
-  log(`🌐 Masuk Server ${s}`);
+  toast('🌐 Kamu online', `${net.label} · maks ${net.max} pemain. Chat lewat 📱, ngobrol pakai 🎙️`);
+  log(`🌐 Masuk ${net.label}`);
 }
 function updatePeer(id, data) {
   if (!id || !data || typeof data !== 'object') return;
@@ -6351,29 +6706,24 @@ function updatePeer(id, data) {
   peer.joined = within(data.j, 0, 9e15) ?? Date.now();
   // posisi dari state hanya dipakai kalau pesan cepat belum/tidak datang
   if (performance.now() - (peer.fastAt || 0) > 2000) {
-    peer.target = { x, z, y: within(data.y, -4, 40) ?? 0, a: within(data.a, -1e4, 1e4) ?? 0 };
+    peer.target = { x, z, y: within(data.y, -9, 40) ?? 0, a: within(data.a, -1e4, 1e4) ?? 0 };
     peer.vel = { x: 0, z: 0 };
     peer.moving = data.m === 1;
     peer.ride = RIDE_TYPES[within(data.r, 0, RIDE_TYPES.length - 1) ?? 0] || '';
     const emote = EMOTES[within(data.e, -1, EMOTES.length - 1) ?? -1];
     setPeerPose(peer, emote ? emote[0] : peer.moving ? 'walk' : 'stand');
   }
-  // samakan jam kota dengan pemain yang lebih dulu online
-  if (!net.synced && peer.joined < net.joined) {
-    const day = within(data.d, 0, 1e6), time = within(data.t, 0, 1439);
-    if (day !== null && time !== null) { sim.day = Math.floor(day); sim.time = time; }
-    net.synced = true;
-  }
 }
 // pose yang boleh datang dari jaringan, dan lamanya aksi sekali-jalan (untuk progres animasi)
-const NET_POSES = new Set(['stand', 'walk', 'wave', 'dance', 'laugh', 'heart', 'clap', 'sitGround', 'eatStand', 'knock', 'call', 'phone', 'punch', 'fall', 'swim', 'dive', 'jump', 'carry', 'carryWalk', 'lift', 'place', 'sitBench', 'eatBench', 'phoneReact', 'phoneAway', 'run', 'eatNoodle', 'eatChoco', 'drinkCup']);
-const ACT_SECS = { knock: 1.8, punch: 0.75, kick: 0.85, bow: 2.2, eatNoodle: 5.4, eatChoco: 4.6, drinkCup: 3.6, fall: 2.8, call: 6, eatStand: 4.6, eatBench: 4.6, lift: 1, place: 0.9, phoneReact: 1.6, phoneAway: 0.45 };
+const NET_POSES = new Set(['stand', 'walk', 'wave', 'dance', 'laugh', 'heart', 'clap', 'sitGround', 'eatStand', 'knock', 'call', 'phone', 'punch', 'fall', 'swim', 'dive', 'leap', 'sink', 'rise', 'emerge', 'float', 'climb', 'jump', 'carry', 'carryWalk', 'lift', 'place', 'sitBench', 'eatBench', 'phoneReact', 'phoneAway', 'run', 'eatNoodle', 'eatChoco', 'drinkCup']);
+const ACT_SECS = { knock: 1.8, punch: 0.75, kick: 0.85, bow: 2.2, eatNoodle: 5.4, eatChoco: 4.6, drinkCup: 3.6, fall: 2.8, call: 6, eatStand: 4.6, eatBench: 4.6, lift: 1, place: 0.9, phoneReact: 1.6, phoneAway: 0.45, climb: 1.7 };
 function setPeerPose(peer, name) {
   if (peer.pose === name || !(NET_POSES.has(name) || EMOTES.some(([k]) => k === name))) return;
   peer.pose = name;
   peer.poseAt = performance.now();
   const emote = EMOTES.find(([k]) => k === name);
   if (emote && peer.cur) emojiPop(peer.cur.x, 3.6, peer.cur.z, emote[1]);
+  if (peer.cur && (name === 'sink' || name === 'emerge')) splashAt(peer.cur.x, peer.cur.z, name === 'sink' ? 1 : 0.55);
   if (name === 'fall' && peer.cur) popText(peer.cur.x, 3.4, peer.cur.z, 'ADUH!');
   if (name === 'knock' && peer.cur) popText(peer.cur.x, 3.4, peer.cur.z, 'Tok tok! 🚪');
 }
@@ -6388,13 +6738,101 @@ function movePeer(id, d) {
   // kecepatan dari dua paket terakhir, dipakai untuk menebak posisi sampai paket berikutnya tiba
   if (old && gap > 0.02 && gap < 0.6) peer.vel = { x: clamp((x - old.x) / gap, -30, 30), z: clamp((z - old.z) / gap, -30, 30) };
   else peer.vel = { x: 0, z: 0 };
-  peer.target = { x, z, y: within(d[2], -4, 40) ?? 0, a: within(d[3], -1e4, 1e4) ?? 0 };
+  peer.target = { x, z, y: within(d[2], -9, 40) ?? 0, a: within(d[3], -1e4, 1e4) ?? 0 };
   peer.fastAt = now;
   peer.moving = d[4] === 1;
   peer.ride = RIDE_TYPES[within(d[5], 0, RIDE_TYPES.length - 1) ?? 0] || '';
   if (!peer.moving) peer.vel = { x: 0, z: 0 };
   setPeerPose(peer, typeof d[6] === 'string' ? d[6] : 'stand');
+  peer.mic = within(d[7], 0, 2) ?? 0;
 }
+// ---------- mic: ngobrol pakai suara langsung antar pemain ----------
+const voice = { stream: null, busy: false, ears: new Map(), hear: localStorage.getItem('kotaMini.dengar') !== '0', meter: null, buf: null, level: 0, talkAt: 0 };
+async function toggleMic() {
+  if (voice.busy) return;
+  if (voice.stream) { stopMic(); toast('🎙️ Mic mati', 'Pemain lain tidak bisa dengar kamu'); return; }
+  if (!net.room) { toast('🎙️ Belum tersambung', 'Tunggu sampai masuk server dulu'); return; }
+  if (!navigator.mediaDevices?.getUserMedia) { toast('🎙️ Mic tidak didukung', 'Coba pakai Chrome terbaru'); return; }
+  voice.busy = true;
+  const room = net.room;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    if (net.room !== room) { stream.getTracks().forEach((t) => t.stop()); return; } // keburu keluar
+    voice.stream = stream;
+    stream.getAudioTracks()[0].onended = stopMic; // mic dicabut / izin ditarik
+    try { // pengukur volume untuk tanda "lagi ngomong"
+      const ctx = voice.ctx ||= new AudioContext();
+      ctx.resume?.();
+      voice.meter = ctx.createAnalyser();
+      voice.meter.fftSize = 512;
+      voice.source = ctx.createMediaStreamSource(stream);
+      voice.source.connect(voice.meter);
+      voice.buf = new Uint8Array(voice.meter.fftSize);
+    } catch { voice.meter = null; }
+    sendMic();
+    toast('🎙️ Mic nyala', 'Semua pemain di server ini bisa dengar kamu. Pencet lagi untuk matikan');
+  } catch (e) {
+    toast('🎙️ Mic tidak bisa nyala', e?.name === 'NotAllowedError' ? 'Izinkan mic di pengaturan browser dulu' : 'Mic tidak ditemukan atau lagi dipakai aplikasi lain');
+  } finally { voice.busy = false; showMic(); }
+}
+function sendMic(target) {
+  try { Promise.resolve(net.room?.addStream(voice.stream, { ...(target ? { target } : {}), metadata: { type: 'mic' } })).catch(() => {}); } catch { /* pemain keburu keluar */ }
+}
+function stopMic() {
+  const stream = voice.stream;
+  if (!stream) return;
+  voice.stream = null;
+  try { net.room?.removeStream(stream); } catch { /* sudah putus */ }
+  stream.getTracks().forEach((t) => { t.onended = null; t.stop(); }); // lampu mic di perangkat ikut mati
+  voice.source?.disconnect();
+  voice.meter = voice.source = null;
+  showMic();
+}
+const micState = () => !voice.stream ? 0 : performance.now() - voice.talkAt < 350 ? 2 : 1; // 0 mati, 1 nyala, 2 lagi ngomong
+function showMic() {
+  const s = micState();
+  $('btnMic').classList.toggle('on', s > 0);
+  $('btnMic').classList.toggle('talk', s === 2);
+}
+function hearPeer(id, stream) {
+  if (!id || !stream?.getAudioTracks?.().length) return;
+  let ear = voice.ears.get(id);
+  if (!ear) { ear = new Audio(); ear.autoplay = true; voice.ears.set(id, ear); }
+  ear.srcObject = stream;
+  ear.muted = !voice.hear;
+  ear.play?.().catch(() => {}); // kalau ditahan browser, dicoba lagi saat layar disentuh
+}
+function dropVoice(id) {
+  const ear = voice.ears.get(id);
+  if (!ear) return;
+  ear.pause();
+  ear.srcObject = null;
+  voice.ears.delete(id);
+}
+addEventListener('pointerdown', () => { for (const ear of voice.ears.values()) if (ear.paused) ear.play?.().catch(() => {}); });
+$('btnMic').onclick = (e) => { e.currentTarget.blur(); toggleMic(); };
+$('btnHear').classList.toggle('on', voice.hear);
+$('btnHear').onclick = (e) => {
+  e.currentTarget.blur();
+  voice.hear = !voice.hear;
+  localStorage.setItem('kotaMini.dengar', voice.hear ? '1' : '0');
+  e.currentTarget.classList.toggle('on', voice.hear);
+  e.currentTarget.textContent = voice.hear ? '🔊 Suara pemain' : '🔇 Suara pemain';
+  for (const ear of voice.ears.values()) ear.muted = !voice.hear;
+};
+if (!voice.hear) $('btnHear').textContent = '🔇 Suara pemain';
+setInterval(() => {
+  if (voice.meter) {
+    voice.meter.getByteTimeDomainData(voice.buf);
+    let sum = 0;
+    for (const v of voice.buf) sum += (v - 128) ** 2;
+    voice.level = Math.sqrt(sum / voice.buf.length);
+    if (voice.level > 4) voice.talkAt = performance.now();
+    showMic();
+  }
+  // yang dekat terdengar keras, yang jauh pelan (tapi tetap terdengar)
+  for (const [id, ear] of voice.ears) { const c = net.peers.get(id)?.cur; if (c) ear.volume = clamp(1.15 - Math.hypot(c.x - player.x, c.z - player.z) / 70, 0.35, 1); }
+}, 100);
 function rideMesh(peer, type) {
   if (peer.rides[type]) return peer.rides[type];
   let mesh;
@@ -6418,9 +6856,13 @@ function dropPeer(id) {
 }
 function leaveOnline() {
   net.token++;
+  stopMic();
+  for (const id of [...voice.ears.keys()]) dropVoice(id);
+  leaveLobby();
+  document.body.classList.remove('online');
   try { net.room?.leave?.(); } catch { /* sudah keluar */ }
   for (const id of [...net.peers.keys()]) dropPeer(id);
-  Object.assign(net, { mode: 'offline', room: null, state: null, chat: null, mv: null, dm: null, server: 0 });
+  Object.assign(net, { mode: 'offline', room: null, state: null, chat: null, mv: null, dm: null, server: 0, label: '' });
   if (chatWith === NET_CHAT) chatWith = null;
   netStatus('');
 }
@@ -6457,9 +6899,9 @@ function updatePeers(dt) {
     pose(m, peer.ride === 'motor' ? 'ride' : peer.ride === 'sepeda' ? 'pedal' : peer.ride === 'glider' ? 'glide' : peer.pose || (peer.moving ? 'walk' : 'stand'), real * 10, real, 0, true);
     m.root.position.set(c.x, peer.ride === 'glider' ? c.y + 0.08 : 0.18 + (peer.ride ? 0 : c.y), c.z);
     m.root.rotation.set(0, c.a, isBike(peer.ride) ? c.lean || 0 : 0, 'YXZ');
-    const s = project(c.x, (peer.ride === 'glider' ? c.y : 0) + 3.2, c.z);
+    const s = project(c.x, c.y + 3.2, c.z);
     if (player.on && s.dist > 60) s.on = false;
-    put(peer.tag, s, `${spouseIs(peer.name, true) ? '💞 ' : ''}${peer.name}`);
+    put(peer.tag, s, `${['', '🎙️ ', '🔊 '][peer.mic | 0]}${spouseIs(peer.name, true) ? '💞 ' : ''}${peer.name}`);
   }
 }
 // pesan cepat: posisi & pose ~15x/detik selama bergerak, sekali per detik kalau diam
@@ -6467,7 +6909,7 @@ setInterval(() => {
   if (!net.room || !net.mv || !net.peers.size || !player.mesh) return;
   const r = player.ride, round = (v) => Math.round(v * 100) / 100;
   const msg = [round(player.x), round(player.z), round(r?.type === 'glider' ? player.alt : player.y), round(player.yaw), player.moving ? 1 : 0,
-    r ? RIDE_TYPES.indexOf(r.type === 'glider' ? 'glider' : r.ev ? 'ev' : r.type) : 0, player.on ? player.pose || 'stand' : 'stand'];
+    r ? RIDE_TYPES.indexOf(r.type === 'glider' ? 'glider' : r.ev ? 'ev' : r.type) : 0, player.on ? player.pose || 'stand' : 'stand', micState()];
   const text = JSON.stringify(msg), now = performance.now();
   if (text === net.lastMv && now - (net.mvAt || 0) < 1000) return;
   net.lastMv = text;
@@ -6483,9 +6925,9 @@ setInterval(() => {
   const everyone = Object.values(net.state.getAll?.() || {}).filter((p) => p && typeof p === 'object');
   if (everyone.length > net.max) {
     everyone.sort((a, b) => (a.j || 0) - (b.j || 0));
-    if (everyone.findIndex((p) => p.j === net.joined) >= net.max) { toast('🌐 Server penuh', 'Pindah ke server lain…'); const next = net.server + 1; leaveOnline(); goOnline(next); return; }
+    if (everyone.findIndex((p) => p.j === net.joined) >= net.max) { toast('🌐 Server penuh', 'Pindah ke server lain…'); const next = typeof net.server === 'number' ? { id: net.server + 1 } : null; leaveOnline(); goOnline(next); return; }
   }
-  netStatus(`🌐 Server ${net.server} · ${net.peers.size + 1}/${net.max}`);
+  netStatus(`🌐 ${net.label} · ${net.peers.size + 1}/${net.max}`);
 }, 150);
 addEventListener('offline', () => { if (net.mode === 'online') toast('📡 Internet putus', 'Pemain lain berhenti bergerak sampai tersambung lagi'); });
 
@@ -6498,6 +6940,102 @@ function fxBurst(x, y, z, n, colors = FX_COLORS, power = 6, gravity = 9) {
   for (let i = 0; i < n && fxList.length < FX_MAX; i++) {
     const a = rand(0, 6.283), up = rand(-0.2, 1);
     fxList.push({ x, y, z, vx: Math.cos(a) * rand(1, power) * 0.7, vy: up * power, vz: Math.sin(a) * rand(1, power) * 0.7, life: rand(1.2, 2.2), spin: rand(0, 6), gravity, color: new THREE.Color(pick(colors)) });
+  }
+}
+// ---------- air: cipratan, riak, gelembung, dan suasana bawah laut ----------
+const WET_MAX = 220, wetList = [];
+const wetMesh = instanced(new THREE.IcosahedronGeometry(0.5, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }), WET_MAX);
+const ripples = Array.from({ length: 8 }, () => {
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+  m.visible = false;
+  m.renderOrder = 2;
+  scene.add(m);
+  return { m, t: 9, size: 1, life: 1 };
+});
+function ripple(x, z, size, life = 1.1) {
+  const r = ripples.reduce((a, b) => b.t / b.life > a.t / a.life ? b : a);
+  Object.assign(r, { t: 0, size, life });
+  r.m.position.set(x, SEA_Y + 0.3, z);
+}
+const drop = (x, y, z, vx, vy, vz, size, life, bubble = false) => { if (wetList.length < WET_MAX) wetList.push({ x, y, z, vx, vy, vz, size, life, bubble }); };
+function splashAt(x, z, size) { // 0.1 = riak kecil, 1 = cebur besar
+  ripple(x, z, 1 + size * 4, 0.8 + size * 0.8);
+  if (size > 0.4) setTimeout(() => ripple(x, z, 1 + size * 2.6, 1), 160);
+  for (let i = 0, n = Math.round(4 + size * 90); i < n; i++) {
+    const a = rand(0, 6.283), out = rand(0.4, 1) * (0.8 + size * 3.2), tall = i % 3 === 0;
+    drop(x + Math.cos(a) * 0.4, SEA_Y + 0.1, z + Math.sin(a) * 0.4, Math.cos(a) * out * (tall ? 1 : 0.7), rand(0.5, 1) * (1.5 + size * (tall ? 8 : 4)), Math.sin(a) * out * (tall ? 1 : 0.7), rand(0.05, 0.12) * (1 + size * 0.7), 2);
+  }
+}
+const rays = new THREE.Group();
+{
+  const mat = new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, vertexColors: true });
+  for (let i = 0; i < 7; i++) {
+    const g = new THREE.PlaneGeometry(0.8 + (i % 3) * 0.7, 9), m = new THREE.Mesh(g, mat);
+    g.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], 3)); // memudar ke bawah
+    m.position.set(-9 + i * 3, -4.6, (i * 5.3) % 11 - 5);
+    m.rotation.set(0, i * 0.5, 0.32);
+    rays.add(m);
+  }
+  rays.visible = false;
+  scene.add(rays);
+}
+let underwater = false, bubbleTimer = 0;
+const swimmers = function* () {
+  if (player.on && player.mesh && !player.ride) yield { x: player.x, y: player.y, z: player.z, a: player.yaw, pose: player.pose, wet: player.climb || performance.now() < (player.wetUntil || 0) };
+  for (const p of net.peers.values()) if (p.cur) yield { x: p.cur.x, y: p.cur.y, z: p.cur.z, a: p.cur.a, pose: p.pose, wet: p.pose === 'climb' };
+};
+function updateWater(dt, real) {
+  for (const r of ripples) {
+    r.t += dt;
+    r.m.visible = r.t < r.life;
+    if (!r.m.visible) continue;
+    const k = r.t / r.life;
+    r.m.scale.setScalar(0.4 + k * r.size);
+    r.m.material.opacity = 0.65 * (1 - k);
+  }
+  if ((bubbleTimer -= dt) <= 0) {
+    bubbleTimer = 0.07;
+    for (const w of swimmers()) {
+      const fx = Math.sin(w.a), fz = Math.cos(w.a);
+      if (w.pose === 'dive' || w.pose === 'sink' || w.pose === 'rise') { // jejak gelembung dari kaki, sedikit dari mulut
+        drop(w.x - fx * 1.4 + rand(-0.3, 0.3), w.y + (w.pose === 'dive' ? 1.5 : 0.6), w.z - fz * 1.4 + rand(-0.3, 0.3), rand(-0.3, 0.3), rand(0.5, 1.3), rand(-0.3, 0.3), rand(0.06, 0.2), rand(1, 2.4), true);
+        if (Math.random() < 0.3) drop(w.x + fx * 1.1, w.y + 1.8, w.z + fz * 1.1, 0, rand(0.8, 1.5), 0, rand(0.06, 0.13), 2, true);
+      } else if (w.wet && w.y > -0.6 && Math.random() < 0.5) drop(w.x + rand(-0.5, 0.5), w.y + rand(0.8, 1.9), w.z + rand(-0.35, 0.35), 0, 0, 0, rand(0.05, 0.09), 1); // air menetes
+      else if (w.pose === 'float' && Math.random() < 0.07) ripple(w.x, w.z, 2.2, 1.6);
+    }
+  }
+  let n = 0;
+  dummy.rotation.set(0, 0, 0);
+  for (let i = wetList.length - 1; i >= 0; i--) {
+    const f = wetList[i];
+    if (!f.bubble) f.vy -= 12 * dt;
+    f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt;
+    const low = f.z > 58.5 ? SEA_Y - 0.1 : 0.12;
+    if ((f.life -= dt) <= 0 || (f.bubble ? f.y > SEA_Y - 0.1 : f.vy < 0 && f.y < low && !onPier(f.x, f.z)) || (!f.bubble && f.vy < 0 && onPier(f.x, f.z) && f.y < 0.15)) { wetList.splice(i, 1); continue; }
+    dummy.position.set(f.x, f.y, f.z);
+    dummy.scale.setScalar(f.size * Math.min(1, f.life * 3));
+    if (!f.bubble) dummy.scale.y *= 1.5;
+    dummy.updateMatrix();
+    wetMesh.setMatrixAt(n++, dummy.matrix);
+  }
+  wetMesh.count = n;
+  if (n) wetMesh.instanceMatrix.needsUpdate = true;
+  const was = underwater;
+  underwater = player.on && povCamera.position.z > 58 && povCamera.position.y < SEA_Y - 0.15;
+  rays.visible = underwater && !dark;
+  if (underwater) { // kabut biru, sinar matahari menembus air
+    const light = clamp(hemi.intensity / 1.57, 0.35, 1);
+    scene.fog.density = 0.042;
+    scene.fog.color.setHex(0x1f86d6).multiplyScalar(light);
+    document.body.style.background = `linear-gradient(#${tmp.setHex(0x48b4ee).multiplyScalar(light).getHexString()}, #${tmp.setHex(0x0f5fae).multiplyScalar(light).getHexString()})`;
+    rays.position.set(player.x, 0, player.z);
+    rays.children.forEach((m, i) => { m.rotation.z = 0.32 + Math.sin(real * 0.6 + i) * 0.06; });
+  }
+  if (was !== underwater) {
+    sea.material.emissive.setHex(underwater ? 0x2a90c8 : 0);
+    povCamera.far = underwater ? 110 : 900;
+    povCamera.updateProjectionMatrix();
+    if (!underwater) { scene.fog.density = player.on ? FOG_WALK : FOG_CITY; skyCss = ''; skyAt = -1; }
   }
 }
 function fireworks(x, z) {
@@ -6645,7 +7183,7 @@ function drawCard() {
   $('barSt').style.width = `${player.sta ?? 100}%`;
   $('btnRun').classList.toggle('on', !!player.runOn);
   setText($('btnRun').lastElementChild, player.runOn ? 'Jalan' : 'Lari');
-  setText($('btnJump').lastElementChild, player.swim ? 'Selam' : 'Lompat');
+  setText($('btnJump').lastElementChild, !player.swim ? 'Lompat' : performance.now() < (player.diveUntil || 0) ? 'Naik' : 'Selam');
   drawHotbar();
 }
 $('btnRun').addEventListener('pointerdown', (e) => { e.preventDefault(); player.runOn = !player.runOn && !player.winded; drawCard(); });
@@ -6906,7 +7444,7 @@ function renderPeerChat() {
   const offName = chatWith.startsWith('o:') ? chatWith.slice(2) : null;
   const peer = offName ? null : net.peers.get(chatWith.slice(2));
   $('phoneTitle').textContent = offName || (peer ? `${peer.name}${spouseIs(peer.name, true) ? ' 💞' : ''}` : 'Pemain');
-  $('phoneSub').textContent = offName ? '⚪ Offline · pesan disimpan di 📪 Kotak Surat' : `Pemain online · Server ${net.server}`;
+  $('phoneSub').textContent = offName ? '⚪ Offline · pesan disimpan di 📪 Kotak Surat' : `Pemain online · ${net.label}`;
   const avatar = $('phoneAvatar');
   avatar.textContent = (offName || peer?.name || '?')[0];
   avatar.style.background = peer ? '#' + peer.color.toString(16).padStart(6, '0') : offName ? '#64748b' : '#555';
@@ -6969,7 +7507,7 @@ function updateLabels(dt) {
   });
   updateWorkBadges(dt);
   meTag ||= newEl('tag me');
-  put(meTag, player.on && project(player.x, (player.ride?.type === 'glider' ? player.alt + 3 : 3 + player.y), player.z), profile.name || 'Kamu');
+  put(meTag, player.on && project(player.x, (player.ride?.type === 'glider' ? player.alt + 3 : 3 + player.y), player.z), `${['', '🎙️ ', '🔊 '][micState()]}${profile.name || 'Kamu'}`);
   talkers.sort((a, b) => b.rank - a.rank);
   bubbles.forEach((el, i) => put(el, talkers[i]?.s, talkers[i]?.text, -18));
   for (let i = cash.length - 1; i >= 0; i--) if ((cash[i].t -= dt) <= 0) cash.splice(i, 1);
@@ -7038,7 +7576,8 @@ function frame(now) {
   updatePlayerExtras(dt);
   if (player.on) updatePlayer(dt, now / 1000);
   else controls.update(dt);
-  if (shadowDirty && quality.shadow) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
+  updateWater(dt, now / 1000);
+  if (shadowDirty && quality.shadow && sun.castShadow) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
   if (rescale) { rescale = false; resize(); } // tepat sebelum menggambar, supaya layar tidak berkedip kosong
   renderer.render(scene, activeCamera());
   if (splashFrames && --splashFrames === 0) $('splash').classList.add('off');
@@ -7051,8 +7590,14 @@ function frame(now) {
     const fps = frames * 1000 / (now - window0);
     setText($('fps'), `${Math.round(fps)} fps`);
     slow = fps < Math.min(30, quality.fps * 0.75) ? slow + 1 : 0; // resolusi hanya turun kalau benar-benar patah-patah
-    if (slow >= 2 && autoScale > 0.65) { autoScale -= 0.1; slow = 0; rescale = true; }
-    else if (fps > quality.fps * 0.95 && autoScale < 1) { autoScale = Math.min(1, autoScale + 0.05); rescale = true; }
+    if (slow >= 2 && autoScale > 0.85) { autoScale -= 0.1; slow = 0; rescale = true; }
+    else if (slow >= 2 && !lite) { // menurunkan resolusi saja tidak cukup: matikan yang berat, gambar tidak perlu makin buram
+      lite = true;
+      slow = 0;
+      if (sun.castShadow) { sun.castShadow = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); }
+      toast('⚡ Grafik diringankan', 'Biar mainnya tetap lancar di perangkat ini');
+    } else if (slow >= 2 && autoScale > 0.7) { autoScale -= 0.1; slow = 0; rescale = true; }
+    else if (!lite && fps > quality.fps * 0.95 && autoScale < 1) { autoScale = Math.min(1, autoScale + 0.05); rescale = true; }
     frames = 0;
     window0 = now;
   }
@@ -7062,8 +7607,8 @@ chooseQuality(localStorage.getItem('kotaMini.grafik') || (isMobile ? 'hemat' : '
 updateSignals();
 log('Selamat datang di Kota Mini!');
 showStart();
-if (sessionStorage.getItem('kotaMini.lanjut') && profile.name) { sessionStorage.removeItem('kotaMini.lanjut'); start(sessionStorage.getItem('kotaMini.mode') || 'offline'); }
-window.kota = { ITEMS, openShop, useItem, giveItem, playEmote, propose, wedding, fxBurst, fireworks, addLove, decorList: decor, net, goOnline, leaveOnline, crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, cartons, benches, grabCarton, startAct, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
+if (sessionStorage.getItem('kotaMini.lanjut') && profile.name) { sessionStorage.removeItem('kotaMini.lanjut'); start(sessionStorage.getItem('kotaMini.mode') || 'offline', savedServer()); }
+window.kota = { voice, lobby, serverRows, onlineWeather, ITEMS, openShop, useItem, giveItem, playEmote, propose, wedding, fxBurst, fireworks, addLove, decorList: decor, net, goOnline, leaveOnline, crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, cartons, benches, grabCarton, startAct, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
 window.kotaJalan = true;
 $('error').style.display = '';
 dropSplash(6);
