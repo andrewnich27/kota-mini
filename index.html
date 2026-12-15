@@ -467,6 +467,19 @@ body.pov.touch #flyBar { bottom: 110px; }
 #gpsStop { padding: 2px 9px; border-radius: 50%; }
 body.touch #gpsBar { top: auto; bottom: 66px; }
 @media (max-width: 700px) { body.touch #gpsBar { bottom: auto; top: 190px; } body.pov.touch #hotbar { bottom: 174px; } }
+/* panel kecepatan & bensin */
+#dash { position: fixed; z-index: 7; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; align-items: baseline; gap: 5px; padding: 5px 14px; border-radius: 20px; white-space: nowrap; font-weight: 700; }
+#dash.hidden, #dash .hidden, body:is(.intro, .photo, .lens, .creating) #dash { display: none; }
+#dashSpeed { font-size: 19px; min-width: 2ch; text-align: right; }
+#dash small { font-size: 11px; opacity: .8; }
+#dashFuel { display: flex; align-items: center; gap: 6px; margin-left: 8px; font-size: 12px; }
+#dashFuel i { font-style: normal; } #dashFuel u { width: 70px; height: 9px; border-radius: 6px; background: rgba(255,255,255,.25); overflow: hidden; }
+#dashFill { display: block; height: 100%; border-radius: 6px; background: #6ee7a0; }
+#dash.low #dashFill { background: #ff5d6c; } #dash.low #dashIcon { animation: shake .3s linear infinite; }
+#btnUse { background: linear-gradient(#ff7ab8, #e0408f) !important; }
+body.touch #dash { bottom: 108px; }
+@media (max-width: 700px) { body.touch #dash { bottom: auto; top: 228px; } }
+#phoneApp .bankRow button.on { background: #7c3aed; color: #fff; }
 /* kamera foto */
 #lens { display: none; position: fixed; inset: 0; z-index: 12; pointer-events: none; }
 body.lens #lens { display: block; }
@@ -586,11 +599,12 @@ body.lens :is(#top, #playBar, #people, #log, #mission, #labels, #hotbar, #player
 <div id="oxyBar" class="hidden"><span>🫧 Oksigen</span><i><b id="oxyFill"></b></i></div>
 <div id="playerCard" class="glass"><canvas id="avatar" width="124" height="124"></canvas><div><div class="who"><b id="cardName"></b><span id="cardLv"></span></div><div class="meter" title="Pengalaman">⭐<i><em id="barXp" style="background:#ffd23f"></em></i></div><div class="meter" title="Energi">❤️<i><em id="barEn" style="background:#f0414f"></em></i></div><div class="meter" title="Stamina lari">⚡<i><em id="barSt" style="background:#ffc42e"></em></i></div><div id="cardMoney"></div></div></div>
 <canvas id="minimap" class="glass hidden" width="200" height="200"></canvas>
+<div id="dash" class="glass hidden"><b id="dashSpeed">0</b><small>km/j</small><span id="dashFuel"><i id="dashIcon">⛽</i><u><em id="dashFill"></em></u><b id="dashText">100%</b></span></div>
 <div id="gpsBar" class="glass hidden"><span id="gpsText"></span><button id="gpsStop" title="Hapus rute">✕</button></div>
 <div id="lens"><div id="lensFlash"></div><i></i><div class="row"><button id="lensFlip">🤳 Selfie</button><button id="lensPose">✌️ Pose</button><button id="lensShot" aria-label="Ambil foto"></button><button id="lensClose">✕ Tutup</button></div></div>
 <div id="playBar" class="glass"><button id="btnShop" title="Toko & Tas (B)">🛒</button><button id="btnEmote" class="povOnly" title="Emot (G)">😀</button><button id="btnMic" class="povOnly" title="Mic: ngobrol pakai suara">🎙️</button><button id="btnNotif" title="Notifikasi">🔔 <span id="notifBadge" class="badge"></span></button><button id="playPhone" class="povOnly" title="Buka HP (M)">📱 <span id="playBadge" class="badge"></span></button><button id="playMenu" class="povOnly" title="Menu (Esc)">☰</button><button id="btnLogout" title="Keluar ke layar awal">⏻<span class="lbl"> Logout</span></button></div>
 <div id="notifPanel" class="glass hidden"></div>
-<div id="vehicleSheet" class="glass hidden"><button data-call="0">🚗 Mobil</button><button data-call="1">🛵 Motor</button><button data-call="2">⚡ Mobil Listrik</button><button data-call="3">🛸 Hover-Glider</button><button data-call="4">🚲 Sepeda</button><button data-call="home">🏠 Ke kamar kontrakan</button></div>
+<div id="vehicleSheet" class="glass hidden"><button data-call="0">🚗 Mobil</button><button data-call="1">🛵 Motor</button><button data-call="2">⚡ Mobil Listrik</button><button data-call="3">🛸 Hover-Glider</button><button data-call="4">🚲 Sepeda</button><button data-call="5" class="hidden">🏎️ Mobil Sport</button><button data-call="home">🏠 Ke kamar kontrakan</button></div>
 <div id="confirmBox" class="hidden"><div class="glass"><p><b>Keluar ke layar awal?</b><br><small>Progres kota tetap tersimpan.</small></p><button id="confirmNo">Batal</button> <button id="confirmYes">⏻ Keluar</button></div></div>
 <div id="shopPanel" class="glass hidden">
   <div class="tabs"><button data-tab="buy" class="on">🛒 Beli</button><button data-tab="bag">🎒 Tas</button><button data-tab="cook">🍳 Masak</button><button id="shopWear">👕 Baju</button><span id="shopMoney"></span><button id="shopClose" title="Tutup">✕</button></div>
@@ -599,7 +613,7 @@ body.lens :is(#top, #playBar, #people, #log, #mission, #labels, #hotbar, #player
 <div id="emoteSheet" class="glass hidden"></div>
 <div id="askBox" class="hidden"><div class="glass"><p id="askText"></p><button id="askNo">Tolak</button> <button id="askYes">💍 Terima</button></div></div>
 <div id="sleepFade">😴 Zzz…</div>
-<div id="driveBar" class="hidden"><div id="flyBar" class="hidden"><button data-key="rise">⬆ Naik (R)</button><button data-key="sink">⬇ Turun (F)</button></div><button id="btnSleep" class="hidden">🛏 Tidur</button><button id="btnKnock" class="hidden">🚪 Ketuk (K)</button><button id="btnCarry" class="hidden">📦 Angkat (C)</button><button id="btnFish" class="hidden">🎣 Mancing (X)</button><button id="btnPunch" class="hidden">👊 Pukul (F)</button><button id="btnVehicle">🚘 Kendaraan (V)</button><button id="btnRide" class="hidden">🚗 Naik (E)</button><button id="btnOrder" class="hidden">📦 Order (T)</button><button id="btnHorn">📢 Klakson (Q)</button></div>
+<div id="driveBar" class="hidden"><div id="flyBar" class="hidden"><button data-key="rise">⬆ Naik (R)</button><button data-key="sink">⬇ Turun (F)</button></div><button id="btnSleep" class="hidden">🛏 Tidur</button><button id="btnKnock" class="hidden">🚪 Ketuk (K)</button><button id="btnCarry" class="hidden">📦 Angkat (C)</button><button id="btnUse" class="hidden">✨ Pakai (U)</button><button id="btnFish" class="hidden">🎣 Mancing (X)</button><button id="btnPunch" class="hidden">👊 Pukul (F)</button><button id="btnVehicle">🚘 Kendaraan (V)</button><button id="btnRide" class="hidden">🚗 Naik (E)</button><button id="btnOrder" class="hidden">📦 Order (T)</button><button id="btnHorn">📢 Klakson (Q)</button></div>
 <div id="dpad" aria-label="Joystick gerak"><div id="stickKnob"></div></div>
 <div id="pickMenu" class="glass hidden"></div>
 <div id="creator"><div id="creatorDrag" aria-label="Geser untuk memutar karakter"></div><div id="creatorTag"><b id="creatorName"></b><small>↔ Geser buat muter karakter</small></div>
@@ -702,8 +716,8 @@ controls.target.copy(HOME_TARGET);
 const hemi = new THREE.HemisphereLight(0xe4f1ff, 0xb4c2c8, 1.5);
 const sun = new THREE.DirectionalLight(0xffedd0, 1.9);
 sun.castShadow = true;
-sun.shadow.bias = -0.0006;
-sun.shadow.normalBias = 0.16;
+sun.shadow.bias = -0.0009;
+sun.shadow.normalBias = 0.34; // cukup besar supaya dinding tidak bergaris-garis
 Object.assign(sun.shadow.camera, { left: -100, right: 100, top: 80, bottom: -80, near: 10, far: 340 });
 scene.add(hemi, sun);
 
@@ -960,7 +974,7 @@ function sideWin(w, h, x, y, z, b = solid, glass = windows) { // jendela menghad
 }
 // atap pelana bergenteng: barisan genteng, bubungan, dan segitiga dinding di kedua ujung
 function gable(b, x, y, z, w, h, d, color, wall) {
-  b.add('prism', w, h, d, color, x, y + h / 2, z).add('prism', w + 0.06, h * 0.78, d * 0.78, wall, x, y + h * 0.39, z).box(w + 0.14, 0.18, 0.34, darker(color, 0.8), x, y + h, z);
+  b.add('prism', w, h, d, color, x, y + h / 2, z).add('prism', w + 0.06, h * 0.78, d * 0.78, wall, x, y + h * 0.39 + 0.04, z).box(w + 0.14, 0.18, 0.34, darker(color, 0.8), x, y + h, z);
   const rows = Math.max(3, Math.round(d / 2)), slope = Math.atan2(h, d / 2);
   for (const s of [-1, 1]) for (let k = 1; k <= rows; k++) {
     const t = k / rows;
@@ -970,10 +984,10 @@ function gable(b, x, y, z, w, h, d, color, wall) {
 // gedung kaca: pita jendela tiap lantai dan sirip putih
 function glassTower(b, glass, x, y0, z, w, h, d, body, fin = 0xffffff) {
   b.box(w, h, d, body, x, y0 + h / 2, z);
-  for (let y = y0 + 1.5; y < y0 + h - 0.9; y += 2.4) glass.box(w - 0.7, 1.55, d + 0.1, 0xffffff, x, y, z).box(w + 0.1, 1.55, d - 0.7, 0xffffff, x, y, z);
+  for (let y = y0 + 1.5; y < y0 + h - 0.9; y += 2.4) glass.box(w - 0.7, 1.55, d + 0.2, 0xffffff, x, y, z).box(w + 0.2, 1.55, d - 0.7, 0xffffff, x, y, z);
   const n = Math.max(2, Math.round(w / 2.6)), m = Math.max(2, Math.round(d / 2.6));
-  for (let i = 0; i <= n; i++) b.box(0.2, h, d + 0.28, fin, x - w / 2 + 0.1 + i * (w - 0.2) / n, y0 + h / 2, z);
-  for (let i = 1; i < m; i++) b.box(w + 0.28, h, 0.2, fin, x, y0 + h / 2, z - d / 2 + i * d / m);
+  for (let i = 0; i <= n; i++) b.box(0.2, h, d + 0.4, fin, x - w / 2 + 0.04 + i * (w - 0.08) / n, y0 + h / 2, z);
+  for (let i = 1; i < m; i++) b.box(w + 0.4, h, 0.2, fin, x, y0 + h / 2, z - d / 2 + i * d / m);
   b.box(w + 0.6, 0.55, d + 0.6, 0xffffff, x, y0 + h + 0.2, z).box(w - 0.5, 0.1, d - 0.5, 0xaab4c4, x, y0 + h + 0.5, z);
 }
 function acUnit(x, y, z, b = solid) {
@@ -1004,7 +1018,7 @@ function townHouse(x, z, w, d, size, look) {
   else {
     solid.box(w, h, d, wall, x, h / 2, z).box(w + 0.2, 0.5, d + 0.2, 0xaab4c4, x, 0.25, z);
     solid.box(w + 0.4, 0.5, d + 0.4, 0xffffff, x, h + 0.1, z).box(w - 0.4, 0.1, d - 0.4, 0xaab4c4, x, h + 0.36, z);
-    if (style === 'klasik') for (const s of [-1, 1]) solid.box(0.5, h, 0.3, 0xffffff, x + s * (w / 2 - 0.25), h / 2, f);
+    if (style === 'klasik') for (const s of [-1, 1]) solid.box(0.5, h, 0.3, 0xffffff, x + s * (w / 2 - 0.2), h / 2, f);
     for (let y = 4; y < h - 0.9; y += 2.6) {
       for (const o of [-w * 0.25, w * 0.25]) {
         win(w * 0.3, 1.35, x + o, y, f + 0.03); // depan
@@ -1029,7 +1043,7 @@ function townHouse(x, z, w, d, size, look) {
 function bank(x, z, w, d, h) {
   const f = z + d / 2;
   solid.box(w, h, d, 0xf4e2bd, x, h / 2, z).box(w + 0.5, 0.6, d + 0.5, 0xd8c08c, x, 0.3, z).box(w + 0.6, 0.6, d + 0.6, 0xfff5dc, x, h, z);
-  for (let i = 0; i < 3; i++) solid.box(w - 0.6, 0.2, 1.5 - i * 0.4, 0xe9ddc2, x, 0.1 + i * 0.2, f + 0.75 - i * 0.2);
+  for (let i = 0; i < 3; i++) solid.box(w - 0.6, 0.2, 1.5 - i * 0.4, 0xe9ddc2, x, 0.07 + i * 0.2, f + 0.75 - i * 0.2);
   for (const o of [-2.3, -0.95, 0.95, 2.3]) solid.add('cyl', 0.5, h - 2.2, 0.5, 0xffffff, x + o, (h - 2.2) / 2 + 0.6, f + 0.45).box(0.75, 0.22, 0.75, 0xfff5dc, x + o, h - 1.55, f + 0.45);
   solid.box(w + 0.2, 0.9, 1.5, 0xfff5dc, x, h - 1, f + 0.2).add('prism', 1.4, 1.3, w + 0.4, 0xf4e2bd, x, h + 0.2, f + 0.2, Math.PI / 2);
   solid.box(1.5, 2.4, 0.2, 0x6b4630, x, 1.8, f + 0.06);
@@ -1111,7 +1125,7 @@ for (const id of ['h1', 'h2', 'h3', 'h4']) {
   block(p.x, p.z - 2.9, 9, 3, 0.8); block(p.x - 2.6, p.z + 1.2, 1.7, 1.7, 1); block(p.x + 2.6, p.z + 0.35, 3.6, 1.2, 1); block(p.x + 2.6, p.z + 3.9, 2.4, 0.7, 1.7);
   // halaman, pagar, jalan setapak
   flat.box(10, 0.1, 4, 0x86d45c, p.x, 0.04, p.z + 7);
-  flat.box(1.6, 0.12, 4, 0xe8d6b4, p.x, 0.05, p.z + 7);
+  flat.box(1.6, 0.12, 3.94, 0xe8d6b4, p.x, 0.05, p.z + 7);
   // pagar samping & depan (tengah dibiarkan terbuka untuk kendaraan)
   for (const s of [-1, 1]) {
     for (let z = 5.4; z <= 9; z += 0.75) solid.box(0.14, 0.75, 0.14, FRAME, p.x + s * 5.05, 0.42, p.z + z);
@@ -1137,7 +1151,7 @@ for (const id of ['h1', 'h2', 'h3', 'h4']) {
   flat.box(12, 0.14, 16, 0x7fd055, p.x, 0.04, 18);
   for (const [x, z] of [[-5.2, 14.5], [-4.8, 20.5], [5, 17], [1.8, 24.6], [-2, 11], [5.3, 10.8]]) bush(p.x + x, z, 0.9);
   for (let i = 0; i < 40; i++) solid.add('ball', 0.22, 0.22, 0.22, oneOf([0xf7a8b8, 0xffe08a, 0xffffff, 0xc9b6f2]), p.x + 1.6 + rnd() * 4, 0.22, 15 + rnd() * 2);
-  flat.box(2, 0.16, 16, 0xe6d2a4, p.x, 0.05, 18);
+  flat.box(2, 0.16, 15.94, 0xe6d2a4, p.x, 0.05, 18);
   solid.add('cyl', 4.4, 0.6, 4.4, 0xeef2f7, p.x + 3.2, 0.3, 13).add('cyl', 3.8, 0.06, 3.8, 0x2fb4f5, p.x + 3.2, 0.6, 13).add('cyl', 0.5, 1.2, 0.5, 0xdde3ec, p.x + 3.2, 0.9, 13).add('cyl', 1.5, 0.16, 1.5, 0xeef2f7, p.x + 3.2, 1.5, 13);
   for (const [x, z] of [[-3.2, 17], [3.2, 19.5]]) { benches.push({ x: p.x + x, z }); solid.box(2.4, 0.2, 0.8, 0x9a6a3a, p.x + x, 0.6, z); solid.box(2.4, 0.7, 0.15, 0x9a6a3a, p.x + x, 1, z - 0.45); }
   for (const x of [-4.5, -1.8]) solid.box(0.18, 2.6, 0.18, 0xff6b6b, p.x + x, 1.3, 23);
@@ -1152,10 +1166,10 @@ const OFFICE_DESKS = [[-7, 0], [-1, 0], [5, 0], [-6, 1], [3, 1]]; // [x, lantai]
   solid.box(24, 0.35, 10, 0xaab6cc, p.x, 4.2, p.z);
   solid.box(24, 9, 0.35, 0x8fb0d8, p.x, 4.5, z0);
   solid.box(0.35, 9, 10, 0x7d9cc4, p.x - 12, 4.5, p.z).box(0.35, 9, 10, 0x7d9cc4, p.x + 12, 4.5, p.z);
-  solid.box(24.8, 0.5, 1.4, 0x55709c, p.x, 9.2, z0 + 0.3);
+  solid.box(24.4, 0.5, 1.4, 0x55709c, p.x, 9.2, z0 + 0.5);
   for (const y of [2.3, 6.5]) for (let x = -9; x <= 9; x += 4.5) win(2.8, 1.8, p.x + x, y, z0 + 0.22);
   for (const z of [-2.5, 2]) for (const y of [2.3, 6.5]) sideWin(2.2, 1.6, p.x + 12.2, y, p.z + z);
-  for (const x of [-9.5, -6.5, 8, 10.4]) acUnit(p.x + x, 9.45, z0 + 0.3);
+  for (const x of [-9.5, -6.5, 8, 10.4]) acUnit(p.x + x, 9.2, z0 + 0.5);
   solid.box(24.4, 0.3, 0.5, 0xfffaf0, p.x, 4.3, p.z + 4.85); // lis lantai 2
   for (let x = -12; x <= 12; x += 2) solid.box(0.1, 0.85, 0.1, FRAME, p.x + x, 4.8, p.z + 4.9);
   solid.box(24, 0.12, 0.14, FRAME, p.x, 5.24, p.z + 4.9);
@@ -1397,7 +1411,7 @@ function diner(x, z) {
   for (const o of [-3.3, 0, 3.3]) glassWin(solid, x + o, 1.9, z + 4.02, 2.4, 1.6);
   canopy(solid, 10.5, x, 3.35, z + 4.1, 0xe5484d);
   solid.box(3.4, 3.4, 0.3, 0xf4c542, x - 3.6, 6.1, z + 2);
-  sign('DINER & BAKERY', x + 1.6, 5.1, z + 4.2, 6.5, '#c0392b');
+  sign('DINER & BAKERY', x + 1.6, 5.1, z + 4.32, 6.5, '#c0392b');
   for (const o of [-3, 0, 3]) solid.add('cyl', 1.1, 0.1, 1.1, 0xffffff, x + o, 1.1, z + 6).add('cyl', 0.15, 0.85, 0.15, 0x777777, x + o, 0.5, z + 6);
   acUnit(x + 3, 4.6, z - 2);
 }
@@ -1437,7 +1451,7 @@ const glassDoor = (b, glass, x, f, w = 3) => { b.box(w + 0.4, 3, 0.16, 0xffffff,
 ['h1', 'h2', 'h3', 'h4'].forEach((id, i) => shell(id, ({ b, glass, x, z, f, p }) => {
   const wall = [0xfff1d2, 0xeef4fb, 0xfff4df, 0xfbe9ef][i], W = 10.6, H = 3.5;
   b.box(W, H, W, wall, x, H / 2 + 0.1, z).box(W + 0.2, 0.6, W + 0.2, 0xb4bcc9, x, 0.32, z);
-  gable(b, x, H + 0.1, z, W + 0.5, 3.6, W + 1.5, p.roof, wall);
+  gable(b, x, H + 0.1, z, W + 0.12, 3.6, W + 1.5, p.roof, wall); // jarak antar rumah 11 m: atap tidak boleh saling menembus
   frontDoor(b, x, f + 0.03);
   for (const s of [-1, 1]) {
     win(2, 1.4, x + s * 3.2, 2.05, f + 0.03, b, glass);
@@ -1476,11 +1490,11 @@ shell('hospital', ({ b, glass, g, x, z, f }) => {
   b.box(7.2, 9.8, 9, 0xf4f8fd, x, 4.95, z + 0.1).box(7.6, 0.5, 9.4, 0x2f80ed, x, 9.9, z + 0.1);
   for (const s of [-1, 1]) for (const y of [2.2, 5.6]) for (const o of [5.1, 7.4, 9.8]) win(1.5, 1.5, x + s * o, y, f + 0.03, b, glass);
   for (const s of [-1, 1]) for (const y of [2.2, 5.6]) sideWin(4, 1.5, x + s * 11.43, y, z, b, glass);
-  b.box(2.3, 0.75, 0.2, 0xe5322d, x, 8, f + 0.45).box(0.75, 2.3, 0.2, 0xe5322d, x, 8, f + 0.45);
-  glassDoor(b, glass, x, f + 0.42, 3.4);
+  b.box(2.3, 0.75, 0.2, 0xe5322d, x, 8, f + 0.6).box(0.75, 2.3, 0.2, 0xe5322d, x, 8, f + 0.6);
+  glassDoor(b, glass, x, f + 0.58, 3.4);
   b.box(6, 0.3, 2.6, 0xe5484d, x, 3.5, f + 1.4);
   for (const s of [-1, 1]) b.box(0.25, 3.4, 0.25, 0xffffff, x + s * 2.7, 1.7, f + 2.4);
-  sign('RUMAH SAKIT SEHAT', x, 5.6, f + 0.5, 6.8, '#c9302c', g);
+  sign('RUMAH SAKIT SEHAT', x, 5.6, f + 0.62, 6.8, '#c9302c', g);
 });
 shell('police', ({ b, glass, g, x, z, f }) => {
   b.box(14.8, 6.2, 8.2, 0xf7f9fc, x, 3.2, z).box(15, 1.2, 8.4, 0x24407f, x, 0.65, z).box(15.2, 0.6, 8.6, 0x24407f, x, 6.3, z);
@@ -1513,9 +1527,17 @@ shell('market', ({ b, glass, g, x, z, f }) => {
   for (const s of [-1, 1]) sideWin(6, 1.6, x + s * 9.43, 2.5, z, b, glass);
   canopy(b, 18, x, 4.1, f + 0.15, 0x1fa463);
   for (const o of [-4, 4]) acUnit(x + o, 6.25, z, b);
-  sign('SUPERMARKET SEGAR', x, 5.25, f + 0.4, 9, '#14814c', g);
+  sign('SUPERMARKET SEGAR', x, 5.25, f + 0.48, 9, '#14814c', g);
 });
 
+// lahan gedung baru: kota tetap diacak dengan urutan yang sama, tapi isinya di petak ini dibuang
+const SITES = [[80, 100, -19, -4], [-115, -93, 11, 26], [92, 114, 11, 26], [-102, -74, -45, -33.5], [77, 103, -45, -33.5], [-98, -86, -18, -4]];
+const onSite = (x, z, m = 0) => SITES.some(([x0, x1, z0, z1]) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m);
+function unlessSite(x, z, m, build) {
+  const lists = [solid.list, foliage.list, flat.list, windows.list, lamps.list, glows.list, obstacles, benches], was = lists.map((l) => l.length);
+  build();
+  if (onSite(x, z, m)) lists.forEach((l, i) => { l.length = was[i]; });
+}
 // ---------- kawasan perluasan: rumah dan gedung ----------
 {
   const busy = (x, z, w, d) => ROADS_X.some((r) => Math.abs(x - r) < w / 2 + 6) || ROADS_Z.some((r) => Math.abs(z - r) < d / 2 + 6)
@@ -1535,7 +1557,7 @@ shell('market', ({ b, glass, g, x, z, f }) => {
   for (const z of [-112, -101, -78, -65, -53, -40, -18, -9, 13, 21, 43]) for (let x = -162; x <= 162; x += 11.5) {
     if (Math.abs(x) < 100 && z > -58) continue; // pusat kota sudah ditata sendiri
     if (busy(x, z, 8, 7)) continue;
-    if (rnd() < 0.6) house(x, z); else townHouse(x, z, 6.4 + rnd(), 6, 4.5 + rnd() * (z < -60 ? 9 : 5));
+    unlessSite(x, z, 3.2, () => { if (rnd() < 0.6) house(x, z); else townHouse(x, z, 6.4 + rnd(), 6, 4.5 + rnd() * (z < -60 ? 9 : 5)); });
   }
 }
 
@@ -1570,7 +1592,7 @@ function scatter(count, gap, place) {
     planted.push({ x, z, big: gap > 1 }); // rumput kecil boleh ditimpa dekorasi
     const was = [solid.list.length, foliage.list.length, obstacles.length];
     place(x, z);
-    if (RESERVED.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) [solid.list, foliage.list, obstacles].forEach((list, i) => { list.length = was[i]; });
+    if (onSite(x, z, 0.8) || RESERVED.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) [solid.list, foliage.list, obstacles].forEach((list, i) => { list.length = was[i]; });
     n++;
   }
 }
@@ -1697,7 +1719,7 @@ const PLAZA = { x: 23, z: -55 };
 function wheels4At(x, z, hw, zs, r) { for (const s of [-1, 1]) for (const o of zs) solid.add('wheel', 0.3, r, r, 0x1a1c22, x + s * hw, r / 2 + 0.08, z + o).add('wheel', 0.33, r * 0.5, r * 0.5, 0xcdd3dc, x + s * hw, r / 2 + 0.08, z + o); }
 // ---------- rel kereta layang ----------
 const RAIL_Y = 7.2;
-solid.box(2400 / 4, 0.5, 2.6, 0xdde3ec, 0, RAIL_Y, RAIL_Z).box(600, 0.4, 0.2, 0xffffff, 0, RAIL_Y + 0.4, RAIL_Z - 1.2).box(600, 0.4, 0.2, 0xffffff, 0, RAIL_Y + 0.4, RAIL_Z + 1.2).box(600, 0.12, 0.14, 0x6b7487, 0, RAIL_Y + 0.3, RAIL_Z - 0.6).box(600, 0.12, 0.14, 0x6b7487, 0, RAIL_Y + 0.3, RAIL_Z + 0.6);
+solid.box(2400 / 4, 0.5, 2.5, 0xdde3ec, 0, RAIL_Y, RAIL_Z).box(600, 0.4, 0.2, 0xffffff, 0, RAIL_Y + 0.4, RAIL_Z - 1.2).box(600, 0.4, 0.2, 0xffffff, 0, RAIL_Y + 0.4, RAIL_Z + 1.2).box(600, 0.12, 0.14, 0x6b7487, 0, RAIL_Y + 0.3, RAIL_Z - 0.6).box(600, 0.12, 0.14, 0x6b7487, 0, RAIL_Y + 0.3, RAIL_Z + 0.6);
 for (let x = -288; x <= 288; x += 16) {
   const px = ROADS_X.some((r) => Math.abs(x - r) < 6) ? x + 8 : x;
   solid.add('cyl', 0.9, RAIL_Y, 0.9, 0xc3cbd6, px, RAIL_Y / 2, RAIL_Z).box(1, 0.5, 2.4, 0xc3cbd6, px, RAIL_Y - 0.4, RAIL_Z);
@@ -1757,7 +1779,7 @@ const SAVE_KEY = 'kotaMini.save';
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { saved = null; }
 if (saved) {
-  if (Number.isFinite(saved.money)) mall.money = Math.max(0, saved.money);
+  if (Number.isFinite(saved.money)) mall.money = Math.max(0, Math.floor(saved.money));
   if (Number.isFinite(saved.floors)) mall.floors = clamp(Math.round(saved.floors), 1, 3);
   if (Array.isArray(saved.levels)) mall.shops.forEach((s, i) => { if (Number.isFinite(saved.levels[i])) s.level = clamp(Math.round(saved.levels[i]), 1, 5); });
 }
@@ -1810,13 +1832,13 @@ function buildMall() {
   for (const x of [-10.5, -8.8, 8.4, 10.1]) acUnit(p.x + x, top + 0.25, z0 + 0.5, b);
   b.add('cyl', 1.3, 1.2, 1.3, 0x9fb4c9, p.x + 11.8, top + 0.85, z0 + 0.5);
   for (const x of [-9, -3, 3, 9]) {
-    b.box(1.2, 0.55, 0.8, 0xc98a6b, p.x + x, 0.4, p.z + 4.6);
+    b.box(1.2, 0.55, 0.8, 0xc98a6b, p.x + x, 0.4, p.z + 4.57);
     b.add('ball', 1, 0.8, 0.8, 0x7fb77e, p.x + x, 0.95, p.z + 4.6);
   }
   mallSign = sign('MALL KOTA MINI', p.x, top + 1.3, z0 + 1.45, 13, '#7c3aed', mallGroup); // tampak saat fasad dibuka
   shell('mall', ({ b, glass, g, x, z, f }) => { // rangka depan & atap: etalase toko tetap kelihatan dari jalan
-    b.box(27.2, 0.45, 11, 0xffffff, x - 0.2, top + 0.3, z).box(26.4, 0.1, 10.2, 0xaab4c4, x - 0.2, top + 0.56, z);
-    b.box(27.6, 2.1, 0.7, 0xa78bfa, x - 0.2, top + 0.95, f + 0.1).box(27.6, 0.25, 0.9, 0xffffff, x - 0.2, top + 2.05, f + 0.1).box(27.6, 0.25, 0.9, 0xffffff, x - 0.2, top - 0.1, f + 0.1);
+    b.box(27.3, 0.45, 11.1, 0xffffff, x - 0.2, top + 0.3, z).box(26.4, 0.1, 10.2, 0xaab4c4, x - 0.2, top + 0.56, z);
+    b.box(27.6, 2.1, 0.7, 0xa78bfa, x - 0.2, top + 0.95, f + 0.1).box(27.7, 0.25, 0.9, 0xffffff, x - 0.2, top + 2.05, f + 0.1).box(27.7, 0.25, 0.9, 0xffffff, x - 0.2, top - 0.1, f + 0.1);
     for (const s of [-1, 1]) {
       const cx = x - 0.2 + s * 13.3;
       b.box(1.8, top + 3.6, 1.8, 0x7c3aed, cx, (top + 3.6) / 2, f - 0.2).box(2.1, 0.3, 2.1, 0xffffff, cx, top + 3.7, f - 0.2).add('ball', 1, 1, 1, 0xffd23f, cx, top + 4.4, f - 0.2);
@@ -2552,6 +2574,16 @@ const DARK_GLASS = 0x2b4163, RUBBER = 0x1a1c22, METAL = 0xcdd3dc;
 function wheels4(b, hw, zs, r = 0.66, w = 0.26) {
   for (const s of [-1, 1]) for (const z of zs) b.add('wheel', w, r, r, RUBBER, s * (hw - w / 2 + 0.02), r / 2 + 0.02, z).add('wheel', w + 0.03, r * 0.56, r * 0.56, METAL, s * (hw - w / 2 + 0.02), r / 2 + 0.02, z);
 }
+function sportCar(b, head, color) { // rendah, lebar, bersayap
+  b.put(hull([[-1.64, 0.34], [-1.68, 0.8], [-1.4, 0.96], [-0.7, 0.98], [0.5, 0.9], [1.3, 0.7], [1.68, 0.5], [1.66, 0.28]], 1.8, 0.08), color);
+  b.put(hull([[-1.2, 0.94], [-0.66, 1.34], [0, 1.36], [0.82, 0.88]], 1.42, 0.1), DARK_GLASS).put(hull([[-0.72, 1.3], [-0.6, 1.41], [-0.06, 1.42], [0.1, 1.32]], 1.34, 0.04), color);
+  b.box(0.34, 0.03, 1.1, 0xffffff, 0, 0.86, 0.95).box(0.34, 0.03, 0.7, 0xffffff, 0, 1.425, -0.34).box(1.7, 0.07, 0.34, 0x1c2234, 0, 1.2, -1.52).box(1.74, 0.14, 3.2, 0x1c2234, 0, 0.3, 0);
+  for (const s of [-1, 1]) {
+    b.box(0.08, 0.3, 0.2, 0x1c2234, s * 0.6, 1.04, -1.5).box(0.2, 0.12, 0.12, color, s * 0.94, 0.98, 0.5).box(0.36, 0.1, 0.06, 0xd8352f, s * 0.6, 0.82, -1.67).box(0.04, 0.2, 0.6, 0x1c2234, s * 0.905, 0.62, -0.75).add('cyl', 0.16, 0.16, 0.16, METAL, s * 0.34, 0.36, -1.66);
+    head.box(0.42, 0.09, 0.1, 0xffffff, s * 0.6, 0.58, 1.6);
+  }
+  wheels4(b, 0.93, [-1, 1.02], 0.68, 0.3);
+}
 function sedan(b, head, color, ev) {
   b.put(hull([[-1.58, 0.36], [-1.62, 0.84], [-1.46, 1.02], [-0.9, 1.08], [0.7, 1.05], [1.36, 0.92], [1.6, 0.74], [1.58, 0.34]], 1.72, 0.09), color);
   b.put(hull(ev ? [[-1.4, 1.02], [-0.75, 1.52], [0.1, 1.56], [1.02, 1]] : [[-1.16, 1.04], [-0.76, 1.54], [0.2, 1.57], [0.86, 1.02]], 1.46, 0.1), DARK_GLASS);
@@ -2589,7 +2621,7 @@ function makeVehicle(type, color, owner, rider, ev = false, look = '') {
     for (const s of [-1, 1]) { b.box(0.22, 0.44, 0.12, 0x2b303b, s * 1.16, 1.95, 2.2).box(0.3, 0.16, 0.05, 0xd8352f, s * 0.85, 0.82, -2.95); head.box(0.38, 0.22, 0.1, 0xffffff, s * 0.74, 0.96, 2.74); }
     wheels4(b, 1.1, [-2.2, -1.3, 1.95], 0.84, 0.32);
   } else if (type === 'mobil') {
-    if (look === 'van') van(b, head); else sedan(b, head, color, ev);
+    if (look === 'van') van(b, head); else if (look === 'sport') sportCar(b, head, color); else sedan(b, head, color, ev);
   } else if (type === 'bus') {
     b.add('rbox', 2.24, 2.3, 6.4, color, 0, 1.62, 0).box(2.28, 0.86, 5.3, DARK_GLASS, 0, 2, -0.2).box(1.94, 1.1, 0.1, DARK_GLASS, 0, 1.96, 3.18).box(1.8, 0.7, 0.1, DARK_GLASS, 0, 2.06, -3.18);
     for (let z = -2.6; z <= 2.2; z += 1.2) b.box(2.31, 0.88, 0.1, color, 0, 2, z);
@@ -2640,7 +2672,7 @@ function makeVehicle(type, color, owner, rider, ev = false, look = '') {
   beam.position.set(0, 0.14, type === 'mobil' ? 3.9 : 3);
   g.add(beam);
   scene.add(g);
-  const v = { type, owner, mesh: g, beam, x: 0, z: 0, hx: 0, hz: 1, driving: false, waiting: false, place: owner ? owner.home : null, slot: -1, next: -1, hidden: false, ev };
+  const v = { type, owner, mesh: g, beam, x: 0, z: 0, hx: 0, hz: 1, driving: false, waiting: false, place: owner ? owner.home : null, slot: -1, next: -1, hidden: false, ev, look, color };
   vehicles.push(v);
   return v;
 }
@@ -3706,7 +3738,7 @@ const CELL = 2.5;
 const cellOf = (x, z) => ({ x: Math.round(x / CELL) * CELL, z: Math.round(z / CELL) * CELL });
 const cells = [];
 for (let x = -90; x <= 90; x += CELL) for (let z = -42.5; z <= 45; z += CELL) {
-  if (isFree(x, z, 0) && !planted.some((q) => q.big && Math.hypot(q.x - x, q.z - z) < 1.3)) cells.push({ x, z });
+  if (isFree(x, z, 0) && !onSite(x, z, 1.3) && !planted.some((q) => q.big && Math.hypot(q.x - x, q.z - z) < 1.3)) cells.push({ x, z });
 }
 const decorAt = (x, z) => decor.findIndex((o) => Math.abs(o.x - x) < 0.1 && Math.abs(o.z - z) < 0.1);
 const isCell = (x, z) => cells.some((c) => Math.abs(c.x - x) < 0.1 && Math.abs(c.z - z) < 0.1);
@@ -5316,7 +5348,7 @@ const FOOT = 0.34; // jari-jari badan pemain
 function* solidVehicles() {
   for (const v of vehicles) if (!v.hidden && v !== player.ride) yield v;
   if (player.ride !== myGlider) yield myGlider;
-  for (const p of net.peers.values()) if (p.ride && p.cur.y < 2) yield { type: p.ride === 'ev' ? 'mobil' : p.ride, x: p.cur.x, z: p.cur.z, hx: Math.sin(p.cur.a), hz: Math.cos(p.cur.a) };
+  for (const p of net.peers.values()) if (p.ride && p.cur.y < 2) yield { type: p.ride === 'ev' || p.ride === 'sport' ? 'mobil' : p.ride, x: p.cur.x, z: p.cur.z, hx: Math.sin(p.cur.a), hz: Math.cos(p.cur.a) };
 }
 function* solidPeople() {
   for (const p of people) if (p.y < 1 && p.mesh.root.visible) yield p;
@@ -5353,13 +5385,17 @@ function pushOut(dt) {
 }
 const camGoal = new THREE.Vector3();
 const TALL = ['mall', 'office']; // ada lantai atas, kamera harus tetap di bawahnya
+const boxOf = (id) => { const p = PLACES[id]; return { x0: p.x - p.w / 2, x1: p.x + p.w / 2, z0: p.z - p.d / 2, z1: p.z + p.d / 2 }; };
 const insideOf = (x, z) => Object.keys(PLACES).find((id) => {
   const p = PLACES[id];
-  return !['park', 'halte', 'properti', 'tech', 'spbu', 'factory'].includes(id) && Math.abs(x - p.x) < p.w / 2 && Math.abs(z - p.z) < p.d / 2;
+  return !['park', 'halte', 'properti', 'tech', 'spbu', 'factory', 'kolam'].includes(id) && Math.abs(x - p.x) < p.w / 2 && Math.abs(z - p.z) < p.d / 2;
 }) || null;
 // kamera mengorbit pemain: arah (camYaw), tinggi (pitch), jarak (dist)
 const SOLID_HOUSES = ['h1', 'h2', 'h3', 'h4', 'school', 'kos', 'mall', 'office', 'hospital', 'police', 'properti', 'tech', 'market', 'factory'];
 function placeCamera(blend) {
+  // kamera jauh di belakang: bidang dekat digeser maju supaya kedalaman lebih teliti (dinding jauh tidak kedip)
+  const near = !settings.cam && !lens.on && !lens.selfie && !player.inside && Math.hypot(povCamera.position.x - player.x, povCamera.position.z - player.z) > 4 ? 0.45 : 0.2;
+  if (povCamera.near !== near) { povCamera.near = near; povCamera.updateProjectionMatrix(); }
   if (specialCamera(blend)) return;
   const fx = Math.sin(player.camYaw), fz = Math.cos(player.camYaw), inside = player.inside, ride = player.ride;
   if (ride?.type === 'glider') { // kamera udara di belakang-atas glider
@@ -5372,11 +5408,12 @@ function placeCamera(blend) {
   const tall = inside && TALL.includes(inside);
   const pitch = inside ? (tall ? Math.min(player.pitch, 0.27) : Math.max(player.pitch, 0.75)) : player.pitch;
   const reach = inside ? (tall ? 5.5 : 6) : ride ? player.dist * 1.4 : player.dist;
-  const cos = Math.cos(pitch), sin = Math.sin(pitch), headY = 1.7 + player.y;
+  const cos = Math.cos(pitch), sin = Math.sin(pitch), headY = player.pool ? Math.max(POOL.top + 0.9, 1.7 + player.y) : 1.7 + player.y;
   const under = player.swim && player.y < SWIM_Y - 1.2; // menyelam: kamera ikut masuk ke air
   let d = 1.2; // mundur sejauh mungkin tanpa menembus tembok
-  const indoor = (k) => !inside && headY + sin * k < 6.5 && SOLID_HOUSES.some((id) => { const p = PLACES[id]; return Math.abs(player.x - fx * k * cos - p.x) < p.w / 2 + 0.9 && Math.abs(player.z - fz * k * cos - p.z) < p.d / 2 + 0.9; }); // jangan ikut masuk rumah orang
-  while (d < reach && !indoor(d + 0.5) && !blockedAt(player.x - fx * (d + 0.35) * cos, player.z - fz * (d + 0.35) * cos, 0.25, headY + sin * (d + 0.35) - 0.4)) d += 0.35;
+  const canopyAt = (k) => headY + sin * k > 3.6 && headY + sin * k < 6 && Math.abs(player.x - fx * k * cos - PLACES.spbu.x) < 8.6 && Math.abs(player.z - fz * k * cos + 10.4) < 2.5; // atap pom bensin
+  const indoor = (k) => canopyAt(k) || !inside && headY + sin * k < 6.5 && SOLID_HOUSES.some((id) => { const p = PLACES[id]; return Math.abs(player.x - fx * k * cos - p.x) < p.w / 2 + 0.9 && Math.abs(player.z - fz * k * cos - p.z) < p.d / 2 + 0.9; }); // jangan ikut masuk rumah orang
+  while (d < reach && !indoor(d + 0.5) && (player.pool || !blockedAt(player.x - fx * (d + 0.35) * cos, player.z - fz * (d + 0.35) * cos, 0.25, headY + sin * (d + 0.35) - 0.4))) d += 0.35;
   if (under) while (d > 1.6 && seabed(player.z - fz * d * cos) > headY + 0.2) d -= 0.35;
   const side = ride || inside ? 0 : Math.min(1, d / 4) * 0.95, sx = -fz * side, sz = fx * side; // kamera di atas bahu kanan
   camGoal.set(player.x - fx * d * cos + sx, headY + d * sin, player.z - fz * d * cos + sz);
@@ -5410,9 +5447,16 @@ rides.push(myGlider);
   Object.assign(v, { x: 14.2, z: -2.7, hx: 1, hz: 0, playerOwned: true });
   rides.push(v);
 }
-const RIDE_ICON = (v) => v.type === 'glider' ? '🛸' : v.type === 'sepeda' ? '🚲' : v.ev ? '⚡' : v.type === 'mobil' ? '🚗' : '🛵';
-const nearRide = () => [...rides].sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z)).find((v) => Math.hypot(v.x - player.x, v.z - player.z) < 3.4);
+{ // mobil sport: urutan ke-6, terkunci sampai dibeli di dealer
+  const v = makeVehicle('mobil', 0xf0417f, null, false, false, 'sport');
+  Object.assign(v, { x: 98.5, z: 25.4, hx: 1, hz: 0, playerOwned: true, locked: true, hidden: true });
+  v.mesh.visible = false;
+  rides.push(v);
+}
+const RIDE_ICON = (v) => v.look === 'sport' ? '🏎️' : v.type === 'glider' ? '🛸' : v.type === 'sepeda' ? '🚲' : v.ev ? '⚡' : v.type === 'mobil' ? '🚗' : '🛵';
+const nearRide = () => [...rides].sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z)).find((v) => !v.locked && Math.hypot(v.x - player.x, v.z - player.z) < 3.4);
 function toggleRide() {
+  if (player.pool) { leavePool(); return; }
   if (player.on && toggleWheel()) return;
   if (!player.on || (!player.ride && (handsFull() || player.swim || currentEmote() === 'fall'))) return;
   const v = player.ride;
@@ -5432,6 +5476,7 @@ function toggleRide() {
       return;
     }
     v.driving = false;
+    v.doorAt = performance.now();
     v.turning = 0;
     player.ride = null;
     for (const [side, front] of [[1.6, 0], [-1.6, 0], [1.6, -1.2], [-1.6, -1.2], [0, -2.3], [0, 2.3]]) { // samping dulu, lalu belakang & depan
@@ -5443,6 +5488,7 @@ function toggleRide() {
     const found = nearRide();
     if (!found) return;
     player.ride = found;
+    found.doorAt = performance.now();
     player.y = player.vy = 0;
     player.camYaw = Math.atan2(found.hx, found.hz);
     if (found.type === 'glider') player.alt = 9;
@@ -5476,7 +5522,7 @@ function flyGlider(dt, real, turn, move) {
   player.alt = clamp((player.alt || 9) + lift * 9 * dt, 2, 34);
   player.yaw += turn * 1.9 * dt;
   if (move) {
-    const step = move * 19 * dt;
+    const step = move * (fuelOf(g) > 0 ? 19 : 5) * dt;
     const nx = player.x + Math.sin(player.yaw) * step, nz = player.z + Math.cos(player.yaw) * step;
     // hanya tertabrak gedung yang lebih tinggi dari ketinggian terbang
     const free = (x, z) => Math.abs(x) < 260 && z > -230 && z < 140 && !obstacles.some((o) => o.h > player.alt - 0.5 && x > o.x0 - 0.8 && x < o.x1 + 0.8 && z > o.z0 - 0.8 && z < o.z1 + 0.8);
@@ -5500,15 +5546,17 @@ let lookAtTime = 0; // kapan terakhir pemain memutar kamera sendiri
 function updatePlayer(dt, real) {
   readPad(dt);
   if (player.wheel != null) { rideWheel(dt, real); return; }
+  if (tripping) return;
   const v = player.ride;
   const side = clamp((held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0) + player.stick.x, -1, 1);
   const ahead = clamp((held.has('up') ? 1 : 0) - (held.has('down') ? 1 : 0) + player.stick.y, -1, 1);
+  if (player.pool) { swimPool(dt, real, side, ahead); return; }
   const turn = -side, move = v ? clamp(Math.abs(ahead) < 0.15 ? 0 : ahead, -0.6, 1) : 0;
   player.cool = Math.max(0, (player.cool || 0) - dt);
   const flying = v?.type === 'glider';
   $('flyBar').classList.toggle('hidden', !flying);
   if (v && !flying) {
-    const top = v.type === 'mobil' ? 15 : v.type === 'sepeda' ? 9.5 : 13, goal = move * top, was = player.speed || 0;
+    const top = rideTop(v), goal = move * top, was = player.speed || 0;
     const rate = !move || Math.sign(goal) !== Math.sign(was) ? 34 : 22; // mengerem lebih cepat daripada menggas
     player.speed = was + clamp(goal - was, -rate * dt, rate * dt);
     if (v.type === 'motor' && !v.ev) {
@@ -5612,7 +5660,8 @@ function updatePlayer(dt, real) {
   }
   $('oxyBar').classList.toggle('hidden', !player.swim);
   if (player.swim) $('oxyFill').style.width = `${Math.round(player.oxy)}%`;
-  const inside = insideOf(player.x, player.z);
+  let inside = insideOf(player.x, player.z);
+  if (!inside && player.inside && inBox(boxOf(player.inside), player.x, player.z, 0.35) > 0) inside = player.inside; // di ambang pintu: jangan bolak-balik, fasad jadi kedip
   if (inside !== player.inside) {
     player.inside = inside;
     if (inside) { toast('🚪 Masuk', PLACES[inside].name); sfx('door'); }
@@ -5777,7 +5826,7 @@ $('dpad').addEventListener('pointerdown', (e) => { e.preventDefault(); stickId =
 $('dpad').addEventListener('pointermove', (e) => { if (e.pointerId === stickId) moveStick(e); });
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) $('dpad').addEventListener(type, dropStick);
 function jump() {
-  if (player.wheel != null) return;
+  if (player.wheel != null || player.pool) return;
   if (!player.on || player.ride) return;
   if (player.swim) { // di air: menyelam selama oksigen cukup
     if (performance.now() < (player.diveUntil || 0)) player.diveUntil = 0; // pencet lagi: naik ke permukaan
@@ -5938,7 +5987,7 @@ function fallDown(reason) {
   if (reason) toast('😵 Jatuh', reason, 2500);
 }
 function punch(how = 'punch') {
-  if (player.wheel != null) return;
+  if (player.wheel != null || player.pool) return;
   if (!player.on || player.ride || player.swim || ['fall', 'punch', 'kick'].includes(currentEmote()) || handsFull()) return;
   startAct(how, ACT_SECS[how]);
   setTimeout(() => { // tepat saat tinju terulur
@@ -6801,7 +6850,9 @@ $('btnNotif').onclick = (e) => {
 // ---------- panggil kendaraan ----------
 function callRide(index) {
   if (!player.on) return;
+  if (rides[index]?.locked) { toast('🏎️ Belum punya', 'Beli Mobil Sport di Dealer & Bengkel Jaya'); return; }
   player.wheel = null;
+  player.pool = null;
   stat('ride');
   if (handsFull()) return;
   if (player.ride) { toggleRide(); if (player.ride) return; } // turun dulu dari yang sekarang
@@ -6825,7 +6876,7 @@ function callRide(index) {
   Object.assign(player, { ride: v, yaw: player.camYaw, y: 0, vy: 0, alt: 9, swim: false, diveUntil: 0 });
   sfx('door');
 }
-$('btnVehicle').onclick = (e) => { e.currentTarget.blur(); $('vehicleSheet').classList.toggle('hidden'); };
+$('btnVehicle').onclick = (e) => { e.currentTarget.blur(); $('vehicleSheet').querySelector('[data-call="5"]').classList.toggle('hidden', !profile.sport); $('vehicleSheet').classList.toggle('hidden'); };
 $('vehicleSheet').onclick = (e) => {
   const button = e.target.closest('button[data-call]');
   if (!button) return;
@@ -6844,7 +6895,7 @@ const BED_SPOTS = [
   { x: PLACES.kos.x - 7.5, z: PLACES.kos.z + 0.8 },
   { x: PLACES.hospital.x, z: PLACES.hospital.z + 1.4 },
 ];
-const nearBed = () => player.on && !player.ride && (BED_SPOTS.some((b) => Math.hypot(b.x - player.x, b.z - player.z) < 4.5) || decor.some((o) => o.type === 'house' && Math.hypot(o.x - player.x, o.z - player.z) < 6.5));
+const nearBed = () => player.on && !player.ride && (BED_SPOTS.some((b) => (!b.need || b.need()) && Math.hypot(b.x - player.x, b.z - player.z) < (b.r || 4.5)) || decor.some((o) => o.type === 'house' && Math.hypot(o.x - player.x, o.z - player.z) < 6.5));
 let sleeping = false, tiredWarned = false;
 function sleep() {
   if (sleeping || !nearBed()) return;
@@ -6898,7 +6949,7 @@ addEventListener('keydown', (e) => {
 // perangkat masing-masing; jam & cuaca diambil dari waktu dunia nyata, jadi sama untuk semua.
 const NET_CHAT = 'online';
 const MAX_SERVERS = 40;
-const RIDE_TYPES = ['', 'mobil', 'motor', 'ev', 'glider', 'sepeda']; // urutan dipakai jaringan: hanya tambah di belakang
+const RIDE_TYPES = ['', 'mobil', 'motor', 'ev', 'glider', 'sepeda', 'sport']; // urutan dipakai jaringan: hanya tambah di belakang
 const net = { mode: 'offline', max: 20, room: null, server: 0, state: null, chat: null, peers: new Map(), token: 0, joined: 0, since: 0, label: '', last: '' };
 let trystero = null;
 const cleanName = (v) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16) || 'Pemain';
@@ -6915,8 +6966,8 @@ function myNetState() {
     x: Math.round(player.x * 10) / 10, z: Math.round(player.z * 10) / 10,
     y: Math.round((r?.type === 'glider' ? player.alt : player.y) * 10) / 10,
     a: Math.round(player.yaw * 100) / 100, m: player.moving ? 1 : 0,
-    r: r ? RIDE_TYPES.indexOf(r.type === 'glider' ? 'glider' : r.ev ? 'ev' : r.type) : 0,
-    d: sim.day, t: Math.round(sim.time), e: EMOTES.findIndex(([k]) => k === currentEmote()), o: packLook(profile.look), p: profile.pet,
+    r: r ? RIDE_TYPES.indexOf(r.look || (r.type === 'glider' ? 'glider' : r.ev ? 'ev' : r.type)) : 0,
+    d: sim.day, t: Math.round(sim.time), e: EMOTES.findIndex(([k]) => k === currentEmote()), o: packLook(profile.look), p: profile.pet, v: r && rideNo(r) >= 0 ? [(profile.paint[rideNo(r)] ?? -1) + 1, modOf(r).neon || 0, modOf(r).spoiler || 0, modOf(r).velg || 0] : undefined,
   };
 }
 // ---------- daftar server: "lobi" berisi pengumuman dari pemain terlama di tiap server ----------
@@ -7095,6 +7146,10 @@ function updatePeer(id, data) {
     peer.look = data.o;
     if (look) { const old = peer.mesh; peer.mesh = makeCharacter({ age: 25, look }); peer.mesh.root.position.copy(old.root.position); peer.mesh.root.rotation.copy(old.root.rotation); dropCharacter(old); }
   }
+  if (Array.isArray(data.v)) { // cat & modifikasi kendaraan pemain lain
+    const kit = [0, 1, 2, 3].map((i) => Math.round(within(data.v[i], 0, 40) ?? 0));
+    if (kit.join() !== peer.kit?.join()) { for (const m of Object.values(peer.rides)) scene.remove(m); peer.rides = {}; peer.kit = kit; }
+  }
   peer.petKind = Number.isInteger(data.p) && data.p >= 0 && data.p < PETS.length ? data.p : -1;
   peer.name = cleanName(data.n);
   peer.joined = within(data.j, 0, 9e15) ?? Date.now();
@@ -7232,7 +7287,9 @@ function rideMesh(peer, type) {
   let mesh;
   if (type === 'glider') mesh = makeGlider(0xf2f6ff, 0x39e6ff);
   else {
-    const v = makeVehicle(type === 'ev' ? 'mobil' : type, peer.color, null, false, type === 'ev');
+    const k = peer.kit, car = type === 'ev' || type === 'sport';
+    const v = makeVehicle(car ? 'mobil' : type, k?.[0] && k[0] <= LOOK.color.length ? LOOK.color[k[0] - 1] : peer.color, null, false, type === 'ev', type === 'sport' ? 'sport' : '');
+    if (k) addKit(v.mesh, v.type, { neon: k[1], spoiler: k[2], velg: k[3] });
     vehicles.splice(vehicles.indexOf(v), 1); // bukan bagian lalu lintas kota ini
     mesh = v.mesh;
   }
@@ -7286,7 +7343,7 @@ function updatePeers(dt) {
       if (isBike(peer.ride)) { c.still = !peer.moving; leanBike(c, mesh, c.a, dt); } else mesh.rotation.set(0, c.a, 0);
     }
     m.foot += ((peer.moving ? 0 : 1) - m.foot) * Math.min(1, dt * 9);
-    const onCar = peer.ride === 'mobil' || peer.ride === 'ev';
+    const onCar = ['mobil', 'ev', 'sport'].includes(peer.ride);
     m.root.visible = !onCar;
     const secs = ACT_SECS[peer.pose];
     m.prog = secs ? clamp((now - (peer.poseAt || now)) / 1000 / secs, 0, 1) : 0;
@@ -7304,7 +7361,7 @@ setInterval(() => {
   if (!net.room || !net.mv || !net.peers.size || !player.mesh) return;
   const r = player.ride, round = (v) => Math.round(v * 100) / 100;
   const msg = [round(player.x), round(player.z), round(r?.type === 'glider' ? player.alt : player.y), round(player.yaw), player.moving ? 1 : 0,
-    r ? RIDE_TYPES.indexOf(r.type === 'glider' ? 'glider' : r.ev ? 'ev' : r.type) : 0, player.on ? player.pose || 'stand' : 'stand', micState()];
+    r ? RIDE_TYPES.indexOf(r.look || (r.type === 'glider' ? 'glider' : r.ev ? 'ev' : r.type)) : 0, player.on ? player.pose || 'stand' : 'stand', micState()];
   const text = JSON.stringify(msg), now = performance.now();
   if (text === net.lastMv && now - (net.mvAt || 0) < 1000) return;
   net.lastMv = text;
@@ -7504,6 +7561,7 @@ const ITEMS = {
   kembang: { name: 'Kembang Api', icon: '🎆', price: 20, fx: true },
   cincin: { name: 'Cincin', icon: '💍', price: 150, ring: true },
   // hasil mancing & masak: tidak dijual di toko
+  roti: { name: 'Roti Bakar', icon: '🍞', price: 12, eat: 35, found: true }, kue: { name: 'Kue Stroberi', icon: '🍰', price: 20, eat: 40, gift: 14, found: true }, // dari Kafe Senja
   ikan: { name: 'Ikan', icon: '🐟', price: 20, found: true }, ikanbesar: { name: 'Ikan Besar', icon: '🐠', price: 50, found: true }, harta: { name: 'Peti Harta', icon: '💰', price: 200, found: true },
   ikanbakar: { name: 'Ikan Bakar', icon: '🍢', price: 35, eat: 60, gift: 12, found: true }, supikan: { name: 'Sup Ikan', icon: '🍲', price: 80, eat: 100, gift: 18, found: true }, moka: { name: 'Kopi Moka', icon: '🥤', price: 22, eat: 40, gift: 12, found: true },
 };
@@ -7540,7 +7598,7 @@ function addXp(n) {
   }
   saveProfile();
 }
-const FOODS = ['burger', 'mie', 'coklat'];
+const FOODS = ['burger', 'mie', 'coklat', 'roti', 'kue'];
 const HOTBAR = [
   { icon: () => '👊', title: 'Pukul', use: () => punch() },
   { icon: () => '📱', title: 'HP', use: () => setPhone(!phoneOpen()) },
@@ -7920,7 +7978,7 @@ function updateLabels(dt) {
 /* ================= PENGATURAN, TABUNGAN, PRESTASI ================= */
 const CAMS = [['🧍', 'Orang ketiga'], ['👁️', 'Mata sendiri'], ['🛰️', 'Dari atas'], ['🎬', 'Sinematik']];
 const settings = { music: 0.5, fx: 1, amb: 1, sens: 1, cam: 0 };
-const STAT_KEYS = ['order', 'fish', 'cook', 'photo', 'walk', 'swim', 'gift', 'ride', 'wheel', 'post', 'buy', 'emote'];
+const STAT_KEYS = ['order', 'fish', 'cook', 'photo', 'walk', 'swim', 'gift', 'ride', 'wheel', 'post', 'buy', 'emote', 'study', 'pool', 'trip', 'fuel'];
 { // dari simpanan profil; simpanan lama tidak punya bagian ini
   let old = null;
   try { old = JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch { old = null; }
@@ -7935,6 +7993,11 @@ const STAT_KEYS = ['order', 'fish', 'cook', 'photo', 'walk', 'swim', 'gift', 'ri
   profile.week = old?.week && Number.isFinite(old.week.n) ? { n: old.week.n, base: { ...old.week.base }, got: { ...old.week.got } } : null;
   profile.pets = Array.isArray(old?.pets) ? old.pets.filter((i) => Number.isInteger(i) && i >= 0 && i < 4) : [];
   profile.pet = profile.pets.includes(old?.pet) ? old.pet : -1;
+  profile.sport = old?.sport === true;
+  profile.hotel = Number.isFinite(old?.hotel) ? old.hotel : null;
+  profile.fuel = [0, 1, 2, 3, 4, 5].map((i) => Number.isFinite(old?.fuel?.[i]) ? clamp(old.fuel[i]) : [70, 80, 75, 90, 100, 85][i]);
+  profile.mods = {};
+  for (const [i, m] of Object.entries(old?.mods || {})) if (/^[0-5]$/.test(i) && m && typeof m === 'object') profile.mods[i] = Object.fromEntries([['mesin', 3], ['tangki', 2], ['spoiler', 1], ['velg', 1], ['neon', 5]].map(([k, top]) => [k, clamp(Math.round(Number(m[k]) || 0), 0, top)]));
   profile.paint = {};
   for (const [i, c] of Object.entries(old?.paint || {})) if (Number.isInteger(c) && c >= 0 && c < LOOK.color.length) profile.paint[i] = c;
 }
@@ -7945,6 +8008,8 @@ const ACHIEVE = [
   ['masak1', '🍳', 'Chef Rumahan', 'Masak 3 kali', 'cook', 3, 60], ['foto1', '📸', 'Fotografer', 'Ambil 5 foto', 'photo', 5, 60],
   ['renang1', '🏊', 'Anak Laut', 'Berenang 200 m', 'swim', 200, 60], ['kado1', '🎁', 'Orang Baik', 'Kasih 5 hadiah', 'gift', 5, 80],
   ['wheel1', '🎡', 'Di Atas Awan', 'Naik bianglala', 'wheel', 1, 40], ['sosmed1', '💬', 'Seleb Kota', 'Posting 3 kali', 'post', 3, 50],
+  ['kuliah1', '🎓', 'Anak Kampus', 'Belajar 4 kali', 'study', 4, 80], ['kuliah2', '📜', 'Magister', 'Belajar 20 kali', 'study', 20, 400], ['kolam1', '🛝', 'Byur!', 'Main di kolam renang', 'pool', 1, 30],
+  ['bus1', '🚌', 'Anak Bus', 'Naik bus 3 kali', 'trip', 3, 50], ['isi1', '⛽', 'Pengemudi Siaga', 'Isi ulang 5 kali', 'fuel', 5, 80],
 ];
 const WEEKLY = [['order', '📦 Antar 5 orderan', 5], ['fish', '🎣 Tangkap 5 ikan', 5], ['walk', '👟 Jalan 2.000 m', 2000]], WEEK_PAY = 150;
 const CAREER = [[0, 'Kurir Baru', 0], [5, 'Kurir Junior', 0.1], [15, 'Kurir Senior', 0.25], [40, 'Kapten Kurir', 0.5]];
@@ -7953,8 +8018,8 @@ function stat(k, n = 1) { profile.stats[k] += n; }
 function orderDone(reward) { // naik jabatan & bonus gaji kurir
   const before = careerNow();
   stat('order');
-  const now = careerNow(), bonus = Math.round(reward * now[2]);
-  if (bonus) { mall.money += bonus; setTimeout(() => toast(`💼 Bonus ${now[1]}`, `+$${bonus} dari jabatanmu`, 3000), 1600); }
+  const now = careerNow(), bonus = Math.round(reward * (now[2] + degreeNow()[2]));
+  if (bonus) { mall.money += bonus; setTimeout(() => toast(`💼 Bonus ${now[1]}`, `+$${bonus} dari jabatan & pendidikanmu`, 3000), 1600); }
   if (now !== before) setTimeout(() => { toast(`🎉 Naik jabatan: ${now[1]}`, `Bonus antar jadi +${now[2] * 100}%`); if (player.on) fxBurst(player.x, 2.6, player.z, 26, [0xffd23f, 0xff8fc4, 0xffffff], 5); }, 3200);
   saveProfile();
 }
@@ -8091,12 +8156,573 @@ const horses = new THREE.Group(), FAIR = [];
   sign('PASAR MALAM', 96.5, 5.6, 55.5, 6, '#7c3aed');
   sign('KOTA MINI', 111.5, 5.6, 55.5, 5, '#f0629f');
 }
+/* ================= GEDUNG BARU: hotel, kampus, dealer & bengkel, kolam renang, terminal, kafe ================= */
+// berdiri di lahan SITES yang dikosongkan saat kota ditata; tiap gedung punya isi yang terlihat saat pemain masuk
+Object.assign(PLACES, {
+  hotel: { name: 'Hotel Cahaya Kota', x: 90, z: -13, w: 16, d: 10, road: 2, h: 5 },
+  kampus: { name: 'Universitas Nusantara', x: -104, z: 17, w: 18, d: 10, road: 32, h: 5 },
+  dealer: { name: 'Dealer & Bengkel Jaya', x: 103, z: 17, w: 18, d: 10, road: 32, h: 5 },
+  kolam: { name: 'Kolam Renang Tirta', x: -88, z: -39.5, w: 26, d: 9, road: -28, h: 1 },
+  terminal: { name: 'Terminal Bus Kota', x: 90, z: -39.5, w: 24, d: 8, road: -28, h: 5 },
+  kafe: { name: 'Kafe Senja', x: -92, z: -13, w: 10, d: 8, road: 2, h: 4 },
+});
+const SPOTS = []; // titik yang bisa dipakai pemain: { x, z, r, icon, label(), act() }
+const STAFF = []; // pegawai & pajangan di dalam gedung baru, hanya digambar saat pemain masuk
+const POOL = { x0: -99, x1: -80, z0: -42.6, z1: -37.2, top: 0.62 };
+function fitOut(id, floor, wall, fill) { // ruangan rumah boneka: belakang tinggi, depan rendah
+  const p = PLACES[id], { x, z, w, d } = p, hw = w / 2, hd = d / 2, b = new Bucket();
+  const F = (a, h, c, color, lx, lz, y = 0, kind = 'box') => b.add(kind, a, h, c, color, x + lx, y + h / 2 + 0.16, z + lz);
+  b.box(w, 0.2, d, floor, x, 0.06, z).box(w, 2.8, 0.3, wall, x, 1.4, z - hd).box(w + 0.2, 0.18, 0.5, 0xfffaf0, x, 2.88, z - hd);
+  for (const s of [-1, 1]) {
+    b.box(0.3, 1.5, d, wall, x + s * hw, 0.75, z).box(hw - 1.5, 0.7, 0.28, wall, x + s * (hw + 1.5) / 2, 0.35, z + hd);
+    block(x + s * hw, z, 0.3, d, 1.5); block(x + s * (hw + 1.5) / 2, z + hd, hw - 1.5, 0.3, 0.7);
+  }
+  block(x, z - hd, w, 0.3, 2.8);
+  fill({ p, F });
+  addClutter(b, id);
+  b.build(matVC, false, true);
+  SOLID_HOUSES.push(id);
+  const path = new Bucket(), z0 = z + hd + 0.2, z1 = p.road - 5.7; // jalan setapak dari pintu ke trotoar
+  path.box(3, 0.1, z1 - z0, 0xe2d5bd, x, 0.03, (z0 + z1) / 2).build(matVC, false, true);
+}
+const seatOf = (F, c, x, z, back = -1) => { F(0.75, 0.5, 0.75, c, x, z); F(0.73, 0.75, 0.14, c, x, z + back * 0.3, 0.45); };
+const seatAt = (id, lx, lz) => benches.push({ x: PLACES[id].x + lx, z: PLACES[id].z + lz });
+const hire = (id, lx, lz, spec, name) => STAFF.push({ id, x: PLACES[id].x + lx, z: PLACES[id].z + lz, spec, name });
+const potted = (F, x, z) => { F(0.6, 0.55, 0.6, 0xf1f3f8, x, z); F(0.95, 1.1, 0.95, 0x3f9f52, x, z, 0.5, 'ball'); };
+
+// ---------- hotel: lobi, sarapan, tiga kamar ----------
+fitOut('hotel', 0xe9dcc6, 0xfff3e0, ({ F, p }) => {
+  F(4.2, 1.05, 0.9, 0x7a4b2a, -5, -2.6); F(4.4, 0.1, 1.1, 0xf6efe2, -5, -2.6, 1.05); F(0.6, 0.4, 0.1, 0x1c2234, -4.2, -2.5, 1.15);
+  F(4.6, 0.8, 0.1, 0x5b21b6, -5, -4.78, 1.6); F(0.5, 0.6, 0.3, 0xf4c542, -6.2, -2.5, 1.15, 'cone');
+  F(3.6, 0.04, 2.6, 0xc9a3f0, -5, 2.2); F(2.6, 0.5, 0.9, 0xa78bfa, -5, 1.4); F(2.58, 0.7, 0.2, 0x8b5cf6, -5, 1, 0.45); F(1.3, 0.35, 0.7, 0x9a6a48, -5, 2.9);
+  seatAt('hotel', -5, 1.4); potted(F, -7.2, 4); potted(F, -2.2, 4.1);
+  for (const x of [1, 3.8, 6.6]) { // kamar: kasur besar, meja lampu, selimut warna
+    const c = x < 2 ? 0xf49ac1 : x < 5 ? 0x8ecae6 : 0xb7a5f5;
+    F(1.9, 0.5, 2.9, 0x9a6a48, x, -3.1); F(1.8, 0.18, 2, c, x, -2.75, 0.5); F(1.5, 0.2, 0.6, 0xffffff, x, -4.1, 0.5); F(2, 1.1, 0.14, 0x7a4b2a, x, -4.68);
+    F(0.45, 0.55, 0.45, 0xb98257, x + 1.22, -4.3); F(0.32, 0.35, 0.32, 0xffe3a0, x + 1.22, -4.3, 0.55, 'cone');
+    if (x > 2) F(0.16, 1.5, 4, 0xf4dfc4, x - 1.34, -2.82);
+  }
+  F(0.16, 1.5, 4, 0xf4dfc4, -0.5, -2.82);
+  for (const x of [2.4, 5.8]) { F(1.2, 0.1, 1.2, 0xffffff, x, 2.6, 0.8, 'cyl'); F(0.16, 0.8, 0.16, 0x8b93a3, x, 2.6, 0, 'cyl'); for (const s of [-1.15, 1.15]) { seatOf(F, 0xb98257, x + s, 2.6); seatAt('hotel', x + s, 2.6); } }
+  hire('hotel', -5, -3.7, { color: 0x5b21b6, sex: 'P', age: 26 }, 'Resepsionis');
+  SPOTS.push({ x: p.x - 5, z: p.z - 1.4, r: 2, icon: '🛎️', label: () => profile.hotel === sim.day ? 'Kamar siap' : 'Pesan kamar $35', act: rentRoom });
+  for (const x of [1, 3.8, 6.6]) BED_SPOTS.push({ x: p.x + x, z: p.z - 2, r: 2.6, need: () => profile.hotel === sim.day });
+});
+shell('hotel', ({ b, glass, g, x, z, f }) => {
+  b.box(16.7, 4.4, 10.6, 0xfff6ea, x, 2.2, z).box(16.9, 0.6, 10.8, 0x6d4bc9, x, 0.32, z).box(17.3, 0.5, 11.2, 0xffffff, x, 4.55, z);
+  glassTower(b, glass, x, 4.8, z - 0.5, 14.4, 12.2, 8.6, 0x6b4fd8);
+  glassDoor(b, glass, x, f + 0.12, 3.4);
+  for (const s of [-1, 1]) {
+    b.box(3.6, 2.6, 0.16, 0xffffff, x + s * 5.2, 2.2, f + 0.04); glass.box(3.3, 2.3, 0.24, 0xffffff, x + s * 5.2, 2.2, f + 0.04);
+    b.box(0.28, 3.6, 0.28, 0xf4c542, x + s * 2.6, 1.8, f + 2.1).add('cone', 0.9, 1.7, 0.9, 0x3f9f52, x + s * 3.6, 1.2, f + 1.3).box(0.7, 0.5, 0.7, 0xffffff, x + s * 3.6, 0.35, f + 1.3);
+    sideWin(5, 1.8, x + s * 8.38, 2.3, z, b, glass);
+  }
+  b.box(6.2, 0.3, 2.8, 0x7c3aed, x, 3.72, f + 1.2).box(6.4, 0.12, 3, 0xf4c542, x, 3.5, f + 1.2).box(2.6, 0.06, 2.4, 0xd6335b, x, 0.13, f + 1.4);
+  for (let i = -2; i <= 2; i++) b.add('ball', 0.62, 0.62, 0.3, 0xffd23f, x + i * 1.05, 18.25, z + 3.6);
+  b.box(6.2, 0.4, 0.3, 0xffffff, x, 17.8, z + 3.6);
+  sign('HOTEL CAHAYA KOTA', x, 4.75, f + 0.62, 8.4, '#5b21b6', g);
+});
+// ---------- universitas: ruang kuliah & perpustakaan ----------
+fitOut('kampus', 0xd9c8a6, 0xf3ead8, ({ F, p }) => {
+  F(5.4, 1.6, 0.12, 0x1f5c44, -3.6, -4.78, 0.9); F(5.7, 0.12, 0.3, 0xb98257, -3.6, -4.7, 0.78); F(1.6, 1, 0.8, 0x8a5a3c, -3.6, -3.2);
+  for (const lz of [-0.9, 1.7]) for (const lx of [-6.8, -3.6, -0.4]) { F(2, 0.8, 0.7, 0xc99a62, lx, lz); F(0.5, 0.06, 0.4, 0x2f80ed, lx - 0.4, lz, 0.8); seatOf(F, 0x7c5cf0, lx, lz + 1.05, 1); }
+  for (const lz of [-3.4, -1, 1.4]) { // rak buku
+    F(4.6, 2.1, 0.6, 0x8a5a3c, 5.4, lz);
+    for (let k = 0; k < 12; k++) [0.25, 0.95, 1.6].forEach((y, i) => F(0.26, 0.4 + (k * 7 % 3) * 0.04, 0.66, [0xe5484d, 0x2f80ed, 0xf4c542, 0x2fae6b, 0xb877b4][(k * 3 + i * 2) % 5], 3.42 + k * 0.36, lz, y));
+  }
+  F(2.6, 0.75, 1.1, 0xc99a62, 5.4, 3.5); F(0.4, 0.4, 0.4, 0xffe3a0, 6.2, 3.5, 0.75, 'cone'); potted(F, 8.2, 4.2); potted(F, -8.2, 4.2);
+  hire('kampus', -1.8, -3.3, { color: 0x1f5c9c, sex: 'L', age: 48 }, 'Dosen');
+  for (const lx of [-6.8, -3.6, -0.4]) SPOTS.push({ x: p.x + lx, z: p.z + 3.7, r: 1.9, icon: '📖', label: () => 'Belajar $10', act: study });
+});
+shell('kampus', ({ b, glass, g, x, z, f }) => {
+  b.box(18.7, 6.6, 10.6, 0xf6e9cf, x, 3.4, z).box(18.9, 0.7, 10.8, 0xb9a37c, x, 0.36, z).box(19.2, 0.5, 11.1, 0xfffaf0, x, 6.8, z);
+  gable(b, x, 7, z, 19, 2.4, 11.4, 0x7a3b8f, 0xf6e9cf);
+  for (const s of [-1, 1]) for (const y of [2, 5]) { for (const o of [4.6, 7.4]) win(1.5, 1.6, x + s * o, y, f + 0.03, b, glass); for (const o of [-2.8, 2.4]) sideWin(2, 1.6, x + s * 9.38, y, z + o, b, glass); }
+  for (let i = 0; i < 2; i++) b.box(7.6 - i * 0.5, 0.14, 2.6 - i * 0.6, 0xe9ddc2, x, 0.1 + i * 0.13, f + 1.45 - i * 0.28);
+  for (const o of [-2.9, -1.5, 1.5, 2.9]) b.add('cyl', 0.5, 5, 0.5, 0xffffff, x + o, 3, f + 1.5).box(0.8, 0.25, 0.8, 0xfffaf0, x + o, 5.5, f + 1.5);
+  b.box(7.4, 0.75, 2.4, 0xfffaf0, x, 6, f + 0.9).add('prism', 2.6, 1.7, 7.6, 0x7a3b8f, x, 7.24, f + 0.9, Math.PI / 2);
+  b.box(2.6, 5, 2.6, 0xf6e9cf, x, 10.4, z).add('cone', 4.4, 2.6, 4.4, 0x7a3b8f, x, 14.2, z, Math.PI / 4).put(new THREE.CylinderGeometry(0.95, 0.95, 0.16, 18).rotateX(Math.PI / 2).translate(x, 11.4, z + 1.36), 0xffffff).box(0.1, 0.62, 0.08, 0x1c2234, x, 11.66, z + 1.46).box(0.46, 0.1, 0.08, 0x1c2234, x + 0.2, 11.4, z + 1.47);
+  glassDoor(b, glass, x, f + 0.12, 2.6);
+  sign('UNIVERSITAS NUSANTARA', x, 6, f + 2.16, 4 + 2.8, '#4c1d95', g);
+});
+// ---------- dealer & bengkel ----------
+const LIFT = { x: PLACES.dealer.x + 5.2, z: PLACES.dealer.z - 0.6 };
+fitOut('dealer', 0xdfe4ec, 0xf1f4fa, ({ F, p }) => {
+  F(5.6, 0.22, 4.4, 0xffffff, -4.6, -1.6); F(5.8, 0.1, 4.6, 0x8b5cf6, -4.6, -1.6);
+  F(2.6, 1, 0.8, 0x4c1d95, -5.6, 3.2); F(2.8, 0.08, 1, 0xffffff, -5.6, 3.2, 1); F(0.6, 0.4, 0.08, 0x1c2234, -5, 3.1, 1.08);
+  F(0.2, 1.9, 6, 0xc9d1de, 1.4, -1.8); F(7.2, 0.03, 9.4, 0x9aa1ae, 5.2, 0);
+  for (const s of [-1, 1]) { F(0.34, 2.5, 0.5, 0xf4c542, 5.2 + s * 1.5, -0.6); F(0.5, 0.1, 2.6, 0x3a4152, 5.2 + s * 0.72, -0.6, 0.96); }
+  F(2.4, 1, 0.8, 0xd9443f, 3, -4.2); for (let k = 0; k < 4; k++) F(2.2, 0.04, 0.05, 0x7a1f1c, 3, -3.78, 0.2 + k * 0.22);
+  for (let k = 0; k < 4; k++) for (const x of [7, 8]) { F(0.85, 0.26, 0.85, 0x1d1e24, x, -4.1, k * 0.28, 'cyl'); F(0.4, 0.28, 0.4, 0xcdd3dc, x, -4.1, k * 0.28, 'cyl'); }
+  F(0.7, 1.1, 0.7, 0x2f80ed, 8.2, 2.4, 0, 'cyl'); F(0.7, 1.1, 0.7, 0xe5484d, 8.2, 3.3, 0, 'cyl'); F(2.2, 1.2, 0.08, 0xf4c542, 5.4, -4.78, 1.2);
+  potted(F, -8.2, 4.2);
+  hire('dealer', -5.6, 2.1, { color: 0x4c1d95, sex: 'P', age: 28 }, 'Sales'); hire('dealer', 3.4, 2.2, { color: 0xe0733a, sex: 'L', age: 35 }, 'Montir');
+  SPOTS.push({ x: p.x - 3.4, z: p.z + 1.4, r: 1.7, icon: '🏎️', label: () => profile.sport ? 'Sport milikmu' : `Beli Sport $${SPORT_PRICE}`, act: buySport },
+    { x: p.x - 5.6, z: p.z + 4.2, r: 1.8, icon: '🔧', label: () => 'Modifikasi', act: openGarage }, { x: p.x + 4.2, z: p.z + 3, r: 2.4, icon: '🔧', label: () => 'Modifikasi', act: openGarage });
+});
+shell('dealer', ({ b, glass, g, x, z, f }) => {
+  b.box(18.7, 5.2, 10.6, 0xf7f8fc, x, 2.7, z).box(18.9, 0.5, 10.8, 0x3a4152, x, 0.28, z).box(19.3, 1.5, 11.3, 0x4c1d95, x, 5.3, z).box(19.5, 0.22, 11.5, 0xf062b8, x, 4.55, z).box(18.4, 0.1, 10.4, 0xaab4c4, x, 6.08, z);
+  for (const o of [-7.2, -4.2]) { b.box(2.7, 3.3, 0.16, 0xffffff, x + o, 2.1, f + 0.04); glass.box(2.5, 3.1, 0.24, 0xffffff, x + o, 2.1, f + 0.04); }
+  glassDoor(b, glass, x, f + 0.12, 2.6);
+  b.box(5.2, 3.6, 0.16, 0xffffff, x + 5.4, 1.95, f + 0.04).box(4.8, 3.3, 0.22, 0xc3cbd8, x + 5.4, 1.8, f + 0.04);
+  for (let k = 0; k < 8; k++) b.box(4.7, 0.06, 0.28, 0x98a2b3, x + 5.4, 0.4 + k * 0.4, f + 0.04);
+  for (const s of [-1, 1]) sideWin(5, 1.8, x + s * 9.38, 2.4, z, b, glass);
+  b.box(0.5, 5, 0.5, 0x3a4152, x + 8.6, 7.4, f - 0.6).box(2.4, 2, 0.7, 0xf062b8, x + 8, 10.6, f - 0.6).box(1.5, 0.3, 0.86, 0xffffff, x + 8, 10.6, f - 0.6);
+  for (const s of [-1, 1]) acUnit(x + s * 4, 6.12, z - 1, b);
+  sign('DEALER & BENGKEL JAYA', x - 1, 5.4, f + 0.45, 7.6, '#4c1d95', g);
+});
+{ // pajangan: mobil sport di panggung & sedan di atas dongkrak
+  const show = new THREE.Group();
+  const park = (v, x, y, z, ry) => { vehicles.splice(vehicles.indexOf(v), 1); v.beam.visible = false; v.mesh.position.set(x, y, z); v.mesh.rotation.y = ry; show.add(v.mesh); };
+  park(makeVehicle('mobil', 0xf0417f, null, false, false, 'sport'), PLACES.dealer.x - 4.6, 0.36, PLACES.dealer.z - 1.6, 1.25);
+  park(makeVehicle('mobil', 0x2f80ed, null, false), LIFT.x, 0.95, LIFT.z, 0);
+  show.visible = false;
+  scene.add(show);
+  STAFF.push({ id: 'dealer', prop: show });
+  clutter.push({ x0: PLACES.dealer.x - 7.3, x1: PLACES.dealer.x - 1.9, z0: PLACES.dealer.z - 3.7, z1: PLACES.dealer.z + 0.5, tag: 'dealer' }, { x0: LIFT.x - 1.7, x1: LIFT.x + 1.7, z0: LIFT.z - 1.7, z1: LIFT.z + 1.7, tag: 'dealer' });
+}
+// ---------- kolam renang: terbuka, pagar pendek, seluncuran ----------
+{
+  const p = PLACES.kolam, b = new Bucket(), water = new Bucket(), { x0, x1, z0, z1, top } = POOL, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, W = x1 - x0, D = z1 - z0;
+  const path = p.road - 5.7 - (p.z + p.d / 2);
+  b.box(p.w, 0.16, p.d, 0xe9eef5, p.x, 0.05, p.z);
+  if (path > 0.1) b.box(3, 0.1, path, 0xe2d5bd, p.x, 0.03, p.z + p.d / 2 + path / 2);
+  for (const s of [-1, 1]) b.box(W + 1, top + 0.1, 0.5, 0xffffff, cx, (top + 0.1) / 2, cz + s * (D / 2 + 0.25)).box(0.5, top + 0.1, D, 0xffffff, cx + s * (W / 2 + 0.25), (top + 0.1) / 2, cz).box(W + 1.06, 0.14, 0.56, 0x7c5cf5, cx, 0.36, cz + s * (D / 2 + 0.25));
+  water.box(W, 0.1, D, 0x43c6f0, cx, top - 0.05, cz);
+  for (let k = 1; k < 4; k++) for (let i = 0; i < 24; i++) b.add('ball', 0.24, 0.2, 0.24, i % 4 < 2 ? 0xf0417f : 0xffffff, x0 + 0.4 + i * (W - 0.8) / 23, top, z0 + D * k / 4);
+  block(cx, cz, W + 1, D + 1, 1);
+  const half = p.w / 2, hd = p.d / 2; // pagar & gerbang
+  for (let x = p.x - half; x <= p.x + half + 0.01; x += 1) for (const z of [p.z - hd, p.z + hd]) if (z < p.z || Math.abs(x - p.x) > 1.6) b.box(0.12, 1, 0.12, 0xffffff, x, 0.5, z);
+  for (const s of [-1, 1]) {
+    b.box(half - 1.6, 0.1, 0.08, 0xffffff, p.x + s * (half + 1.6) / 2, 0.8, p.z + hd).box(0.08, 0.1, p.d, 0xffffff, p.x + s * half, 0.8, p.z).box(0.3, 3.2, 0.3, 0x7c5cf5, p.x + s * 1.75, 1.6, p.z + hd);
+    for (let z = p.z - hd + 1; z < p.z + hd; z += 1) b.box(0.12, 1, 0.12, 0xffffff, p.x + s * half, 0.5, z);
+    block(p.x + s * (half + 1.6) / 2, p.z + hd, half - 1.6, 0.14, 1); block(p.x + s * half, p.z, 0.14, p.d, 1);
+  }
+  b.box(p.w, 0.1, 0.08, 0xffffff, p.x, 0.8, p.z - hd).box(4.1, 0.95, 0.26, 0x7c5cf5, p.x, 3.4, p.z + hd); block(p.x, p.z - hd, p.w, 0.14, 1);
+  // ruang ganti, kursi santai, payung
+  b.box(3.6, 2.6, 3, 0xfff6ea, p.x + 10.9, 1.4, p.z - 2.7).box(3.9, 0.3, 3.3, 0xf062b8, p.x + 10.9, 2.8, p.z - 2.7).box(0.9, 1.9, 0.14, 0x2f80ed, p.x + 10.1, 1.1, p.z - 1.18).box(0.9, 1.9, 0.14, 0xf0417f, p.x + 11.7, 1.1, p.z - 1.18); block(p.x + 10.9, p.z - 2.7, 3.6, 3, 3);
+  [-11.6, -8, -4.4, 4].forEach((o, i) => { b.box(0.9, 0.16, 1.3, 0xffffff, p.x + o, 0.45, p.z + 3.75).box(0.88, 0.7, 0.14, 0xffffff, p.x + o, 0.8, p.z + 3.2).box(0.8, 0.06, 0.8, 0xa78bfa, p.x + o, 0.56, p.z + 3.85).add('cyl', 0.1, 2.4, 0.1, 0xffffff, p.x + o + 0.95, 1.3, p.z + 4).add('cone', 1.9, 0.6, 1.9, [0xf062b8, 0xffd23f, 0x43c6f0, 0xa78bfa][i], p.x + o + 0.95, 2.6, p.z + 4); benches.push({ x: p.x + o, z: p.z + 3.75 }); });
+  // seluncuran: tangga, menara, perosotan ke air
+  const sx = x1 + 1.5;
+  for (const a of [-0.6, 0.6]) for (const c of [-0.6, 0.6]) b.box(0.16, 3, 0.16, 0xffffff, sx + a, 1.5, cz + c);
+  b.box(1.5, 0.14, 1.5, 0xffd23f, sx, 3, cz);
+  for (let k = 0; k < 7; k++) b.box(0.3, 0.1, 1.1, 0xffffff, sx + 1.9 - k * 0.2, 0.4 + k * 0.38, cz);
+  const L = Math.hypot(3.4, 2.1), tilt = Math.atan2(2.1, 3.4);
+  for (const [w, h, c, dy, dz] of [[1.1, 0.12, 0xf062b8, 0, 0], [0.14, 0.4, 0xff8fc4, 0.2, 0.55], [0.14, 0.4, 0xff8fc4, 0.2, -0.55]]) b.put(new THREE.BoxGeometry(L, h, w).rotateZ(tilt).translate(sx - 2.3, 2 + dy, cz + dz), c);
+  block(sx + 0.4, cz, 2.8, 1.6, 3);
+  addClutter(b, 'kolam');
+  b.build(matVC, true, true);
+  water.build(new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x335566, shininess: 60 }), false, true);
+  sign('KOLAM RENANG TIRTA', p.x, 3.4, p.z + hd + 0.17, 3.9, '#6d4bc9');
+  SPOTS.push({ x: p.x - 4, z: z1 + 1.2, r: 2, wide: [x0 + 1, x1 - 1], icon: '🏊', label: () => 'Berenang', act: () => enterPool(false) }, { x: sx, z: z1 + 1, r: 2.2, icon: '🛝', label: () => 'Seluncuran', act: () => enterPool(true) });
+}
+// ---------- terminal bus ----------
+fitOut('terminal', 0xcfd6e2, 0xe8edf6, ({ F, p }) => {
+  F(3.6, 1.05, 0.9, 0x2f6fe0, -9, -2.1); F(3.8, 0.1, 1.1, 0xffffff, -9, -2.1, 1.05); F(3.8, 0.9, 0.12, 0x1c2234, -9, -3.78, 1.6);
+  for (let k = 0; k < 3; k++) F(3.4, 0.08, 0.14, 0xffd23f, -9, -3.74, 1.75 + k * 0.24);
+  for (const lx of [-9.2, -5.9]) { F(2.6, 0.12, 0.7, 0x7c5cf5, lx, 1.7, 0.44); F(2.58, 0.5, 0.1, 0x7c5cf5, lx, 1.38, 0.6); for (const s of [-1, 1]) F(0.12, 0.44, 0.5, 0x3a4152, lx + s, 1.7); seatAt('terminal', lx, 1.7); }
+  F(0.9, 1.9, 0.8, 0xe5484d, -5.6, -3.2); F(0.6, 0.9, 0.05, 0x9fd8ff, -5.6, -2.78, 0.8); F(0.7, 0.8, 0.5, 0x2f80ed, -3.4, -2.8); F(0.5, 0.6, 0.4, 0xf4c542, -2.7, -2.9);
+  F(9.6, 0.03, 7, 0x596173, 6.6, 0); for (const s of [-1, 1]) F(8, 0.05, 0.14, 0xffffff, 6.6, s * 1.9);
+  potted(F, -11.2, 3.2);
+  hire('terminal', -9, -3, { color: 0x2f6fe0, sex: 'L', age: 40 }, 'Petugas');
+  SPOTS.push({ x: p.x - 9, z: p.z - 0.8, r: 2.1, icon: '🎫', label: () => 'Beli tiket', act: () => { setPhone(true); openApp('trip'); } });
+});
+{
+  const v = makeVehicle('bus', 0x7c3aed, null, false), x = PLACES.terminal.x + 7, z = PLACES.terminal.z;
+  vehicles.splice(vehicles.indexOf(v), 1);
+  v.beam.visible = v.mesh.visible = false;
+  v.mesh.position.set(x, 0.18, z); v.mesh.rotation.y = -Math.PI / 2;
+  STAFF.push({ id: 'terminal', prop: v.mesh });
+  clutter.push({ x0: x - 3.3, x1: x + 3.3, z0: z - 1.15, z1: z + 1.15, tag: 'terminal' });
+}
+shell('terminal', ({ b, glass, g, x, z, f }) => {
+  b.box(24.7, 4.5, 8.6, 0xeef2f9, x, 2.35, z).box(24.9, 0.6, 8.8, 0x6d4bc9, x, 0.32, z).box(26.4, 0.4, 10.4, 0xffffff, x, 5, z + 0.7).box(26.6, 0.3, 10.6, 0x7c5cf5, x, 4.66, z + 0.7);
+  for (const o of [-11.6, -5.8, 5.8, 11.6]) b.box(0.4, 4.4, 0.4, 0x7c5cf5, x + o, 2.2, f + 1.2);
+  for (const s of [-1, 1]) { for (const o of [4.2, 8.6]) { b.box(3.4, 2.8, 0.16, 0xffffff, x + s * o, 2.2, f + 0.04); glass.box(3.1, 2.5, 0.24, 0xffffff, x + s * o, 2.2, f + 0.04); } sideWin(4.6, 1.8, x + s * 12.38, 2.4, z, b, glass); }
+  glassDoor(b, glass, x, f + 0.12, 3.2);
+  b.box(5.4, 2.2, 2.6, 0xffffff, x, 6.2, z).put(new THREE.CylinderGeometry(0.85, 0.85, 0.16, 18).rotateX(Math.PI / 2).translate(x, 6.3, z + 1.34), 0xf4c542).box(0.1, 0.55, 0.08, 0x1c2234, x, 6.52, z + 1.45).box(0.4, 0.1, 0.08, 0x1c2234, x + 0.18, 6.3, z + 1.46).box(5.8, 0.3, 3, 0x7c5cf5, x, 7.4, z);
+  sign('TERMINAL BUS KOTA', x, 4.95, z + 0.7 + 5.4, 8, '#5b21b6', g);
+});
+// ---------- kafe ----------
+fitOut('kafe', 0xc99a6a, 0xffe9d6, ({ F, p }) => {
+  F(4.6, 1.05, 0.8, 0x6b4630, -1.6, -1.9); F(4.8, 0.1, 1, 0xf6efe2, -1.6, -1.9, 1.05); F(0.8, 0.6, 0.6, 0xb7bec9, -3, -1.9, 1.15); F(1.5, 0.16, 0.6, 0xbfe3ff, -0.6, -1.9, 1.15);
+  for (let k = 0; k < 4; k++) F(0.28, 0.24, 0.32, [0xd9a066, 0xff9fc8, 0x8a5a3c, 0xffe08a][k], -1.1 + k * 0.34, -1.9, 1.31, 'ball');
+  F(4.6, 1.1, 0.1, 0x2b2320, -1.6, -3.78, 1.5); for (let k = 0; k < 3; k++) F(3.4 - k * 0.5, 0.07, 0.12, 0xfff0d0, -1.9, -3.74, 1.75 + k * 0.26);
+  F(0.7, 1.7, 2, 0x8a5a3c, 4.4, -2.6); for (let k = 0; k < 4; k++) F(0.76, 0.3, 0.3, [0xe5484d, 0xf4c542, 0x2fae6b, 0x7c5cf5][k], 4.4, -3.3 + k * 0.45, 1);
+  for (const [x, z] of [[-3, 1.4], [3, 1.2]]) { F(1.1, 0.1, 1.1, 0xfff7ee, x, z, 0.8, 'cyl'); F(0.14, 0.8, 0.14, 0x3a4152, x, z, 0, 'cyl'); F(0.2, 0.2, 0.2, 0xffffff, x + 0.2, z, 0.9, 'cyl'); for (const s of [-1.05, 1.05]) { seatOf(F, 0xf062b8, x + s, z); seatAt('kafe', x + s, z); } }
+  potted(F, -4.2, 3.2); potted(F, 4.2, 3.3);
+  hire('kafe', -1.8, -2.9, { color: 0x8a4b2a, sex: 'P', age: 24 }, 'Barista');
+  SPOTS.push({ x: p.x - 1.6, z: p.z - 0.7, r: 1.9, icon: '☕', label: () => 'Pesan', act: () => { setPhone(true); openApp('cafe'); } });
+});
+shell('kafe', ({ b, glass, g, x, z, f }) => {
+  b.box(10.7, 4, 8.6, 0xffe1c4, x, 2.1, z).box(10.9, 0.5, 8.8, 0x6b4630, x, 0.28, z).box(11.1, 0.5, 9, 0x6b4630, x, 4.2, z).box(10.5, 0.1, 8.4, 0xaab4c4, x, 4.45, z);
+  for (const s of [-1, 1]) {
+    b.box(2.9, 2.3, 0.16, 0x6b4630, x + s * 3.5, 1.95, f + 0.04); glass.box(2.6, 2, 0.24, 0xffffff, x + s * 3.5, 1.95, f + 0.04); sideWin(3.6, 1.6, x + s * 5.38, 2.1, z, b, glass); b.box(2.6, 0.35, 0.5, 0x8a5a3c, x + s * 3.5, 0.62, f + 0.4);
+    for (let k = -2; k <= 2; k++) b.add('ball', 0.4, 0.36, 0.4, [0xff8fc4, 0xffd23f, 0xffffff][(k + 2) % 3], x + s * 3.5 + k * 0.5, 0.95, f + 0.4);
+  }
+  glassDoor(b, glass, x, f + 0.12, 2.2);
+  canopy(b, 10.2, x, 3.5, f + 0.18, 0xf062b8);
+  b.add('cyl', 1.5, 1.5, 1.5, 0xffffff, x + 3, 5.45, z + 2.6).add('cyl', 1.3, 0.1, 1.3, 0x6b3f22, x + 3, 6.2, z + 2.6).put(new THREE.TorusGeometry(0.42, 0.12, 6, 14).translate(x + 3.95, 5.4, z + 2.6), 0xffffff).add('cyl', 2.2, 0.16, 2.2, 0xffffff, x + 3, 4.62, z + 2.6); // cangkir raksasa di atap
+  sign('KAFE SENJA', x - 1.8, 5, f + 0.1, 5, '#8a4b2a', g);
+});
+{ // label peta
+  const g = miniBase.getContext('2d');
+  g.font = 'bold 13px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const [id, label, color] of [['hotel', 'HOTEL', '#5b21b6'], ['kampus', 'KAMPUS', '#4c1d95'], ['dealer', 'BENGKEL', '#d6408f'], ['kolam', 'KOLAM', '#1b9cc9'], ['terminal', 'TERMINAL', '#2f6fe0'], ['kafe', 'KAFE', '#8a4b2a']]) {
+    const p = PLACES[id], w = g.measureText(label).width + 12;
+    g.fillStyle = color; g.beginPath(); g.roundRect(mapX(p.x) - w / 2, mapY(p.z) - 10, w, 20, 7); g.fill();
+    g.fillStyle = '#fff'; g.fillText(label, mapX(p.x), mapY(p.z) + 0.5);
+  }
+}
+ORDER_PLACES.push('hotel', 'kampus', 'dealer', 'terminal', 'kafe');
+
+// ---------- pemakaian ----------
+const payFor = (n) => { if (mall.money < n) { toast('💰 Saldo kurang', `Butuh $${n}`); return false; } mall.money -= n; save(); return true; };
+function rentRoom() {
+  if (profile.hotel === sim.day) { toast('🛎️ Kamar siap', 'Jalan ke kasur lalu pencet 🛏 Tidur'); return; }
+  if (!payFor(35)) return;
+  profile.hotel = sim.day;
+  saveProfile(); ching();
+  toast('🛎️ Selamat datang!', 'Kamar dipesan untuk hari ini. Tidur di kasur mana saja');
+}
+const DEGREES = [[0, 'Lulusan SMA', 0], [4, 'Diploma', 0.1], [10, 'Sarjana', 0.2], [20, 'Magister', 0.35]];
+const degreeNow = () => DEGREES.filter(([n]) => profile.stats.study >= n).at(-1);
+let studyTimer = 0;
+function study() {
+  if (studyTimer) return;
+  if (profile.energy < 15) { toast('😪 Terlalu capek', 'Tidur atau makan dulu sebelum belajar'); return; }
+  if (!payFor(10)) return;
+  const at = { x: player.x, z: player.z };
+  player.yaw = Math.PI;
+  startAct('phone', 5);
+  for (let i = 0; i < 3; i++) setTimeout(() => emojiPop(player.x + rand(-0.4, 0.4), 3.3, player.z, pick(['📖', '✏️', '💡', '🧮'])), 600 + i * 1400);
+  studyTimer = setTimeout(() => {
+    studyTimer = 0;
+    if (Math.hypot(player.x - at.x, player.z - at.z) > 1.5) { toast('📖 Belajar batal', 'Kamu pergi sebelum kelas selesai'); return; }
+    const was = degreeNow();
+    stat('study'); addXp(20); profile.energy = clamp(profile.energy - 10); saveProfile();
+    const now = degreeNow(), next = DEGREES[DEGREES.indexOf(now) + 1];
+    if (now !== was) toast(`🎓 Lulus ${now[1]}!`, `Bonus gaji antaran +${Math.round(now[2] * 100)}%`, 5000);
+    else toast('📖 Kelas selesai · +20 XP', next ? `${next[0] - profile.stats.study} kelas lagi jadi ${next[1]}` : 'Gelarmu sudah paling tinggi');
+  }, 5000);
+}
+// kolam: berenang bebas di dalam kotak air
+function enterPool(slide) {
+  Object.assign(player, { pool: { slide: slide ? performance.now() : 0 }, seat: null, emote: null, vy: 0, air: false });
+  if (!slide) { player.x = clamp(player.x, POOL.x0 + 0.8, POOL.x1 - 0.8); player.z = POOL.z1 - 0.9; fxBurst(player.x, POOL.top + 0.1, player.z, 12, [0xffffff, 0xbfefff], 2, 7); sfx('splash'); }
+  stat('pool');
+  toast(slide ? '🛝 Meluncur!' : '🏊 Kolam renang', `${isMobile ? 'Tombol Keluar' : 'E'} untuk naik dari kolam`, 2200);
+}
+function leavePool() {
+  Object.assign(player, { x: clamp(player.x, POOL.x0 + 1, POOL.x1 - 1), pool: null, z: POOL.z1 + 1.2, y: 0, vy: 0, emote: null, yaw: 0 });
+  player.wetUntil = performance.now() + 5000;
+  sfx('splash', 0.3);
+}
+function swimPool(dt, real, side, ahead) {
+  const m = player.mesh, q = player.pool, sx = POOL.x1 + 1.5, sz = (POOL.z0 + POOL.z1) / 2;
+  let name = 'float';
+  player.moving = false;
+  if (q.slide) {
+    const k = (performance.now() - q.slide) / 1000;
+    player.yaw = -Math.PI / 2;
+    name = 'sitGround';
+    if (k < 0.8) Object.assign(player, { x: sx, z: sz, y: 3.1 });
+    else if (k < 1.9) { const t = ((k - 0.8) / 1.1) ** 1.5; Object.assign(player, { x: sx - 0.5 - t * 3.6, z: sz, y: 3.1 - t * 2.3 }); }
+    else { q.slide = 0; player.x = POOL.x1 - 2.6; fxBurst(player.x, POOL.top + 0.1, sz, 20, [0xffffff, 0xbfefff], 3, 8); sfx('splash'); }
+  } else {
+    const fx = Math.sin(player.camYaw), fz = Math.cos(player.camYaw);
+    let dx = fx * ahead - fz * side, dz = fz * ahead + fx * side;
+    const len = Math.hypot(dx, dz);
+    if (len > 0.15) {
+      dx /= len; dz /= len;
+      player.moving = true;
+      player.yaw += angleGap(Math.atan2(dx, dz), player.yaw) * Math.min(1, dt * 9);
+      const step = 4.2 * Math.min(1, len) * dt, ox = player.x, oz = player.z;
+      player.x = clamp(player.x + dx * step, POOL.x0 + 0.8, POOL.x1 - 0.8);
+      player.z = clamp(player.z + dz * step, POOL.z0 + 0.8, POOL.z1 - 0.8);
+      stat('swim', Math.hypot(player.x - ox, player.z - oz));
+      name = 'swim';
+      if ((footTimer -= dt) <= 0) { footTimer = 0.6; sfx('swim', 0.4); fxBurst(player.x, POOL.top + 0.1, player.z, 4, [0xffffff, 0xbfefff], 1.4, 6); }
+    }
+    player.y = POOL.top - 1.85 + Math.sin(real * 2) * 0.05;
+  }
+  Object.assign(player, { pose: name, inside: null, air: false, vy: 0 });
+  pose(m, name, real * 10, real, 0, true);
+  m.root.visible = settings.cam !== 1;
+  m.root.position.set(player.x, player.y, player.z);
+  m.root.rotation.set(0, player.yaw, 0);
+  arrow.position.set(player.x, player.y + 4.2, player.z);
+  arrow.rotation.y = real * 2;
+  for (const id of ['btnKnock', 'btnPunch', 'btnCarry', 'btnFish']) $(id).classList.add('hidden');
+  $('btnRide').classList.remove('hidden');
+  setTap($('btnRide'), '🪜 Keluar (E)');
+  placeCamera(1 - Math.exp(-12 * dt));
+}
+// bus antar tempat: bayar, layar gelap sebentar, sampai di depan pintu
+const TRIP_COST = 3;
+let tripping = false;
+function takeTrip(id) {
+  if (tripping || player.ride || !player.on || !payFor(TRIP_COST)) return;
+  tripping = true;
+  setPhone(false);
+  held.clear();
+  $('sleepFade').textContent = `🚌 Menuju ${PLACES[id].name}…`;
+  $('sleepFade').classList.add('on');
+  sfx('horn', 0.3);
+  setTimeout(() => {
+    const d = doorOf(id);
+    let z = d.z + 1.2;
+    while (solidAt(d.x, z, 0.5) && z < d.z + 6) z += 0.4;
+    Object.assign(player, { x: d.x, z, y: 0, vy: 0, yaw: 0, camYaw: Math.PI, inside: null, seat: null, emote: null });
+    placeCamera(1);
+    stat('trip');
+    $('sleepFade').classList.remove('on');
+    setTimeout(() => { $('sleepFade').textContent = '😴 Zzz…'; tripping = false; }, 800);
+    toast('🚌 Sampai!', PLACES[id].name);
+  }, 1400);
+}
+const CAFE_MENU = [['kopi', 4], ['moka', 14], ['roti', 9], ['kue', 16]];
+// tombol "pakai" & pegawai
+let useSpot = null, useTimer = 0;
+function nearSpot() {
+  if (!player.on || player.swim || player.pool || player.wheel != null || player.carry || player.climb || currentEmote() === 'fall') return null;
+  if (player.ride) return refuelSpot();
+  let best = null, bd = 9;
+  for (const s of SPOTS) {
+    const x = s.wide ? clamp(player.x, s.wide[0], s.wide[1]) : s.x, d = Math.hypot(x - player.x, s.z - player.z);
+    if (d < s.r && d < bd) { best = s; bd = d; }
+  }
+  return best;
+}
+function useNow() { useSpot = nearSpot(); useSpot?.act(); }
+$('btnUse').onclick = (e) => { e.currentTarget.blur(); useNow(); };
+addEventListener('keydown', (e) => { if (e.code === 'KeyU' && player.on && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input, select, textarea')) useNow(); });
+function updateNewPlaces(dt, real) {
+  for (const s of STAFF) {
+    const show = player.on && player.inside === s.id;
+    if (s.prop) { s.prop.visible = show; continue; }
+    if (show && !s.mesh) { s.mesh = makeCharacter(s.spec); s.mesh.root.position.set(s.x, 0.18, s.z); }
+    if (!s.mesh) continue;
+    s.mesh.root.visible = show;
+    if (!show) { s.hello = 0; continue; }
+    const d = Math.hypot(player.x - s.x, player.z - s.z);
+    s.mesh.root.rotation.y = d < 6 ? Math.atan2(player.x - s.x, player.z - s.z) : 0; // menoleh ke tamu
+    if (d < 4.5 && !s.hello) { s.hello = performance.now(); popText(s.x, 3.5, s.z, `${s.name}: ${pick(['Halo, ada yang bisa dibantu?', 'Selamat datang! 😊', `Hai ${profile.name}!`])}`); }
+    pose(s.mesh, s.hello && performance.now() - s.hello < 1800 ? 'wave' : 'stand', real * 10, real, s.x, false);
+  }
+  if ((useTimer -= dt) > 0) return;
+  useTimer = 0.12;
+  useSpot = nearSpot();
+  $('btnUse').classList.toggle('hidden', !useSpot);
+  if (useSpot) setTap($('btnUse'), `${useSpot.icon} ${useSpot.label()} (U)`);
+}
+
+/* ================= BENSIN, BATERAI, MODIFIKASI, LAMPU & PINTU ================= */
+const SPORT_PRICE = 900, NEON = [0xff3fa4, 0x39e6ff, 0x9dff4a, 0xffb52e, 0xa35bff];
+const RIDE_LABEL = ['🚗 Mobil', '🛵 Motor', '⚡ Mobil Listrik', '🛸 Hover-Glider', '🚲 Sepeda', '🏎️ Mobil Sport'];
+const usesPower = (v) => v.ev || v.type === 'glider'; // listrik: isi di charger, bukan di SPBU
+const rideNo = (v) => rides.indexOf(v);
+const modOf = (v) => profile.mods[rideNo(v)] || {};
+const fuelOf = (v) => v.type === 'sepeda' ? 100 : profile.fuel[rideNo(v)] ?? 100;
+function rideTop(v) { // kecepatan tertinggi; tangki kosong = cuma bisa merayap
+  if (fuelOf(v) <= 0) return 3.2;
+  return (v.look === 'sport' ? 20 : v.type === 'mobil' ? 15 : v.type === 'sepeda' ? 9.5 : 13) * (1 + 0.1 * (modOf(v).mesin || 0));
+}
+const thirst = (v) => (v.type === 'sepeda' ? 0 : v.look === 'sport' ? 0.09 : v.type === 'motor' ? 0.045 : v.type === 'glider' ? 0.035 : v.ev ? 0.055 : 0.07) / (1 + 0.35 * (modOf(v).tangki || 0)); // persen per meter
+
+const matTail = new THREE.MeshBasicMaterial({ color: 0xff2a1f }), matSein = new THREE.MeshBasicMaterial({ color: 0xffa51f });
+const neonMats = NEON.map((c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+const neonGeo = new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2);
+function addKit(mesh, type, { neon = 0, spoiler = 0, velg = 0 }) { // aksesori yang kelihatan; dipakai juga untuk kendaraan pemain lain
+  const g = new THREE.Group(), b = new Bucket(), car = type === 'mobil';
+  if (spoiler && car) { b.box(1.5, 0.07, 0.36, 0x1c2234, 0, 1.42, -1.5); for (const s of [-0.5, 0.5]) b.box(0.08, 0.36, 0.2, 0x1c2234, s, 1.22, -1.46); }
+  if (velg) {
+    if (car) for (const s of [-1, 1]) for (const z of [-1, 1.02]) b.add('wheel', 0.36, 0.44, 0.44, 0xffc933, s * 0.77, 0.35, z).add('wheel', 0.38, 0.14, 0.14, 0x1c2234, s * 0.77, 0.35, z);
+    else for (const z of [-0.64, 0.72]) b.add('wheel', 0.22, 0.42, 0.42, 0xffc933, 0, 0.32, z).add('wheel', 0.24, 0.14, 0.14, 0x1c2234, 0, 0.32, z);
+  }
+  if (b.list.length) b.build(matVC, false, false, g);
+  if (neon) { const m = new THREE.Mesh(neonGeo, neonMats[(neon - 1) % neonMats.length]); m.scale.set(car ? 1.5 : 0.8, 1, car ? 2.3 : 1.5); m.position.y = 0.13; g.add(m); }
+  mesh.add(g);
+  return g;
+}
+function addSignals(v) { // lampu rem, sein, dan pintu kiri untuk kendaraan pemain
+  if (v.type === 'glider' || v.type === 'sepeda') return;
+  const car = v.type === 'mobil', part = (mat, fill) => { const b = new Bucket(); fill(b); const m = b.build(mat, false, false, v.mesh); m.visible = false; return m; };
+  const fx = { car };
+  fx.brake = part(matTail, (b) => car ? b.box(0.44, 0.18, 0.05, 0xffffff, -0.6, 0.86, -1.64).box(0.44, 0.18, 0.05, 0xffffff, 0.6, 0.86, -1.64) : b.box(0.24, 0.11, 0.05, 0xffffff, 0, 1.06, -1.05));
+  [['left', 1], ['right', -1]].forEach(([k, s]) => { fx[k] = part(matSein, (b) => car ? b.box(0.16, 0.14, 0.16, 0xffffff, s * 0.82, 0.66, -1.56).box(0.16, 0.14, 0.16, 0xffffff, s * 0.82, 0.62, 1.52) : b.add('ball', 0.12, 0.12, 0.12, 0xffffff, s * 0.26, 0.98, -0.86).add('ball', 0.12, 0.12, 0.12, 0xffffff, s * 0.3, 1.14, 0.62)); });
+  if (car) {
+    const c = profile.paint[rideNo(v)] != null ? LOOK.color[profile.paint[rideNo(v)]] : v.color, b = new Bucket(), dark = new Bucket();
+    fx.door = new THREE.Group();
+    fx.door.position.set(0.9, 0, 0.5);
+    b.box(0.07, 0.56, 1, c, 0, 0.72, -0.5).box(0.05, 0.4, 0.78, DARK_GLASS, -0.05, 1.22, -0.5).box(0.05, 0.05, 0.2, METAL, 0.05, 0.86, -0.82).box(0.04, 0.44, 0.84, 0x3a4152, -0.05, 0.7, -0.5);
+    b.build(matVC, false, false, fx.door);
+    v.mesh.add(fx.door);
+    fx.cabin = dark.box(0.02, 0.5, 0.94, 0x14161d, 0.872, 0.73, 0).build(matVC, false, false, v.mesh);
+    fx.door.visible = fx.cabin.visible = false;
+  }
+  v.fx = fx;
+}
+function dressRide(i) { // pasang ulang aksesori setelah cat atau modifikasi berubah
+  const v = rides[i];
+  v.fx = null;
+  addKit(v.mesh, v.type, profile.mods[i] || {});
+  addSignals(v);
+}
+function rebuildRide(i) {
+  const v = rides[i];
+  if (!v || v.type === 'glider') return;
+  scene.remove(v.mesh);
+  const keep = { x: v.x, z: v.z, hx: v.hx, hz: v.hz, driving: v.driving, playerOwned: true, hidden: v.hidden, locked: v.locked };
+  const fresh = makeVehicle(v.type, profile.paint[i] != null ? LOOK.color[profile.paint[i]] : v.color, null, false, v.ev, v.look);
+  vehicles.splice(vehicles.indexOf(fresh), 1); // `v` sudah ada di daftar; kembarannya dulu bikin mobil loncat ke titik 0,0
+  const color = v.color;
+  Object.assign(v, fresh, keep, { color });
+  v.mesh.visible = !v.hidden;
+  dressRide(i);
+}
+function unlockSport() {
+  const v = rides[5];
+  Object.assign(v, { locked: false, hidden: false, x: PLACES.dealer.x - 4.5, z: PLACES.dealer.z + 8.4, hx: 1, hz: 0 });
+  v.mesh.visible = true;
+}
+rides.forEach((v, i) => { if (v.type === 'glider') v.kit = addKit(v.mesh, 'glider', { neon: profile.mods[i]?.neon || 0 }); else rebuildRide(i); });
+if (profile.sport) unlockSport();
+function buySport() {
+  if (profile.sport) { toast('🏎️ Sudah punya', 'Panggil dari 🚘 Kendaraan atau HP'); return; }
+  if (!payFor(SPORT_PRICE)) return;
+  profile.sport = true;
+  unlockSport(); saveProfile(); ching();
+  toast('🏎️ Mobil Sport milikmu!', 'Parkir di depan dealer, atau panggil dari 🚘 Kendaraan', 5000);
+}
+const MODS = [ // [kunci, ikon & nama, keterangan, harga per tingkat, tingkat tertinggi, untuk kendaraan apa]
+  ['mesin', '⚙️ Mesin', 'Kecepatan +10% per tingkat', [120, 220, 360], (v) => v.type !== 'glider'],
+  ['tangki', '🛢️ Tangki / baterai', 'Jarak tempuh +35% per tingkat', [80, 160], () => true],
+  ['spoiler', '🪽 Spoiler', 'Sayap belakang', [90], (v) => v.type === 'mobil'],
+  ['velg', '🛞 Velg emas', 'Velg mengilap', [70], (v) => v.type !== 'glider'],
+];
+const NEON_COST = 60;
+const inWorkshop = () => player.on && (player.inside === 'dealer' || Math.hypot(player.x - PLACES.dealer.x, player.z - doorOf('dealer').z) < 9);
+let garageRide = 0;
+function openGarage() { if (player.ride) garageRide = Math.max(0, rideNo(player.ride)); setPhone(true); openApp('garage'); }
+const canMod = (i) => rides[i].type !== 'sepeda' && !rides[i].locked;
+function buyMod(i, key, n, cost) {
+  if (!inWorkshop() || !payFor(cost)) return;
+  (profile.mods[i] ||= {})[key] = n;
+  if (rides[i].type === 'glider') { if (rides[i].kit) rides[i].mesh.remove(rides[i].kit); rides[i].kit = addKit(rides[i].mesh, 'glider', { neon: profile.mods[i].neon || 0 }); } else rebuildRide(i);
+  saveProfile(); ching();
+}
+// ---------- isi ulang ----------
+const STOPS = { fuel: { x: PLACES.spbu.x, z: -6, w: 10, d: 4.2 }, charge: [...CHARGERS, { x: PLACES.dealer.x + 6, z: PLACES.dealer.z + 7.5 }] };
+{ // charger baru di depan bengkel
+  const c = STOPS.charge.at(-1), b = new Bucket();
+  b.box(0.55, 1.5, 0.4, 0xf2f4f7, c.x + 1.6, 0.8, c.z).box(0.4, 0.4, 0.05, 0x2fd38a, c.x + 1.6, 1.2, c.z + 0.22).box(0.6, 0.12, 0.46, 0x35508f, c.x + 1.6, 1.6, c.z).box(2.6, 0.04, 2.2, 0x6fc7a0, c.x, 0.06, c.z);
+  addClutter(b, 'charger');
+  b.build(matVC, true, true);
+}
+const FILL_RATE = 30; // persen per detik
+const fill = { v: null, left: 0, price: 0, paid: 0 };
+const unitPrice = (v) => usesPower(v) ? 0.15 : 0.3; // harga per persen
+function atStop(v) {
+  if (v.type === 'sepeda') return false;
+  return usesPower(v) ? STOPS.charge.some((c) => Math.hypot(c.x - player.x, c.z - player.z) < 4.4) : Math.abs(player.x - STOPS.fuel.x) < STOPS.fuel.w && Math.abs(player.z - STOPS.fuel.z) < STOPS.fuel.d;
+}
+function refuelSpot() {
+  const v = player.ride, need = 100 - fuelOf(v);
+  if (fill.v || need < 2 || !atStop(v) || (v.type === 'glider' && player.alt > 7)) return null;
+  const cost = Math.max(1, Math.ceil(need * unitPrice(v)));
+  return { icon: usesPower(v) ? '🔌' : '⛽', label: () => `Isi $${Math.min(cost, Math.max(1, Math.floor(mall.money)))}`, act: startFill };
+}
+function startFill() {
+  const v = player.ride;
+  if (!v || fill.v || !atStop(v)) return;
+  const need = 100 - fuelOf(v), left = Math.min(need, Math.max(0, mall.money) / unitPrice(v));
+  if (left < 1) { toast('💰 Saldo kurang', 'Ambil orderan dulu, atau tarik tabungan di 🏦 Bank'); return; }
+  Object.assign(fill, { v, left, price: 0, paid: 0 });
+  player.speed = 0;
+  sfx('door');
+}
+function endFill(note) {
+  const v = fill.v;
+  if (!v) return;
+  fill.v = null;
+  saveProfile();
+  const rest = Math.ceil(fill.price - 0.01) - fill.paid;
+  if (rest > 0) mall.money = Math.max(0, mall.money - rest);
+  save();
+  if (fill.price >= 0.5) { stat('fuel'); toast(usesPower(v) ? '🔋 Baterai terisi' : '⛽ Bensin terisi', `${Math.round(fuelOf(v))}% · bayar $${Math.ceil(fill.price - 0.01)}${note ? ` · ${note}` : ''}`, 2600); ching(); }
+}
+function roadsideFuel() { // pertolongan di jalan: selalu bisa, sedikit lebih mahal
+  const v = player.ride;
+  if (!v || v.type === 'sepeda' || !payFor(15)) return;
+  const i = rideNo(v);
+  profile.fuel[i] = Math.min(100, fuelOf(v) + 25);
+  v.warned = 0;
+  saveProfile(); sfx('door');
+  popText(player.x, 3.4, player.z, usesPower(v) ? '🔋 +25%' : '🛢️ +25%');
+}
+const driven = { x: 0, z: 0, v: null };
+let dashKey = '';
+function updateGarage(dt, real) {
+  const v = player.on ? player.ride : null;
+  if (v && driven.v === v && v.type !== 'sepeda') { // bensin berkurang sesuai jarak
+    const d = Math.hypot(player.x - driven.x, player.z - driven.z), i = rideNo(v);
+    if (d > 0 && d < 4) profile.fuel[i] = Math.max(0, fuelOf(v) - d * thirst(v));
+    const f = fuelOf(v), level = f <= 0 ? 2 : f < 20 ? 1 : 0;
+    if (level > (v.warned || 0)) toast(level === 2 ? (usesPower(v) ? '🪫 Baterai habis!' : '⛽ Bensin habis!') : (usesPower(v) ? '🔋 Baterai mau habis' : '⛽ Bensin mau habis'), level === 2 ? 'Jalannya jadi pelan. Panggil bantuan di HP › 🚗 Kendaraan' : `Isi di ${usesPower(v) ? 'charger kantor, mall, atau bengkel' : 'Pom Bensin (SPBU)'}`, 5000);
+    v.warned = level;
+  }
+  if (v) Object.assign(driven, { x: player.x, z: player.z, v }); else driven.v = null;
+  if (fill.v) {
+    if (fill.v !== v) endFill('pengisian dihentikan');
+    else if (Math.abs(player.speed || 0) > 0.5 && v.type !== 'glider') endFill('berhenti karena jalan');
+    else {
+      const add = Math.min(fill.left, FILL_RATE * dt), cost = Math.min(mall.money, add * unitPrice(v)), due = Math.floor(fill.price + cost) - fill.paid;
+      profile.fuel[rideNo(v)] = Math.min(100, fuelOf(v) + add);
+      fill.price += cost; fill.left -= add;
+      if (due > 0) { fill.paid += due; mall.money = Math.max(0, mall.money - due); } // saldo selalu bilangan bulat
+      v.warned = 0;
+      if (fill.left <= 0.01) endFill('');
+    }
+  }
+  // lampu rem, sein, pintu
+  const blink = Math.floor(real * 3) % 2 === 0, now = performance.now();
+  for (const r of rides) {
+    const fx = r.fx;
+    if (!fx) continue;
+    const mine = r === v, speed = player.speed || 0, braking = mine && (speed < -0.3 || (r.lastSpeed ?? 0) - speed > 6 * dt || fill.v === r);
+    if (braking) r.brakeUntil = now + 220;
+    r.lastSpeed = mine ? speed : 0;
+    const t = mine ? r.turning || 0 : 0;
+    fx.brake.visible = (r.brakeUntil || 0) > now;
+    fx.left.visible = blink && t > 0.15; fx.right.visible = blink && t < -0.15;
+    if (fx.door) {
+      const k = (now - (r.doorAt ?? -9999)) / 850, open = k < 1;
+      fx.door.visible = fx.cabin.visible = open;
+      if (open) fx.door.rotation.y = -Math.sin(Math.PI * k) * 1.15;
+    }
+  }
+  // panel kecepatan & bensin
+  const show = !!v && player.on;
+  $('dash').classList.toggle('hidden', !show);
+  if (!show) return;
+  const f = fuelOf(v), kmh = Math.round(Math.abs(v.type === 'glider' ? (player.moving ? 19 : 0) : player.speed || 0) * 4), key = `${Math.round(f)}|${kmh}|${v.type}`;
+  if (key === dashKey) return;
+  dashKey = key;
+  setText($('dashSpeed'), String(kmh));
+  $('dashFuel').classList.toggle('hidden', v.type === 'sepeda');
+  setText($('dashIcon'), usesPower(v) ? '🔋' : '⛽');
+  setText($('dashText'), `${Math.ceil(f)}%`);
+  $('dashFill').style.width = `${f}%`;
+  $('dash').classList.toggle('low', f < 20 && v.type !== 'sepeda');
+}
+
 { // deretan sakura di tepi jalan, hanya di rumput yang kosong dan tidak menghalangi pintu
   const trunk = new Bucket(), bloom = new Bucket(), doors = Object.keys(PLACES).map(doorOf);
   const spot = (x, z, i) => {
     if (solidAt(x, z, 1.1) || clutter.some((o) => inBox(o, x, z, 1) > 0) || doors.some((d) => Math.abs(d.x - x) < 3 && Math.abs(d.z - z) < 16) || Math.hypot(x - PLAZA.x, z - PLAZA.z) < 11) return;
     // halaman parkir, pom bensin, jalur ambulans & truk tetap kosong
-    if ([[19, -5, 15], [-70, -5, 11], [-9.5, -35, 4], [24, -35, 9], [-76, 25, 12], [74, 25, 11]].some(([a, b, w]) => Math.abs(x - a) < w && Math.abs(z - b) < 4) || vehicles.some((v) => Math.hypot(v.x - x, v.z - z) < 3)) return;
+    if ([[19, -5, 15], [-70, -5, 11], [-9.5, -35, 4], [24, -35, 9], [-76, 25, 12], [74, 25, 11], [103, 25, 10], [-88, -35, 4], [90, -5, 4]].some(([a, b, w]) => Math.abs(x - a) < w && Math.abs(z - b) < 4) || vehicles.some((v) => Math.hypot(v.x - x, v.z - z) < 3)) return;
     const c = [0xffb3d1, 0xffc9de, 0xff9cc4][i % 3], s = 1.05 + (i * 7 % 5) * 0.07;
     trunk.add('cyl', 0.42 * s, 3.8 * s, 0.42 * s, 0x7a5140, x, 1.9 * s, z); // batang tinggi supaya kamera lewat di bawah dahan
     for (const [dx, y, dz, r] of [[0, 2.9, 0, 2.5], [0.95, 2.5, 0.35, 1.7], [-0.9, 2.6, -0.4, 1.7], [0.1, 3.8, 0, 1.6], [-0.2, 2.5, 0.9, 1.4]]) bloom.add('ball', r * s, r * 0.82 * s, r * s, dy(c, dx), x + dx * s, (y + 1.7) * s, z + dz * s);
@@ -8300,14 +8926,9 @@ function renderCooking() {
 /* ================= CAT KENDARAAN ================= */
 const PAINT_COST = 50;
 function paintRide(i, c) {
-  const v = rides[i];
-  if (!v || v.type === 'glider') return;
-  scene.remove(v.mesh);
-  const keep = { x: v.x, z: v.z, hx: v.hx, hz: v.hz, driving: v.driving, playerOwned: true };
-  Object.assign(v, makeVehicle(v.type, LOOK.color[c], null, false, v.ev), keep);
   profile.paint[i] = c;
+  rebuildRide(i);
 }
-for (const [i, c] of Object.entries(profile.paint)) paintRide(Number(i), c);
 
 /* ================= GPS ================= */
 const gps = { to: null };
@@ -8381,7 +9002,7 @@ function specialCamera(blend) { // true = sudah diurus di sini
   const mode = lens.on ? 1 : settings.cam;
   if (!mode || (player.ride?.type === 'glider' && mode === 1 && !lens.on)) return false;
   if (mode === 1) {
-    const up = player.ride ? (isBike(player.ride.type) ? 2.15 : 1.95) : currentEmote() === 'lieDown' ? 0.6 : player.seat || player.wheel != null ? 1.75 : 2.05;
+    const up = player.ride ? (isBike(player.ride.type) ? 2.15 : 1.95) : currentEmote() === 'lieDown' ? 0.6 : player.seat || player.wheel != null || player.pool ? 1.75 : 2.05;
     povCamera.position.set(player.x + fx * 0.25, y + up, player.z + fz * 0.25);
     povDir.set(fx, -Math.tan(clamp(player.pitch - 0.42, -0.9, 0.95)), fz).add(povCamera.position);
     povCamera.lookAt(povDir);
@@ -8437,12 +9058,14 @@ let lastStep = null;
 function updateExtras(dt, real) { // sekali per frame
   updateMusic();
   updateFair(dt);
+  updateNewPlaces(dt, real);
+  updateGarage(dt, real);
   updatePetals(dt, real);
   updatePets(dt, real);
   updateFishing(real);
   updateGps();
   if (player.on) { // jarak tempuh untuk prestasi
-    if (lastStep && !player.ride && player.wheel == null) { const d = Math.hypot(player.x - lastStep.x, player.z - lastStep.z); if (d < 3) stat(player.swim ? 'swim' : 'walk', d); }
+    if (lastStep && !player.ride && player.wheel == null && !player.pool) { const d = Math.hypot(player.x - lastStep.x, player.z - lastStep.z); if (d < 3) stat(player.swim ? 'swim' : 'walk', d); }
     lastStep = { x: player.x, z: player.z };
   } else { lastStep = null; if (lens.on) closeLens(); }
 }
@@ -8545,15 +9168,42 @@ const APP_VIEW = {
       appCard('🧳 Angkat kotak', 'Cari kotak kardus di depan toko, antar jalan kaki'), appCard('🎣 Jual ikan', 'Mancing di dermaga, jual lewat 🎒 Tas'), el('p', 'note', `Bonus jabatan sekarang: +${now[2] * 100}% tiap antaran`)];
   },
   car() {
-    const names = ['🚗 Mobil', '🛵 Motor', '⚡ Mobil Listrik', '🛸 Hover-Glider', '🚲 Sepeda'], out = [];
-    names.forEach((n, i) => {
-      out.push(appCard(n, rides[i].type === 'glider' ? 'Bisa terbang' : `Cat baru $${PAINT_COST}`, ['Panggil', () => { setPhone(false); callRide(i); }, !player.on]));
-      if (rides[i].type === 'glider') return;
+    const out = [], v = player.ride;
+    if (v && v.type !== 'sepeda') out.push(appCard(`${usesPower(v) ? '🔋 Baterai' : '⛽ Bensin'} ${Math.ceil(fuelOf(v))}%`, 'Mogok di jalan? Bantuan datang, +25%', ['Bantuan $15', roadsideFuel, mall.money < 15 || fuelOf(v) > 75]));
+    out.push(appCard('📍 Isi ulang', 'Bensin di SPBU, listrik di charger bengkel', ['⛽ SPBU', () => { setGps({ x: STOPS.fuel.x, z: -6, name: 'Pom Bensin' }); setPhone(false); }], ['🔌 Charger', () => { const c = [...STOPS.charge].sort((p, q) => Math.hypot(p.x - player.x, p.z - player.z) - Math.hypot(q.x - player.x, q.z - player.z))[0]; setGps({ x: c.x, z: c.z, name: 'Charger' }); setPhone(false); }]));
+    rides.forEach((r, i) => {
+      if (r.locked) { out.push(appCard(RIDE_LABEL[i], `Belum punya · $${SPORT_PRICE} di dealer`, ['📍 Rute', () => { const d = doorOf('dealer'); setGps({ x: d.x, z: d.z, name: PLACES.dealer.name }); setPhone(false); }])); return; }
+      out.push(appCard(RIDE_LABEL[i], `${r.type === 'sepeda' ? 'Tanpa bensin' : `${usesPower(r) ? '🔋' : '⛽'} ${Math.ceil(fuelOf(r))}%`}${r.type === 'glider' ? ' · bisa terbang' : ` · cat baru $${PAINT_COST}`}`, ...(canMod(i) ? [['🔧', () => { garageRide = i; openApp('garage'); }]] : []), ['Panggil', () => { setPhone(false); callRide(i); }, !player.on]));
+      if (r.type === 'glider') return;
       const sw = el('div', 'swatches');
       LOOK.color.forEach((c, k) => { const b = el('button', profile.paint[i] === k ? 'on' : ''); b.style.setProperty('--c', `#${c.toString(16).padStart(6, '0')}`); b.setAttribute('aria-label', `Warna ${k + 1}`); b.onclick = () => { if (profile.paint[i] === k) return; if (mall.money < PAINT_COST) { toast('🎨 Saldo kurang', `Cat butuh $${PAINT_COST}`); return; } mall.money -= PAINT_COST; paintRide(i, k); saveProfile(); drawApp(true); }; sw.append(b); });
       out.push(sw);
     });
     return out;
+  },
+  garage() {
+    const list = rides.map((_, i) => i).filter(canMod), here = inWorkshop();
+    if (!list.includes(garageRide)) garageRide = 0;
+    const i = garageRide, r = rides[i], mine = profile.mods[i] || {}, tabs = el('div', 'bankRow'), out = [tabs];
+    for (const k of list) { const b = el('button', k === i ? 'on' : '', RIDE_LABEL[k]); b.onclick = () => { garageRide = k; drawApp(true); }; tabs.append(b); }
+    if (!here) out.push(appCard('🔧 Pasangnya di bengkel', 'Datang ke Dealer & Bengkel Jaya dulu', ['📍 Rute', () => { const d = doorOf('dealer'); setGps({ x: d.x, z: d.z, name: PLACES.dealer.name }); setPhone(false); }]));
+    for (const [key, name, about, costs, fits] of MODS) {
+      if (!fits(r)) continue;
+      const n = mine[key] || 0, cost = costs[n];
+      out.push(appCard(costs.length > 1 ? `${name} ${n}/${costs.length}` : name, about, ...(n && costs.length === 1 ? [['Lepas', () => buyMod(i, key, 0, 0), !here]] : [[cost ? `$${cost}` : 'Penuh', () => buyMod(i, key, n + 1, cost), !here || !cost || mall.money < cost]])));
+    }
+    const sw = el('div', 'swatches');
+    [...NEON, null].forEach((c, k) => { const now = c ? k + 1 : 0, b = el('button', (mine.neon || 0) === now ? 'on' : '', c ? '' : '✕'); b.style.setProperty('--c', c ? `#${c.toString(16).padStart(6, '0')}` : '#d8d3ea'); b.setAttribute('aria-label', c ? `Neon ${k + 1}` : 'Tanpa neon'); b.disabled = !here; b.onclick = () => { if ((mine.neon || 0) !== now) buyMod(i, 'neon', now, c ? NEON_COST : 0); drawApp(true); }; sw.append(b); });
+    out.push(el('h6', '', `💡 Lampu neon kolong · $${NEON_COST}`), sw);
+    return out;
+  },
+  trip() {
+    const at = player.inside === 'terminal';
+    return [el('p', 'note', at ? `Pilih tujuan. Tiket $${TRIP_COST}, langsung sampai.` : 'Tiket dibeli di loket Terminal Bus Kota.'), ...Object.keys(PLACES).filter((id) => id !== 'terminal' && (!isHouse(id))).map((id) => appCard(PLACES[id].name, `${Math.round(Math.hypot(doorOf(id).x - player.x, doorOf(id).z - player.z))} m`, [`🚌 $${TRIP_COST}`, () => takeTrip(id), !at || mall.money < TRIP_COST]))];
+  },
+  cafe() {
+    const at = player.inside === 'kafe';
+    return [el('p', 'note', at ? 'Menu hari ini. Beli, lalu makan dari 🎒 Tas atau tombol 4.' : 'Pesannya di dalam Kafe Senja.'), ...CAFE_MENU.map(([id, cost]) => appCard(`${ITEMS[id].icon} ${ITEMS[id].name}`, `Energi +${ITEMS[id].eat} · punya ${profile.bag[id] || 0}`, [`$${cost}`, () => { if (payFor(cost)) { addItem(id); stat('buy'); ching(); } }, !at || mall.money < cost]))];
   },
   pet() {
     return [el('p', 'note', 'Peliharaan ikut jalan bareng kamu. Pemain online lain juga lihat.'), ...PETS.map(([icon, name, price], i) => {
@@ -8624,7 +9274,7 @@ function renderAppPhone() { // true = layar aplikasi, bukan chat
   if (!app) { appKey = ''; return false; }
   for (const id of ['phoneList', 'phoneMessages', 'phoneForm', 'phoneAvatar', 'phoneCall', 'phoneGift', 'phoneRing', 'phoneWhere']) $(id).classList.add('hidden');
   $('phoneBack').classList.toggle('hidden', phoneApp === 'home');
-  const a = APPS.find(([id]) => id === phoneApp);
+  const a = [...APPS, ['garage', '🔧', 'Bengkel'], ['trip', '🚌', 'Bus Kota'], ['cafe', '☕', 'Kafe Senja']].find(([id]) => id === phoneApp);
   setText($('phoneTitle'), a ? `${a[1]} ${a[2]}` : 'KotaPhone');
   setText($('phoneSub'), a ? `💰 $${Math.floor(mall.money)}` : `${clock()} · 📶 🔋`);
   drawApp();
@@ -8921,7 +9571,7 @@ updateSignals();
 log('Selamat datang di Kota Mini!');
 showStart();
 if (sessionStorage.getItem('kotaMini.lanjut') && profile.name) { sessionStorage.removeItem('kotaMini.lanjut'); start(sessionStorage.getItem('kotaMini.mode') || 'offline', savedServer()); }
-window.kota = { settings, gps, setGps, fishing, startFishing, pullFish, cook, RECIPES, openApp, setPhone, setPet, WHEEL, toggleWheel, setCam, openLens, lens, paintRide, checkProgress, photos,  openCreator, closeCreator, saveCreator, setLook, stage, LOOK, packLook, applyLook,  voice, lobby, serverRows, onlineWeather, ITEMS, openShop, useItem, giveItem, playEmote, propose, wedding, fxBurst, fireworks, addLove, decorList: decor, net, goOnline, leaveOnline, crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, cartons, benches, grabCarton, startAct, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
+window.kota = { rides, SPOTS, STAFF, useNow, nearSpot, enterPool, leavePool, takeTrip, buySport, buyMod, openGarage, startFill, fill, rideTop, fuelOf, toggleRide, callRide, settings, gps, setGps, fishing, startFishing, pullFish, cook, RECIPES, openApp, setPhone, setPet, WHEEL, toggleWheel, setCam, openLens, lens, paintRide, checkProgress, photos,  openCreator, closeCreator, saveCreator, setLook, stage, LOOK, packLook, applyLook,  voice, lobby, serverRows, onlineWeather, ITEMS, openShop, useItem, giveItem, playEmote, propose, wedding, fxBurst, fireworks, addLove, decorList: decor, net, goOnline, leaveOnline, crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, cartons, benches, grabCarton, startAct, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
 window.kotaJalan = true;
 $('error').style.display = '';
 dropSplash(6);
