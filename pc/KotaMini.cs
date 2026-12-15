@@ -7,6 +7,7 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -14,12 +15,12 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("Kota Mini")]
 [assembly: AssemblyProduct("Kota Mini")]
 [assembly: AssemblyDescription("Kota Mini - kota 3D hidup, main sendiri atau bareng teman")]
-[assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyFileVersion("0.2.0.0")]
 
 static class Program
 {
-    public const string Versi = "0.1";
+    public const string Versi = "0.2";
     public const string Home = "https://kota-mini.vercel.app/main.html";
     public static readonly string Data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KotaMini");
 
@@ -86,7 +87,7 @@ sealed class GameWindow : Form
     readonly Label note = new Label();
     readonly string sizeFile = Path.Combine(Program.Data, "jendela.txt");
     WebView2 web;
-    bool full;
+    bool full, pamit; // pamit = simpanan terakhir sudah dititip ke akun cloud, jendela boleh ditutup
     FormWindowState before;
     Rectangle normal;
 
@@ -108,10 +109,29 @@ sealed class GameWindow : Form
         note.Text = "Membuka Kota Mini\u2026";
         Controls.Add(note);
         Load += delegate { Begin(); };
-        FormClosing += delegate
+        FormClosing += delegate(object o, FormClosingEventArgs e)
         {
-            try { Directory.CreateDirectory(Program.Data); File.WriteAllText(sizeFile, (full ? before : WindowState) == FormWindowState.Normal ? "normal" : "penuh"); } catch (IOException) { }
+            if (!pamit && e.CloseReason == CloseReason.UserClosing && web != null && web.CoreWebView2 != null)
+            {
+                // game mengirim simpanan ke cloud dulu; jendelanya disembunyikan dan paling lama ditunggu 2,5 detik
+                pamit = e.Cancel = true;
+                System.Windows.Forms.Timer batas = new System.Windows.Forms.Timer();
+                batas.Interval = 2500;
+                batas.Tick += delegate { batas.Stop(); Close(); };
+                batas.Start();
+                web.CoreWebView2.WebMessageReceived += delegate(object k, CoreWebView2WebMessageReceivedEventArgs m) { if (IsGame(m.Source) && m.WebMessageAsJson == "\"pamit\"") { batas.Stop(); Close(); } };
+                Task<string> jalan = web.CoreWebView2.ExecuteScriptAsync("Promise.resolve(window.kotaPamit && window.kotaPamit()).catch(() => 0).then(() => chrome.webview.postMessage('pamit')); 1");
+                SimpanUkuran();
+                Hide();
+                return;
+            }
+            if (!pamit) SimpanUkuran();
         };
+    }
+
+    void SimpanUkuran()
+    {
+        try { Directory.CreateDirectory(Program.Data); File.WriteAllText(sizeFile, (full ? before : WindowState) == FormWindowState.Normal ? "normal" : "penuh"); } catch (IOException) { }
     }
 
     async void Begin()

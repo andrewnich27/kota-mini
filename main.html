@@ -607,18 +607,22 @@ body.pov #minimap { border: 3px solid #2a2d6b; box-shadow: 0 0 0 2px var(--gold)
 #startAvatar { width: 132px; height: 176px; border-radius: 13px; }
 @media (min-width: 760px) and (min-height: 421px) {
   #startCard { display: grid; grid-template-columns: auto minmax(330px, 420px); column-gap: 24px; align-items: center; justify-items: center; }
-  #startCard > * { grid-column: 2; } #startCard #startLook { grid-column: 1; grid-row: 1 / span 8; align-self: stretch; justify-content: center; } #startAvatar { width: 234px; height: 312px; }
+  #startCard > * { grid-column: 2; } #startCard #startLook { grid-column: 1; grid-row: 1 / span 9; align-self: stretch; justify-content: center; } #startAvatar { width: 234px; height: 312px; }
   #startCard.servers { display: flex; }
 }
 @media (max-height: 420px) { #startLook { flex-direction: row; padding: 3px 12px 3px 3px; } #startAvatar { width: 45px; height: 60px; } }
 #useCode { background: none; border: 0; font-size: 13px; color: #d9d2ff; text-decoration: underline; text-underline-offset: 3px; min-height: 0; padding: 2px 8px; }
 #startCard.named #useCode, #startCard.servers #useCode { display: none; }
-#moveBox { position: fixed; inset: 0; z-index: 19; display: grid; place-content: center; background: rgba(10,12,38,.66); } #moveBox.hidden { display: none; }
-#moveBox .glass { position: static; width: min(380px, calc(100vw - 28px)); padding: 20px 22px; display: grid; gap: 12px; text-align: center; background: linear-gradient(165deg, #2a2d6b, #15183f); }
-#moveBox b { font-size: 18px; } #moveBox p { font-size: 14px; line-height: 1.45; color: #ddd8ff; white-space: pre-line; }
+#moveBox, #akunBox { position: fixed; inset: 0; z-index: 19; display: grid; place-content: center; background: rgba(10,12,38,.66); } #moveBox.hidden, #akunBox.hidden { display: none; }
+#moveBox .glass, #akunBox .glass { max-height: calc(100dvh - 16px); overflow: auto; position: static; width: min(380px, calc(100vw - 28px)); padding: 20px 22px; display: grid; gap: 12px; text-align: center; background: linear-gradient(165deg, #2a2d6b, #15183f); }
+#moveBox b, #akunBox b { font-size: 18px; } #moveBox p, #akunBox p { font-size: 14px; line-height: 1.45; color: #ddd8ff; white-space: pre-line; }
 #moveCode { width: 100%; text-align: center; font: 800 24px ui-monospace, Consolas, monospace; letter-spacing: 3px; text-transform: uppercase; border-radius: 12px; padding: 10px; background: #fff; color: #262a66; border: 2px solid var(--gold); user-select: text; -webkit-user-select: text; }
-#moveBox button { min-height: 42px; padding: 6px 18px; } #moveYes { background: linear-gradient(#9d8bff, #6657db); border-color: var(--gold); }
-#moveBox [hidden] { display: none; }
+#moveBox button, #akunBox button { min-height: 42px; padding: 6px 18px; } #moveYes, #akunYa { background: linear-gradient(#9d8bff, #6657db); border-color: var(--gold); }
+#moveBox [hidden], #akunBox [hidden], #akunBtn[hidden] { display: none; }
+#akunBox input { width: 100%; font: 600 16px "Segoe UI", system-ui, sans-serif; border-radius: 12px; padding: 11px 14px; background: #fff; color: #262a66; border: 2px solid #b9aef5; user-select: text; -webkit-user-select: text; } #akunBox input:focus { border-color: var(--gold); outline: none; }
+#akunBox .sandi { display: flex; gap: 6px; } #akunBox #akunLihat { padding: 4px 12px; } #akunBox #akunGanti { background: none; border: 0; min-height: 30px; padding: 2px; font-size: 14px; color: #d9d2ff; text-decoration: underline; text-underline-offset: 3px; }
+#akunBtn { min-height: 34px; padding: 4px 16px; font-size: 13.5px; border-radius: 18px; background: rgba(150,140,255,.16); border: 1px solid var(--line); color: #eef0ff; } #startCard.servers #akunBtn { display: none; }
+@media (max-height: 420px) { #startCard:not(.named) #howTo, #startCard:not(.named) #startNote:not(.warn) { display: none; } }
 #w2Bar { position: fixed; z-index: 7; left: 50%; top: 10px; transform: translateX(-50%); padding: 7px 16px; font-weight: 700; font-size: 13px; border-radius: 20px; border-color: var(--gold); white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; }
 #w2Bar.hidden, body:is(.intro, .photo, .lens, .creating) #w2Bar { display: none; }
 body.touch #w2Bar { top: auto; bottom: 66px; }
@@ -741,6 +745,7 @@ body.pov.touch #playBar button { width: 38px; height: 38px; }
 <div id="emoteSheet" class="glass hidden"></div>
 <div id="askBox" class="hidden"><div class="glass"><p id="askText"></p><button id="askNo">Tolak</button> <button id="askYes">💍 Terima</button></div></div>
 <div id="moveBox" class="hidden"><form class="glass"><b id="moveTitle"></b><p id="moveText"></p><input id="moveCode" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: ABCD2345" aria-label="Kode simpanan"><div><button type="button" id="moveNo">Tutup</button> <button id="moveYes"></button></div></form></div>
+<div id="akunBox" class="hidden"><form class="glass"><b id="akunJudul"></b><p id="akunTeks"></p><input id="akunNama" name="username" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Nama akun" aria-label="Nama akun"><div class="sandi"><input id="akunSandi" name="password" type="password" maxlength="64" placeholder="Sandi" aria-label="Sandi"><button type="button" id="akunLihat" aria-label="Lihat sandi">👁️</button></div><button type="button" id="akunGanti"></button><div><button type="button" id="akunTidak">Tutup</button> <button id="akunYa"></button></div></form></div>
 <input id="moveFile" type="file" accept=".json,application/json" hidden>
 <div id="sleepFade">😴 Zzz…</div>
 <div id="driveBar" class="hidden"><div id="flyBar" class="hidden"><button data-key="rise">⬆ Naik (R)</button><button data-key="sink">⬇ Turun (F)</button></div><button id="btnSleep" class="hidden">🛏 Tidur</button><button id="btnKnock" class="hidden">🚪 Ketuk (K)</button><button id="btnCarry" class="hidden">📦 Angkat (C)</button><button id="btnUse" class="hidden">✨ Pakai (U)</button><button id="btnFish" class="hidden">🎣 Mancing (X)</button><button id="btnPunch" class="hidden">👊 Pukul (F)</button><button id="btnVehicle">🚘 Kendaraan (V)</button><button id="btnRide" class="hidden">🚗 Naik (E)</button><button id="btnOrder" class="hidden">📦 Order (T)</button><button id="btnHorn">📢 Klakson (Q)</button></div>
@@ -756,6 +761,7 @@ body.pov.touch #playBar button { width: 38px; height: 38px; }
     <input id="playerName" maxlength="16" placeholder="Nama kamu siapa?" autocomplete="off" aria-label="Nama pemain">
     <button id="startLook" title="Ubah karakter & outfit"><canvas id="startAvatar" width="360" height="480"></canvas><span>👕 Ubah Karakter</span></button>
     <div id="hello"><span>Halo, <b id="helloName"></b>!</span><button id="renameBtn" title="Ganti nama">✏️ Ganti</button></div>
+    <button id="akunBtn" hidden></button>
     <button id="useCode">📥 Punya simpanan? Pakai kode</button>
     <div id="serverBox">
       <div class="row"><button id="btnRandom">🎲 Acak</button><button id="btnCreate">➕ Buat Server</button></div>
@@ -7056,9 +7062,15 @@ function canStart(mode) {
   return true;
 }
 function start(mode = 'offline', server = null) {
-  if (started || !canStart(mode)) return;
+  if (started || noSave || !canStart(mode)) return;
+  if (akun && cloud.tunggu) { // simpanan cloud disamakan dulu, paling lama 5 detik
+    $('startNote').textContent = '☁️ Nyocokin simpanan akun…';
+    cloud.tunggu.then(() => { cloud.tunggu = null; start(mode, server); });
+    return;
+  }
   if (mode !== 'online') leaveLobby();
   started = true;
+  if (akun) catatAkun({ main: true });
   if (isMobile) goFullscreen();
   $('loadText').textContent = mode === 'online' ? 'Nyambung ke kota online…' : 'Masuk ke kota…';
   $('splash').classList.remove('off'); // tirai sebentar sambil kamera pindah ke pemain
@@ -7171,6 +7183,201 @@ $('moveFile').onchange = async () => {
   setPhone(false);
   if (isSave(data)) offerSave({ profil: data.profil, kota: data.kota ?? null }); else moveStep('gagal', 'File tidak cocok', 'Pilih file KotaMini-simpanan yang dibuat dari Setelan game ini.');
 };
+// ---------- akun cloud: simpanan yang sama di PC dan HP ----------
+// Simpanan di perangkat tetap yang utama, cloud menyusul tiap menit dan saat game ditutup.
+// rev = nomor simpanan cloud yang terakhir dikenal perangkat ini. main = ada permainan yang belum dikirim.
+// titip = penanda kiriman terakhir yang belum dijawab server (misalnya dikirim pas game ditutup).
+const AKUN_KEY = 'kotaMini.akun', ALAT = APP === 'pc' ? 'PC' : isMobile ? 'Android' : 'browser';
+let akun = bacaSimpanan(AKUN_KEY);
+if (akun && (typeof akun.nama !== 'string' || typeof akun.kunci !== 'string')) akun = null;
+const cloud = { siap: false, sibuk: false, salah: false, tunggu: null, pilih: null, mode: '', data: null };
+function catatAkun(isi) {
+  akun = isi && { ...akun, ...isi };
+  try { if (akun) localStorage.setItem(AKUN_KEY, JSON.stringify(akun)); else localStorage.removeItem(AKUN_KEY); } catch { /* penyimpanan penuh */ }
+  labelAkun();
+}
+async function tanyaAkun(aksi, isi = {}, opsi = {}) {
+  let r = null, d = {};
+  try {
+    r = await fetch('/api/akun', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: typeof isi === 'string' ? isi : JSON.stringify({ aksi, alat: ALAT, ...isi }), ...opsi });
+    d = await r.json();
+  } catch { /* tidak ada internet, atau jawabannya bukan JSON */ }
+  if (!r?.ok) throw Object.assign(new Error(d.error || 'Servernya tidak menjawab. Cek internet, lalu coba lagi.'), { status: r?.status || 0, data: d });
+  return d;
+}
+const lalu = (t) => { const m = Math.floor((Date.now() - t) / 60000); return !t ? 'belum pernah' : m < 1 ? 'barusan' : m < 60 ? `${m} menit lalu` : m < 1440 ? `${Math.floor(m / 60)} jam lalu` : `${Math.floor(m / 1440)} hari lalu`; };
+const statusAkun = () => cloud.salah ? 'Belum tersambung, dicoba lagi otomatis' : `Tersimpan di cloud ${lalu(akun.t)}`;
+function labelAkun() {
+  const b = $('akunBtn');
+  b.hidden = !akun && !cloud.siap;
+  b.textContent = akun ? `☁️ ${akun.nama} · ${cloud.salah ? 'belum tersambung' : 'simpanan cloud aktif'}` : '☁️ Masuk atau buat akun';
+}
+const isiSimpanan = (r) => r ? `${r.nama || 'Tanpa nama'} · Lv.${levelOf(r.xp || 0)} · $${r.uang || 0} · hari ke-${(r.hari || 0) + 1}` : 'Kosong';
+const ringkasSini = (s = allSave()) => ({ nama: s.profil.name, xp: Number(s.profil.xp) || 0, uang: Math.floor(Number(s.kota?.money) || 0), hari: Number(s.kota?.day) || 0 });
+function akunHabis() { // sandi diganti atau dikeluarkan dari perangkat lain
+  const nama = akun?.nama;
+  cloud.siap = true;
+  catatAkun(null);
+  toast('☁️ Akun keluar', `${nama} sudah keluar di perangkat ini. Simpanan di sini tetap ada, masuk lagi buat nyambung`, 5000);
+}
+async function kirimAkun({ paksa = false, pamit = false } = {}) { // true = simpanan di cloud sudah sama dengan di sini
+  if (!akun || noSave || cloud.sibuk || cloud.pilih) return false;
+  cloud.sibuk = true;
+  const sebelum = akun.titip, cap = Math.random().toString(36).slice(2, 12), isi = allSave();
+  catatAkun({ titip: cap, main: false });
+  const kirim = (rev) => {
+    const body = JSON.stringify({ aksi: 'simpan', alat: ALAT, nama: akun.nama, kunci: akun.kunci, rev, cap, paksa, ...isi });
+    return tanyaAkun('simpan', body, { keepalive: pamit && body.length < 60000 }); // supaya tetap terkirim saat game ditutup
+  };
+  try {
+    let d;
+    try { d = await kirim(akun.rev); } catch (e) {
+      if (e.status !== 409 || !sebelum || e.data.cap !== sebelum) throw e;
+      d = await kirim(e.data.rev); // yang lebih baru itu kiriman kita sendiri, jawabannya saja yang dulu tidak sampai
+    }
+    cloud.salah = false;
+    catatAkun({ rev: d.rev, titip: '', t: Date.now(), main: started && !pamit });
+    return true;
+  } catch (e) {
+    if (!akun) return false;
+    if (e.status === 401) { akunHabis(); return false; }
+    cloud.salah = e.status !== 409;
+    catatAkun({ main: true });
+    if (e.status === 409) ambilAkun();
+    return false;
+  } finally { cloud.sibuk = false; }
+}
+function pasangAkun(d) { // simpanan cloud dipasang di perangkat ini, lalu game dimuat ulang
+  catatAkun({ rev: d.rev, titip: '', main: false, t: d.t });
+  useSave({ profil: d.profil, kota: d.kota });
+}
+async function ambilAkun() { // samakan dengan cloud; dipanggil sekali saat game dibuka, dan kalau kiriman ditolak
+  if (!akun || cloud.pilih) return;
+  let d;
+  try { d = await tanyaAkun('ambil', { nama: akun.nama, kunci: akun.kunci, rev: akun.rev }); } catch (e) {
+    if (e.status === 401) akunHabis(); else { cloud.salah = true; labelAkun(); }
+    return;
+  }
+  if (!akun) return;
+  cloud.siap = true; cloud.salah = false;
+  if (d.sama) { catatAkun({}); return; }
+  if (!isSave(d)) return;
+  if (!akun.main && (!akun.titip || akun.titip === d.punyaku)) { pasangAkun(d); return; } // di sini tidak ada yang baru
+  // dua perangkat sama-sama punya permainan baru: pemain yang memilih
+  await new Promise((selesai) => {
+    cloud.pilih = { d, selesai };
+    layarAkun('pilih', 'Simpanannya beda', `Akun ${akun.nama} juga dimainkan di ${d.ringkas?.alat || 'perangkat lain'}. Pilih salah satu, yang tidak dipilih akan diganti.\n\n☁️ Cloud, ${lalu(d.t)}\n${isiSimpanan(d.ringkas)}\n\n📍 Di sini\n${isiSimpanan(ringkasSini())}`, 'Pakai cloud', 'Pakai yang di sini');
+  });
+}
+async function cekAkun() {
+  if (akun) { await ambilAkun(); return; }
+  try { cloud.siap = (await (await fetch('/api/akun')).json()).siap === true; } catch { /* tidak ada internet */ }
+  labelAkun();
+}
+function layarAkun(mode, judul, teks, ya, tidak = 'Tutup') {
+  Object.assign(cloud, { mode });
+  $('akunJudul').textContent = judul;
+  $('akunTeks').textContent = teks;
+  $('akunNama').hidden = mode !== 'masuk' && mode !== 'daftar';
+  $('akunSandi').hidden = $('akunLihat').hidden = !['masuk', 'daftar', 'sandi', 'hapus'].includes(mode);
+  $('akunSandi').value = '';
+  $('akunSandi').type = 'password';
+  $('akunSandi').autocomplete = mode === 'masuk' || mode === 'hapus' ? 'current-password' : 'new-password';
+  $('akunSandi').placeholder = mode === 'sandi' ? 'Sandi baru' : 'Sandi';
+  $('akunYa').textContent = ya;
+  $('akunYa').disabled = false;
+  $('akunTidak').textContent = tidak;
+  $('akunTidak').hidden = !tidak;
+  $('akunGanti').hidden = mode !== 'masuk' && mode !== 'daftar';
+  $('akunGanti').textContent = mode === 'masuk' ? 'Belum punya? Buat akun baru' : 'Sudah punya akun? Masuk';
+  $('akunBox').classList.remove('hidden');
+}
+function openAkun(mode) {
+  if (cloud.pilih) return; // simpanan mana yang dipakai harus dipilih dulu
+  setPhone(false);
+  if (mode === 'masuk') layarAkun('masuk', 'Masuk akun', 'Lanjutin simpananmu dari PC atau HP lain.', 'Masuk');
+  else if (mode === 'daftar') {
+    layarAkun('daftar', 'Buat akun', 'Baju, uang, level, dan misi kesimpan di cloud. Catat sandinya, karena tidak bisa dikirim ulang. Jangan pakai sandi dari akun lain.', 'Buat akun');
+    if (!$('akunNama').value) $('akunNama').value = (profile.name || $('playerName').value).normalize('NFKD').replace(/[^A-Za-z0-9_]/g, '').slice(0, 16);
+  } else if (mode === 'sandi') layarAkun('sandi', 'Ganti sandi', `Sandi baru buat akun ${akun.nama}. Perangkat lain otomatis keluar.`, 'Ganti');
+  else if (mode === 'hapus') layarAkun('hapus', 'Hapus akun', `Simpanan cloud ${akun.nama} dihapus permanen dan tidak bisa dikembalikan. Yang di perangkat ini tetap ada. Ketik sandinya kalau yakin.`, 'Hapus akun');
+  if (!isMobile) (($('akunNama').hidden || $('akunNama').value) ? $('akunSandi') : $('akunNama')).focus();
+}
+const tutupAkun = () => { $('akunBox').classList.add('hidden'); $('akunSandi').value = ''; cloud.data = null; };
+async function jalanAkun() { // tombol utama di layar akun
+  const nama = $('akunNama').value.trim(), sandi = $('akunSandi').value;
+  if (cloud.mode === 'info') tutupAkun();
+  else if (cloud.mode === 'pilih') {
+    const { d } = cloud.pilih;
+    tutupAkun();
+    pasangAkun(d);
+  } else if (cloud.mode === 'pakai') {
+    const { nama: n, kunci, ...d } = cloud.data;
+    tutupAkun();
+    catatAkun({ nama: n, kunci });
+    pasangAkun(d);
+  } else if (cloud.mode === 'masuk') {
+    const d = await tanyaAkun('masuk', { nama, sandi });
+    if (!isSave(d)) throw new Error('Simpanan akun tidak bisa dibaca. Coba lagi sebentar.');
+    cloud.data = d;
+    if (!profile.name) { await jalanPakai(); return; }
+    layarAkun('pakai', `Akun ${d.nama}`, `☁️ Simpanan akun, ${lalu(d.t)}\n${isiSimpanan(d.ringkas)}\n\n📍 Di perangkat ini\n${isiSimpanan(ringkasSini())}\n\nSimpanan di perangkat ini akan diganti dan tidak bisa dikembalikan.`, 'Pakai simpanan akun', 'Batal');
+  } else if (cloud.mode === 'daftar') {
+    if (!profile.name) { setPlayerName($('playerName').value || nama); $('playerName').value = profile.name; showName(); }
+    const d = await tanyaAkun('daftar', { nama, sandi, ...allSave() });
+    tutupAkun();
+    catatAkun({ nama: d.nama, kunci: d.kunci, rev: d.rev, titip: '', main: started, t: Date.now() });
+    layarAkun('info', '☁️ Akun jadi', `Nama akun: ${d.nama}\nMasuk pakai nama dan sandi ini di PC atau HP lain buat lanjutin.`, 'Oke', '');
+  } else if (cloud.mode === 'sandi') {
+    const d = await tanyaAkun('sandi', { nama: akun.nama, kunci: akun.kunci, sandi });
+    catatAkun({ kunci: d.kunci });
+    tutupAkun();
+    toast('🔑 Sandi diganti', 'Perangkat lain harus masuk lagi');
+  } else if (cloud.mode === 'hapus') {
+    await tanyaAkun('hapus', { nama: akun.nama, sandi });
+    catatAkun(null);
+    tutupAkun();
+    toast('🗑️ Akun dihapus', 'Simpanan di perangkat ini masih ada');
+  }
+}
+const jalanPakai = () => { cloud.mode = 'pakai'; return jalanAkun(); };
+$('akunBox').firstElementChild.onsubmit = async (e) => {
+  e.preventDefault();
+  $('akunYa').disabled = true;
+  try { await jalanAkun(); } catch (x) { $('akunTeks').textContent = x.message; if (x.status === 401 && akun) { tutupAkun(); akunHabis(); } }
+  $('akunYa').disabled = false;
+};
+$('akunTidak').onclick = async () => {
+  const { mode, data, pilih } = cloud;
+  tutupAkun();
+  if (mode === 'info') keluarAkun();
+  if (mode === 'pakai' && data) tanyaAkun('keluar', { nama: data.nama, kunci: data.kunci }).catch(() => {}); // batal masuk
+  if (mode === 'pilih' && pilih) { cloud.pilih = null; catatAkun({ rev: pilih.d.rev, titip: '' }); await kirimAkun({ paksa: true }); pilih.selesai(); }
+};
+$('akunGanti').onclick = () => openAkun(cloud.mode === 'masuk' ? 'daftar' : 'masuk');
+$('akunLihat').onclick = () => { const s = $('akunSandi'); s.type = s.type === 'password' ? 'text' : 'password'; };
+$('akunBtn').onclick = () => { if (akun) infoAkun(); else openAkun(profile.name ? 'daftar' : 'masuk'); };
+function infoAkun() { layarAkun('info', `☁️ ${akun.nama}`, `${statusAkun()}.\nPengaturan akun ada di HP › Setelan waktu main.`, 'Oke', 'Keluar akun'); }
+async function keluarAkun() {
+  if (!akun) return;
+  const { nama, kunci } = akun;
+  if (akun.main || akun.titip) await kirimAkun();
+  if (!akun) return;
+  catatAkun(null);
+  cloud.siap = true; labelAkun();
+  tanyaAkun('keluar', { nama, kunci }).catch(() => {});
+  toast('☁️ Akun keluar', 'Simpanan di perangkat ini tetap ada');
+}
+setInterval(() => { // tiap menit selama main
+  if (!akun || !started || document.hidden) return;
+  if (!akun.main) catatAkun({ main: true });
+  kirimAkun();
+}, 60000);
+const pamitAkun = () => { if (started && akun) kirimAkun({ pamit: true }); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pamitAkun(); else if (started && akun) catatAkun({ main: true }); });
+addEventListener('pagehide', pamitAkun);
+window.kotaPamit = async () => { if (started && akun) { if (cloud.sibuk) await new Promise((r) => setTimeout(r, 900)); await kirimAkun({ pamit: true }); } return true; }; // dipanggil aplikasi PC sebelum jendelanya ditutup
+addEventListener('online', () => { if (akun && cloud.salah) { if (started) kirimAkun(); else ambilAkun(); } });
 $('btnReset').onclick = (e) => {
   const btn = e.currentTarget;
   if (!resetArmed) {
@@ -7517,6 +7724,7 @@ new ResizeObserver(() => document.documentElement.style.setProperty('--bar', `${
 function logout() {
   save(); // progres kota disimpan dulu
   saveProfile();
+  kirimAkun();
   leaveOnline();
   setPhone(false);
   setPlayer(false);
@@ -10026,7 +10234,11 @@ const APP_VIEW = {
     return [appCard('🔊 Suara', voiceOn ? 'Nyala' : 'Mati', [voiceOn ? 'Matikan' : 'Nyalakan', () => $('btnVoice').click()]), slide('🎵 Musik', 'music', 0, 1), slide('👟 Efek', 'fx', 0, 1), slide('🌊 Suasana', 'amb', 0, 1), el('h6', '', 'Kamera'), slide('🖐️ Sensitivitas', 'sens', 0.3, 2.5), pickRow(CAMS, settings.cam, setCam),
       el('h6', '', 'Grafik'), pickRow([['🔋', 'Hemat'], ['⚖️', 'Seimbang'], ['✨', 'Tinggi'], ['💎', 'Ultra']], qs.indexOf($('quality').value), (i) => chooseQuality(qs[i])),
       el('h6', '', 'Garis tepi karakter (Grafik Seimbang ke atas)'), pickRow([['🚫', 'Mati'], ['✏️', 'Tipis'], ['🖊️', 'Tebal']], settings.ink, (i) => { setInk(i); saveProfile(); }),
-      el('h6', '', 'Simpanan'), appCard('💾 Simpan sekarang', 'Otomatis tersimpan tiap 4 detik juga', ['Simpan', () => { save(); saveProfile(); toast('💾 Tersimpan', 'Progres aman di perangkat ini', 1800); }]),
+      ...(!akun && !cloud.siap ? [] : [el('h6', '', 'Akun cloud'), ...(akun ? [
+        appCard(`☁️ ${akun.nama}`, statusAkun(), ['Kirim', async () => { const ok = await kirimAkun(); if (ok) toast('☁️ Tersimpan di cloud', 'Bisa dilanjutin di PC atau HP lain', 1800); else if (akun && !cloud.pilih) toast('☁️ Belum terkirim', 'Cek internet, nanti dicoba lagi otomatis'); if (phoneOpen()) drawApp(true); }]),
+        appCard('🔑 Ganti sandi', 'Perangkat lain otomatis keluar', ['Ganti', () => openAkun('sandi')]), appCard('🚪 Keluar akun', 'Simpanan di perangkat ini tetap ada', ['Keluar', keluarAkun]), appCard('🗑️ Hapus akun', 'Simpanan di cloud dihapus permanen', ['Hapus', () => openAkun('hapus')]),
+      ] : [appCard('☁️ Belum masuk akun', 'Simpananmu bisa dibuka di PC dan HP mana pun', ['Buat akun', () => openAkun('daftar')], ['Masuk', () => openAkun('masuk')])])]),
+      el('h6', '', 'Simpanan di perangkat ini'), appCard('💾 Simpan sekarang', 'Otomatis tersimpan tiap 4 detik juga', ['Simpan', () => { save(); saveProfile(); toast('💾 Tersimpan', 'Progres aman di perangkat ini', 1800); }]),
       appCard('📤 Bawa ke perangkat lain', 'Baju, uang, level, misi, dan rumah ikut semua', ['Bikin kode', () => openMove('kirim')]), appCard('📥 Pakai kode simpanan', 'Simpanan di perangkat ini akan diganti', ['Ketik kode', () => openMove('ambil')]),
       ...(isMobile ? [] : [appCard('🗂️ Cadangan file', APP === 'pc' ? 'Masuk ke Dokumen › Kota Mini' : 'Masuk folder unduhan', ['Simpan', exportSave]), appCard('📂 Buka cadangan', 'Pilih file .json dari Kota Mini', ['Pilih', () => $('moveFile').click()])]),
       el('p', 'note', `Versi ${VERSI.startsWith('__') ? 'uji coba' : VERSI}`),
@@ -10827,8 +11039,9 @@ chooseQuality(localStorage.getItem('kotaMini.grafik') || (isMobile ? 'hemat' : '
 updateSignals();
 log('Selamat datang di Kota Mini!');
 showStart();
+cloud.tunggu = Promise.race([cekAkun(), new Promise((r) => setTimeout(() => { if (!cloud.pilih) r(); }, 5000))]);
 if (sessionStorage.getItem('kotaMini.lanjut') && profile.name) { sessionStorage.removeItem('kotaMini.lanjut'); start(sessionStorage.getItem('kotaMini.mode') || 'offline', savedServer()); }
-window.kota = { PORTAL, W2, w2, W2_STEPS, W2_WALLS, warp, inW2, landAt, blocked2, talkRen, ringBell, quest2, addXp, rides, SPOTS, STAFF, useNow, nearSpot, enterPool, leavePool, takeTrip, buySport, buyMod, openGarage, startFill, fill, rideTop, fuelOf, toggleRide, callRide, settings, gps, setGps, fishing, startFishing, pullFish, cook, RECIPES, openApp, setPhone, setPet, WHEEL, toggleWheel, setCam, openLens, lens, paintRide, checkProgress, photos, allSave, openMove, levelOf, openCreator, closeCreator, saveCreator, setLook, stage, LOOK, packLook, applyLook,  voice, lobby, serverRows, onlineWeather, ITEMS, openShop, useItem, giveItem, playEmote, propose, wedding, fxBurst, fireworks, addLove, decorList: decor, net, goOnline, leaveOnline, crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, cartons, benches, grabCarton, startAct, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
+window.kota = { getAkun: () => akun, cloud, kirimAkun, ambilAkun, openAkun, PORTAL, W2, w2, W2_STEPS, W2_WALLS, warp, inW2, landAt, blocked2, talkRen, ringBell, quest2, addXp, rides, SPOTS, STAFF, useNow, nearSpot, enterPool, leavePool, takeTrip, buySport, buyMod, openGarage, startFill, fill, rideTop, fuelOf, toggleRide, callRide, settings, gps, setGps, fishing, startFishing, pullFish, cook, RECIPES, openApp, setPhone, setPet, WHEEL, toggleWheel, setCam, openLens, lens, paintRide, checkProgress, photos, allSave, openMove, levelOf, openCreator, closeCreator, saveCreator, setLook, stage, LOOK, packLook, applyLook,  voice, lobby, serverRows, onlineWeather, ITEMS, openShop, useItem, giveItem, playEmote, propose, wedding, fxBurst, fireworks, addLove, decorList: decor, net, goOnline, leaveOnline, crowd, logout, callRide, sleep, notices, profile, signals, upgrades, doBoost, ledger, takeOrder, getOrder: () => order, cartons, benches, grabCarton, startAct, couriers, gliders, ojols, fleet, trucks, factoryWorkers, myGlider, etle, traffic2: traffic, police, ambulance, jaywalker, bus, boat, takeUnit, prop, patients, triggerAccident, startViolation, getIncident: () => incident, toggleRide, rides, chooseQuality, start, setPlayer, player, solidAt, held, povCamera, monitors, tvs, steam, treatCoffee,mission, event, startEvent, sim, mall,people, visitors, traffic, decor, cells, mallSlots, guestRides, vehicles, useTool, setTool, save,step, renderer, scene, camera, activity, select, doUpgrade, addFloor, clock };
 window.kotaJalan = true;
 $('error').style.display = '';
 dropSplash(6);

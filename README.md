@@ -40,3 +40,13 @@ Di `localhost` pemeriksaan versi dimatikan, jadi `main.html` bisa langsung dicob
 
 Tersimpan di perangkat masing-masing (`localStorage`), dengan satu salinan cadangan kalau yang utama rusak.
 `api/pindah.js` menitipkan simpanan 24 jam lewat kode 8 huruf untuk pindah perangkat (Runtime Cache Vercel, bukan database permanen).
+
+### Akun cloud (permanen)
+
+`api/akun.js` menyimpan simpanan per akun (nama + sandi, tanpa email) di Upstash Redis, jadi bisa dibuka di PC dan HP mana pun.
+Sandi cuma disimpan sebagai hash scrypt, ada batas percobaan masuk, dan dua perangkat yang sama-sama punya permainan baru ditanya dulu mana yang dipakai (tidak ada yang saling timpa diam-diam).
+
+- Penyimpanan: Vercel Marketplace > Upstash for Redis (paket gratis, 256 MB). Integrasinya mengisi `KV_REST_API_URL` dan `KV_REST_API_TOKEN` sendiri.
+  Perintah: `vercel integration add upstash/upstash-kv --plan free --name kota-mini-akun`. Syarat layanan harus disetujui pemilik akun Vercel lewat browser.
+- Sebelum penyimpanan tersambung, `GET /api/akun` menjawab `{ "siap": false }` dan game menyembunyikan semua tombol akun.
+- Tes tanpa Vercel: `scratchpad` memakai tiruan Redis dengan mesin Lua asli; yang diuji alur daftar, masuk, dua perangkat, internet putus, ganti sandi, hapus.
