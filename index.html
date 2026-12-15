@@ -5130,12 +5130,13 @@ function updateMinimap(dt) {
   const showMap = player.on;
   miniCanvas.classList.toggle('hidden', !showMap);
   if (!showMap || (miniTimer -= dt) > 0) return;
-  miniTimer = 0.1; // cukup 10x per detik
+  miniTimer = 0.14; // cukup 7x per detik
   const g = miniCanvas.getContext('2d');
   const R = miniCanvas.width / 2, px = mapX(player.x), pz = mapY(player.z);
   g.fillStyle = '#63bd4b'; g.fillRect(0, 0, R * 2, R * 2);
   if (pz > miniBase.height - R) { g.fillStyle = '#35a4ea'; g.fillRect(0, miniBase.height - pz + R - 1, R * 2, R * 2); }
-  g.drawImage(miniBase, Math.round(R - px), Math.round(R - pz));
+  const sx = Math.max(0, Math.round(px - R)), sy = Math.max(0, Math.round(pz - R)), sw = Math.min(miniBase.width - sx, R * 2), sh = Math.min(miniBase.height - sy, R * 2);
+  if (sw > 0 && sh > 0) g.drawImage(miniBase, sx, sy, sw, sh, Math.round(R - px) + sx, Math.round(R - pz) + sy, sw, sh); // hanya potongan yang kelihatan
   const dot = (x, z, color, r, edge) => { // edge: tetap kelihatan di pinggir kalau tujuannya jauh
     let dx = mapX(x) - px, dy = mapY(z) - pz;
     const d = Math.hypot(dx, dy), max = R - r - 4;
@@ -5196,14 +5197,16 @@ for (const [lines, cuts, axis] of [[ROADS_Z, [BASE.x0 - 4, ...ROADS_X, BASE.x1 +
 const CROWD_NAMES = ['Asep', 'Bella', 'Cahya', 'Dodi', 'Endah', 'Feri', 'Gita', 'Heri', 'Indah', 'Jaka', 'Kiki', 'Lutfi', 'Mega', 'Nanang', 'Oki', 'Puspa', 'Rangga', 'Susi', 'Teguh', 'Vina', 'Wawan', 'Yuni'];
 // lebih ramai di pusat kota: potongan trotoar diurutkan dari yang paling dekat
 const busyWalks = [...sidewalks].sort((a, b) => Math.abs((a.min + a.max) / 2) + Math.abs(a.fixed) - Math.abs((b.min + b.max) / 2) - Math.abs(b.fixed));
+const crowdSlots = [0, 0]; // rambut & wajah tiap jenis punya nomor sendiri, jadi yang tidak dipakai tidak ikut digambar
 const crowd = Array.from({ length: CROWD }, (_, i) => {
   const walk = busyWalks[i < 55 ? i % 30 : Math.floor(rand(30, busyWalks.length))];
   const color = new THREE.Color(pick([0xe5484d, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xa855f7, 0x06b6d4, 0xec4899, 0xf5f5f5, 0x334155]));
   for (const part of ['torso', 'armL', 'armR']) crowdMesh[part].setColorAt(i, color);
   crowdMesh.shirt.setColorAt(i, new THREE.Color(pick([0xf6f1e7, 0xf08a2e, 0xfde68a, 0xffffff, 0x9fd6ff])));
   const hair = new THREE.Color(pick([0x33201a, 0x5a3320, 0x17161c, 0x7a4a26, 0x2a1a16])), name = pick(CROWD_NAMES);
-  for (const part of ['hair', 'hairP']) crowdMesh[part].setColorAt(i, hair);
-  return { walk, at: rand(walk.min, walk.max), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(1.4, 2.8), phase: rand(0, 6), name, fem: /^(Bella|Cahya|Endah|Gita|Indah|Kiki|Mega|Puspa|Susi|Vina|Yuni)$/.test(name), x: 0, y: 0, z: 0 };
+  const fem = /^(Bella|Cahya|Endah|Gita|Indah|Kiki|Mega|Puspa|Susi|Vina|Yuni)$/.test(name), slot = crowdSlots[fem ? 1 : 0]++;
+  crowdMesh[fem ? 'hairP' : 'hair'].setColorAt(slot, hair);
+  return { walk, at: rand(walk.min, walk.max), dir: Math.random() < 0.5 ? 1 : -1, speed: rand(1.4, 2.8), phase: rand(0, 6), name, fem, slot, x: 0, y: 0, z: 0 };
 });
 let crowdCount = CROWD;
 const crowdBase = new THREE.Matrix4(), crowdPart = new THREE.Matrix4(), crowdOut = new THREE.Matrix4();
@@ -5220,14 +5223,15 @@ function updateCrowd(dt, real) {
     const swing = dt > 0 ? Math.sin(real * 7 + c.phase) * 0.55 : 0;
     crowdBase.makeRotationY(w.axis === 'x' ? c.dir * Math.PI / 2 : c.dir > 0 ? 0 : Math.PI).setPosition(c.x, 0.2 + (dt > 0 ? Math.abs(Math.cos(real * 7 + c.phase)) * 0.05 : 0), c.z);
     for (const [name, x, y, side] of PARTS) {
-      const only = name === 'hair' || name === 'face' ? c.fem : name === 'hairP' || name === 'faceP' ? !c.fem : false;
-      if (only) crowdPart.makeScale(0, 0, 0); // gaya rambut & wajah milik jenis satunya
-      else if (side) crowdPart.makeRotationX(swing * side).setPosition(x, y, 0);
+      const own = name.startsWith('hair') || name.startsWith('face');
+      if (own && name.endsWith('P') !== c.fem) continue; // gaya rambut & wajah milik jenis satunya
+      if (side) crowdPart.makeRotationX(swing * side).setPosition(x, y, 0);
       else crowdPart.identity();
-      crowdMesh[name].setMatrixAt(i, crowdOut.multiplyMatrices(crowdBase, crowdPart));
+      crowdMesh[name].setMatrixAt(own ? c.slot : i, crowdOut.multiplyMatrices(crowdBase, crowdPart));
     }
   }
-  for (const mesh of Object.values(crowdMesh)) { mesh.count = crowdCount; mesh.instanceMatrix.needsUpdate = true; }
+  const women = crowd.reduce((n, c, i) => n + (i < crowdCount && c.fem ? 1 : 0), 0);
+  for (const [name, mesh] of Object.entries(crowdMesh)) { mesh.count = /^(hair|face)P$/.test(name) ? women : /^(hair|face)$/.test(name) ? crowdCount - women : crowdCount; mesh.instanceMatrix.needsUpdate = true; }
 }
 
 /* ================= UI ================= */
